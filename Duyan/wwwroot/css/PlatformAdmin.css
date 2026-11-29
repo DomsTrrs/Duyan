@@ -222,6 +222,7 @@ body {
     --bs-table-color: var(--ink);
     --bs-table-hover-bg: transparent;
     color: var(--ink);
+    pointer-events: none;
 }
 
     .table > :not(caption) > * > * {
@@ -238,10 +239,12 @@ body {
         text-transform: uppercase;
         letter-spacing: .04em;
         border-bottom: 1px solid var(--card-divider);
+        pointer-events: none;
     }
 
     .table tbody tr {
         transition: background .2s ease;
+        pointer-events: none;
     }
 
         .table tbody tr:hover > * {

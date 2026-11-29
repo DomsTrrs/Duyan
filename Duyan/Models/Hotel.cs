@@ -29,7 +29,6 @@ namespace Duyan.Models
         // Pending, Active, Suspended, Deactivated, Rejected (see HotelStatus below)
         public string Status { get; set; } = HotelStatus.Active;
 
-        // Reason written by the Platform Administrator when rejecting an application
         public DateTime created_at { get; set; } = DateTime.UtcNow;
     }
 

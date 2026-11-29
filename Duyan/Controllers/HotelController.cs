@@ -50,7 +50,7 @@ namespace Duyan.Controllers
                 Check_out_time = model.Check_out_time,
                 Policies = model.Policies,
                 Amenities = model.Amenities,
-                Status = HotelStatus.Pending,
+                Status = HotelStatus.Active,
                 created_at = DateTime.UtcNow
             };
 
