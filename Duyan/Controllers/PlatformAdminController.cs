@@ -37,8 +37,9 @@ namespace Duyan.Controllers
                 return RedirectToAction("Login", "Account");
 
             var hotels = await _db.Hotel
-                .OrderByDescending(h => h.created_at)
-                .ToListAsync();
+            .Include(h => h.User)
+            .OrderByDescending(h => h.created_at)
+            .ToListAsync();
 
             return View(hotels);
         }

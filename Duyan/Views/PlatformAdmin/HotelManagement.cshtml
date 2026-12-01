@@ -61,7 +61,7 @@
                     <th>Hotel</th>
                     <th>Address</th>
                     <th>Contact</th>
-                    <th>Hotel administrator</th>
+                    <th>Hotel Manager</th>
                     <th>Status</th>
                     <th>Actions</th>
                 </tr>
@@ -82,7 +82,7 @@
                                 @hotel.Contact_number<br />
                                 <small class="text-muted">@hotel.email</small>
                             </td>
-                            <td class="text-muted">&ndash;</td>
+                            <td> @hotel.User?.First_name @hotel.User?.Last_name</td>
                             <td><span class="badge text-bg-secondary">@hotel.Status</span></td>
                             <td>
                                 <button type="button" class="btn btn-outline-primary btn-sm">Edit</button>
@@ -99,9 +99,3 @@
 @* ---------- Pop-up (partial view) ---------- *@
 <partial name="_RegisterHotelModal" />
 
-@section Scripts {
-    <script>
-        // Moves the pop-up to <body> so it always appears above the page and the dark overlay
-        document.body.appendChild(document.getElementById('registerHotelModal'));
-    </script>
-}

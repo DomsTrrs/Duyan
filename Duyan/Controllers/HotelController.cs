@@ -15,6 +15,15 @@ namespace Duyan.Controllers
             _context = context;
         }
 
+
+        public async Task<IActionResult> HotelManagement()
+        {
+            var hotels = await _context.Hotel
+            .Include(h => h.User)
+            .ToListAsync();
+
+            return View(hotels);
+        }
         // GET: Hotel/Create
         public IActionResult Create()
         {
@@ -50,6 +59,7 @@ namespace Duyan.Controllers
                 Check_out_time = model.Check_out_time,
                 Policies = model.Policies,
                 Amenities = model.Amenities,
+                User_id = model.User_id,
                 Status = HotelStatus.Active,
                 created_at = DateTime.UtcNow
             };
@@ -100,6 +110,7 @@ namespace Duyan.Controllers
             dbHotel.Check_out_time = hotel.Check_out_time;
             dbHotel.Policies = hotel.Policies;
             dbHotel.Amenities = hotel.Amenities;
+            dbHotel.User_id = hotel.User_id;
 
             await _context.SaveChangesAsync();
 
