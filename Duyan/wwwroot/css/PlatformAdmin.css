@@ -371,3 +371,31 @@ body {
         transform: translateY(-1px);
         box-shadow: 0 10px 22px rgba(58, 168, 155, 0.45);
     }
+
+
+/* ---------- Delete / Edit pop-ups ---------- */
+.modal .btn-danger {
+    background: #D64545;
+    border-color: #D64545;
+    color: #fff;
+    font-weight: 700;
+    border-radius: 12px;
+}
+
+    .modal .btn-danger:hover {
+        background: #BF3636;
+        border-color: #BF3636;
+    }
+
+.modal .form-select {
+    background-color: #fff;
+    color: var(--ink, #12312E);
+}
+
+/* Make sure the table action buttons can receive clicks */
+.table td .btn,
+.table td button {
+    pointer-events: auto !important;
+    position: relative;
+    z-index: 2;
+}
