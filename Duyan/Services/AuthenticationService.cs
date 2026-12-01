@@ -10,18 +10,17 @@ namespace Duyan.Services
     {
         private readonly ApplicationDbContext _context;
 
-
         public AuthenticationService(ApplicationDbContext context)
         {
             _context = context;
         }
 
-        public async Task<User?> AuthenticateAsync(string email, string password)
+        public async Task<User?> AuthenticateAsync(string username, string password)
         {
-            email = email.Trim().ToLower();
+            username = username.Trim().ToLower();
 
             var user = await _context.User
-                .FirstOrDefaultAsync(u => u.Email == email);
+                .FirstOrDefaultAsync(u => u.Username == username);
 
             if (user == null || !user.is_active)
             {
@@ -37,32 +36,7 @@ namespace Duyan.Services
             return user;
         }
 
-        // LOGIN
-        public async Task<bool> LoginAsync(LoginViewModel model)
-        {
-            // Find user by email
-            var user = await _context.User
-                .FirstOrDefaultAsync(u => u.Email == model.Email);
-
-            // Check if user exists
-            if (user == null)
-            {
-                return false;
-            }
-
-            // Verify password
-            bool isPasswordValid = BCrypt.Net.BCrypt.Verify(
-                model.Password,
-                user.Password_hash
-            );
-
-            if (!isPasswordValid)
-            {
-                return false;
-            }
-
-            return true;
-        }
+  
 
     }
 }

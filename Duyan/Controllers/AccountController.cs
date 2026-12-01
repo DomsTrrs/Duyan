@@ -43,7 +43,7 @@ namespace Duyan.Controllers
             }
 
             var user = await _authenticationService.AuthenticateAsync(
-                model.Email,
+                model.Username,
                 model.Password
             );
 
@@ -51,7 +51,7 @@ namespace Duyan.Controllers
             {
                 ModelState.AddModelError(
                     string.Empty,
-                    "Invalid email or password."
+                    "Invalid username or password."
                 );
 
                 return View(new AuthPageViewModel { Login = model });
@@ -72,7 +72,7 @@ namespace Duyan.Controllers
 
             // Store user information in Session.
             HttpContext.Session.SetInt32("UserId", user.User_id);
-            HttpContext.Session.SetString("FullName", user.Full_name);
+            HttpContext.Session.SetString("FullName", $"{user.First_name} {user.Last_name}");
             HttpContext.Session.SetString("Role", user.role);
             HttpContext.Session.SetString(
                 "HotelId",

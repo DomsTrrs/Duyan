@@ -32,9 +32,9 @@ namespace Duyan.Models
         public DateTime created_at { get; set; } = DateTime.UtcNow;
     }
 
+
     public static class HotelStatus
-    {
-        
+    {   
         public const string Active = "Active";
         public const string Suspended = "Suspended";
         public const string Deactivated = "Deactivated";
