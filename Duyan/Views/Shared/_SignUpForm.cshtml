@@ -10,9 +10,21 @@
     <div class="row g-3">
 
         <div class="col-md-6">
-            <label asp-for="Full_name" class="form-label"></label>
-            <input asp-for="Full_name" class="form-control" placeholder="Enter full name" autocomplete="name" />
-            <span asp-validation-for="Full_name" class="text-danger"></span>
+            <label asp-for="First_name" class="form-label"></label>
+            <input asp-for="First_name" class="form-control" placeholder="Enter first name" autocomplete="name" />
+            <span asp-validation-for="First_name" class="text-danger"></span>
+        </div>
+        
+        <div class="col-md-6">
+            <label asp-for="Last_name" class="form-label"></label>
+            <input asp-for="Last_name" class="form-control" placeholder="Enter last name" autocomplete="name" />
+            <span asp-validation-for="Last_name" class="text-danger"></span>
+        </div>
+
+        <div class="col-md-6">
+            <label asp-for="Username" class="form-label"></label>
+            <input asp-for="Username" class="form-control" placeholder="Enter username" autocomplete="username" />
+            <span asp-validation-for="Username" class="text-danger"></span>
         </div>
 
         <div class="col-md-6">
@@ -24,7 +36,7 @@
 
         <div class="col-md-6">
             <label asp-for="Hotel_id" class="form-label"></label>
-            <input asp-for="Hotel_id" type="number" min="1" class="form-control" placeholder="Enter hotel ID" />
+            <input asp-for="Hotel_id" type="number" min="1" class="form-control" placeholder="Enter hotel ID" value="" />
             <span asp-validation-for="Hotel_id" class="text-danger"></span>
         </div>
 

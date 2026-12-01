@@ -4,19 +4,26 @@ namespace Duyan.Models.ViewModels
 {
     public class SignUpViewModel
     {
-        [Required(ErrorMessage = "Full name is required.")]
-        [Display(Name = "Full name")]
-        public string Full_name { get; set; } = string.Empty;
+        [Required(ErrorMessage = "First name is required.")]
+        [Display(Name = "First name")]
+        public string First_name { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Last name is required.")]
+        [Display(Name = "Last name")]
+        public string Last_name { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Username is required.")]
+        [Display(Name = "Username")]
+        public string Username { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Email is required.")]
         [EmailAddress(ErrorMessage = "Please enter a valid email address.")]
         [Display(Name = "Email")]
         public string Email { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "Hotel ID is required.")]
-        [Range(1, int.MaxValue, ErrorMessage = "Please enter a valid Hotel ID.")]
+        
         [Display(Name = "Hotel ID")]
-        public int Hotel_id { get; set; }
+        public int? Hotel_id { get; set; }
 
         [Required(ErrorMessage = "Role is required.")]
         [Display(Name = "Role")]

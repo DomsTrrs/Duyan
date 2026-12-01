@@ -19,21 +19,6 @@ namespace Duyan.Controllers
         }
 
 
-        // FIX: was open to anyone. Runs before every action in this controller.
-        public override void OnActionExecuting(ActionExecutingContext context)
-        {
-            var role = HttpContext.Session.GetString("Role");
-            var action = context.RouteData.Values["action"]?.ToString();
-
-            // Create is the sign-up endpoint, so it must work before logging in
-            if (action != "Create" && role != "Platform Administrator" && role != "Hotel Administrator")
-            {
-                context.Result = RedirectToAction("Login", "Account");
-            }
-
-            base.OnActionExecuting(context);
-        }
-
         public async Task<IActionResult> Index()  //CHANGABLE MORE ON FOR PLATFORM ADMIN MANAGING AND DELETING USERS
         {
             var users = await _context.User.ToListAsync();
@@ -42,10 +27,11 @@ namespace Duyan.Controllers
 
         // GET: UserController/Create
         // FIX: this was missing, so there was no page to open the Create form
+        // This Code snippet is actually not that needed
         [HttpGet]
         public IActionResult Create()
         {
-            return RedirectToAction("Sign_Up", "Account");
+            return RedirectToAction("Sign_Up", "Account"); 
         }
 
         // POST: UserController/Create
@@ -59,27 +45,30 @@ namespace Duyan.Controllers
             }
 
             var email = model.Email.Trim().ToLower();
+            var username = model.Username.Trim().ToLower();
 
-            // Is the email already taken?
+            //Check if Username already exists
+            if (await _context.User.AnyAsync(u => u.Username == username))
+            {
+                ModelState.AddModelError("Username", "Username already exists.");
+                return View("~/Views/Account/Login.cshtml", new AuthPageViewModel { ShowSignUp = true, SignUp = model });
+            }
+
+            //Check if Email already exists
             if (await _context.User.AnyAsync(u => u.Email == email))
             {
                 ModelState.AddModelError("Email", "Email already exists.");
                 return View("~/Views/Account/Login.cshtml", new AuthPageViewModel { ShowSignUp = true, SignUp = model });
             }
 
-            // Is the role allowed?
-            var allowedRoles = new[] { "Hotel Staff", "Hotel Manager", "Platform Admin" };
-            if (!allowedRoles.Contains(model.Role))
-            {
-                ModelState.AddModelError("Role", "Invalid role.");
-                return View("~/Views/Account/Login.cshtml", new AuthPageViewModel { ShowSignUp = true, SignUp = model });
-            }
-
+   
             // The user is created HERE
             var user = new User
             {
                 Hotel_id = model.Hotel_id,
-                Full_name = model.Full_name,
+                First_name = model.First_name,
+                Last_name = model.Last_name,
+                Username = model.Username,
                 Email = email,
                 Password_hash = BCrypt.Net.BCrypt.HashPassword(model.Password),
                 role = model.Role,
@@ -88,13 +77,11 @@ namespace Duyan.Controllers
 
             _context.User.Add(user);
             await _context.SaveChangesAsync();
-
-            // Account created - go to Login
             return RedirectToAction("Login", "Account");
         }
 
         // GET: UserController/Edit/5
-        public async Task<IActionResult> Edit(int id)
+        public async Task<IActionResult> Edit(int id)  
         {
             // FIX: load the user so the form isn't empty
             var user = await _context.User.FindAsync(id);
@@ -140,7 +127,9 @@ namespace Duyan.Controllers
                     return NotFound();
                 }
 
-                dbUser.Full_name = user.Full_name;
+                dbUser.First_name = user.First_name;
+                dbUser.Last_name = user.Last_name;
+                dbUser.Username = user.Username;
                 dbUser.Email = email;
                 dbUser.role = user.role;
                 dbUser.is_active = user.is_active;
