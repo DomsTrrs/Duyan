@@ -4,10 +4,10 @@
     {
         public int RegisteredHotels { get; set; }
         public int ActiveHotels { get; set; }
-        public int PendingApplications { get; set; }
         public int SuspendedOrDeactivated { get; set; }
         public int HotelAdministrators { get; set; }
         public int HotelStaff { get; set; }
         public List<Hotel> LatestHotels { get; set; } = new();
+        public List<User> Accounts { get; set; } = new();
     }
 }
