@@ -19,6 +19,8 @@ namespace Duyan.Models.ViewModels
 
         [Required(ErrorMessage = "User is required.")]
         public int User_id { get; set; }
+        //for hotel manager creation
+        public User? User { get; set; } 
 
         [Required(ErrorMessage = "Hotel email is required.")]
         [EmailAddress(ErrorMessage = "Invalid email address.")]

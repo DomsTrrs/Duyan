@@ -26,8 +26,6 @@ namespace Duyan.Controllers
         }
 
         // GET: UserController/Create
-        // FIX: this was missing, so there was no page to open the Create form
-        // This Code snippet is actually not that needed
         [HttpGet]
         public IActionResult Create()
         {
@@ -61,7 +59,6 @@ namespace Duyan.Controllers
                 return View("~/Views/Account/Login.cshtml", new AuthPageViewModel { ShowSignUp = true, SignUp = model });
             }
 
-   
             // The user is created HERE
             var user = new User
             {

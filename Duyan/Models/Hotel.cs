@@ -30,7 +30,7 @@ namespace Duyan.Models
         // Pending, Active, Suspended, Deactivated, Rejected (see HotelStatus below)
         public string Status { get; set; } = HotelStatus.Active;
 
-        public int? User_id { get; set; }
+        public int User_id { get; set; }
 
         [ForeignKey("User_id")]
         public User? User { get; set; }
