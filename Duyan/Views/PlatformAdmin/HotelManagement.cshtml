@@ -6,26 +6,7 @@
     Layout = "_Layout";
 }
 
-<<<<<<< HEAD
 <link rel="stylesheet" href="~/css/Pages.css" asp-append-version="true" />
-=======
-@if (TempData["Success"] is string successMessage)
-{
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
-        @successMessage
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
-}
-@if (TempData["Error"] is string errorMessage)
-{
-    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-        @errorMessage
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
-}
-
-<link rel="stylesheet" href="~/css/PlatformAdmin.css" asp-append-version="true" />
->>>>>>> origin/dean
 
 @* ---------- Title + Register Hotel button ---------- *@
 <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
@@ -33,7 +14,7 @@
         <h1 class="h3 page-title mb-1">Hotel Management</h1>
         <p class="text-muted mb-0">Register hotels and manage their accounts.</p>
     </div>
-    <button type="button" class="btn btn-primary btn-gradient"
+    <button type="button" class="btn btn-primary"
             data-bs-toggle="modal" data-bs-target="#registerHotelModal">
         <i class="bi bi-plus-lg me-1"></i>Register Hotel
     </button>
@@ -103,7 +84,6 @@
                             </td>
                             <td> @hotel.User?.First_name @hotel.User?.Last_name</td>
                             <td><span class="badge text-bg-secondary">@hotel.Status</span></td>
-<<<<<<< HEAD
                             <td>
                                 <a asp-controller="Hotel"
                                    asp-action="Edit"
@@ -117,30 +97,6 @@
                                    class="btn btn-outline-primary btn-sm">
                                     Delete
                                 </a>
-=======
-                            <td class="text-nowrap">
-                                <button type="button" class="btn btn-outline-primary btn-sm"
-                                        data-bs-toggle="modal" data-bs-target="#editHotelModal"
-                                        data-id="@hotel.Hotel_id"
-                                        data-name="@hotel.Hotel_name"
-                                        data-address="@hotel.Address"
-                                        data-city="@hotel.City"
-                                        data-contact="@hotel.Contact_number"
-                                        data-email="@hotel.email"
-                                        data-checkin="@hotel.Check_in_time"
-                                        data-checkout="@hotel.Check_out_time"
-                                        data-status="@hotel.Status"
-                                        data-amenities="@hotel.Amenities"
-                                        data-policies="@hotel.Policies">
-                                    Edit
-                                </button>
-                                <button type="button" class="btn btn-outline-danger btn-sm"
-                                        data-bs-toggle="modal" data-bs-target="#deleteHotelModal"
-                                        data-id="@hotel.Hotel_id"
-                                        data-name="@hotel.Hotel_name">
-                                    Delete
-                                </button>
->>>>>>> origin/dean
                             </td>
                         </tr>
                     }
@@ -150,48 +106,6 @@
     </div>
 </div>
 
-@* ---------- Pop-ups (partial views) ---------- *@
+@* ---------- Pop-up (partial view) ---------- *@
 <partial name="_RegisterHotelModal" />
-<partial name="_EditHotelModal" />
-<partial name="_DeleteHotelModal" />
 
-<<<<<<< HEAD
-=======
-@section Scripts {
-    <script>
-        // Move the pop-ups to <body> so they always appear above the page and the blurred overlay
-        ['registerHotelModal', 'editHotelModal', 'deleteHotelModal'].forEach(function (id) {
-            var m = document.getElementById(id);
-            if (m) document.body.appendChild(m);
-        });
-
-        // Fill the Edit pop-up with the clicked hotel's details
-        document.getElementById('editHotelModal').addEventListener('show.bs.modal', function (event) {
-            var b = event.relatedTarget;
-            if (!b) return;
-
-            function set(id, value) { document.getElementById(id).value = value || ''; }
-
-            set('editHotelId', b.dataset.id);
-            set('editHotelName', b.dataset.name);
-            set('editHotelAddress', b.dataset.address);
-            set('editHotelCity', b.dataset.city);
-            set('editHotelContact', b.dataset.contact);
-            set('editHotelEmail', b.dataset.email);
-            set('editHotelCheckIn', (b.dataset.checkin || '').substring(0, 5));   // "14:00:00" -> "14:00"
-            set('editHotelCheckOut', (b.dataset.checkout || '').substring(0, 5));
-            set('editHotelStatus', b.dataset.status);
-            set('editHotelAmenities', b.dataset.amenities);
-            set('editHotelPolicies', b.dataset.policies);
-        });
-
-        // Show the clicked hotel's name in the Delete confirmation
-        document.getElementById('deleteHotelModal').addEventListener('show.bs.modal', function (event) {
-            var b = event.relatedTarget;
-            if (!b) return;
-            document.getElementById('deleteHotelId').value = b.dataset.id;
-            document.getElementById('deleteHotelName').textContent = b.dataset.name;
-        });
-    </script>
-}
->>>>>>> origin/dean
