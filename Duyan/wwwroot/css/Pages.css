@@ -317,6 +317,7 @@ body {
         background: rgba(95, 196, 184, .15);
     }
 
+<<<<<<< HEAD:Duyan/wwwroot/css/Pages.css
 /* ---------- Pop-ups: solid white + blurred background ---------- */
 .modal-content {
     background: #fff !important;
@@ -345,10 +346,35 @@ body {
 
     .modal-backdrop.show {
         opacity: 1 !important;
+=======
+
+.modal-dialog-scrollable .modal-content > form {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: 100%;
+    overflow: hidden;
+}
+
+    .modal-dialog-scrollable .modal-content > form .modal-body {
+        flex: 1 1 auto;
+        overflow-y: auto;
+    }
+
+/* ---------- Glassy blurred background behind the pop-up ---------- */
+.modal-backdrop {
+    --bs-backdrop-bg: rgba(6, 20, 28, 0.35);
+    --bs-backdrop-opacity: 1; /* keeps the blur at full strength (Bootstrap fades it to 50% by default) */
+}
+
+    .modal-backdrop.show {
+>>>>>>> origin/dean:Duyan/wwwroot/css/PlatformAdmin.css
         -webkit-backdrop-filter: blur(10px) saturate(130%);
         backdrop-filter: blur(10px) saturate(130%);
     }
 
+<<<<<<< HEAD:Duyan/wwwroot/css/Pages.css
 /* Main pop-up button (Register Manager, Register hotel, Save changes): same teal gradient as the top button */
 .modal-footer .btn:not([data-bs-dismiss]):not(.btn-danger),
 .modal .btn-primary {
@@ -385,3 +411,61 @@ body {
 #registerHotelModal .modal-body {
     overflow-y: auto;
 }
+=======
+/* Fallback for browsers without backdrop-filter: use a darker tint instead */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .modal-backdrop {
+        --bs-backdrop-bg: rgba(6, 20, 28, 0.75);
+    }
+}
+
+/* ---------- Gradient: highlighted "Registered" card ---------- */
+.card.stat-card-accent {
+    background: linear-gradient(135deg, #8EE3D7 0%, #55BCAF 55%, #3AA89B 100%) !important;
+    border-color: transparent !important;
+}
+
+/* ---------- Gradient: Register Hotel button ---------- */
+.btn.btn-gradient {
+    background: linear-gradient(135deg, #8EE3D7 0%, #55BCAF 55%, #3AA89B 100%) !important;
+    border: 0 !important;
+    color: var(--accent-ink, #0B2E2B) !important;
+    box-shadow: 0 6px 16px rgba(58, 168, 155, 0.35);
+    transition: filter 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+    .btn.btn-gradient:hover {
+        background: linear-gradient(135deg, #8EE3D7 0%, #55BCAF 55%, #3AA89B 100%) !important;
+        filter: brightness(1.08);
+        transform: translateY(-1px);
+        box-shadow: 0 10px 22px rgba(58, 168, 155, 0.45);
+    }
+
+
+/* ---------- Delete / Edit pop-ups ---------- */
+.modal .btn-danger {
+    background: #D64545;
+    border-color: #D64545;
+    color: #fff;
+    font-weight: 700;
+    border-radius: 12px;
+}
+
+    .modal .btn-danger:hover {
+        background: #BF3636;
+        border-color: #BF3636;
+    }
+
+.modal .form-select {
+    background-color: #fff;
+    color: var(--ink, #12312E);
+}
+
+/* Make sure the table action buttons can receive clicks */
+.table td .btn,
+.table td button {
+    pointer-events: auto !important;
+    position: relative;
+    z-index: 2;
+}
+>>>>>>> origin/dean:Duyan/wwwroot/css/PlatformAdmin.css
