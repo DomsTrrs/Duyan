@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Duyan.Models
 {
@@ -8,6 +9,9 @@ namespace Duyan.Models
         public int User_id { get; set; }
 
         public int? Hotel_id { get; set; }
+
+        [ForeignKey("Hotel_id")]
+        public Hotel? Hotel { get; set; }
 
         public required string First_name { get; set; }
 

@@ -1,10 +1,12 @@
-﻿@using Duyan.Models.ViewModels
+﻿@model Duyan.Models.ViewModels.PlatformDashboardViewModel
+@using Duyan.Models.ViewModels
+
 @{
     ViewData["Title"] = "Dashboard";
     Layout = "_Layout";
 }
 
-<link rel="stylesheet" href="~/css/PlatformAdmin.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/Pages.css" asp-append-version="true" />
 
 <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
     <div>
@@ -24,6 +26,7 @@
             <div class="card-body">
                 <div class="stat-icon"><i class="bi bi-building"></i></div>
                 <div class="text-muted small">Registered hotels</div>
+                <div class="stat-value">@Model.RegisteredHotels</div>
             </div>
         </div>
     </div>
@@ -32,14 +35,7 @@
             <div class="card-body">
                 <div class="stat-icon"><i class="bi bi-check2-circle"></i></div>
                 <div class="text-muted small">Active hotels</div>
-            </div>
-        </div>
-    </div>
-    <div class="col-6 col-xl-2">
-        <div class="card stat-card border-0 shadow-sm h-100">
-            <div class="card-body">
-                <div class="stat-icon"><i class="bi bi-hourglass-split"></i></div>
-                <div class="text-muted small">Pending applications</div>
+                <div class="stat-value">@Model.ActiveHotels</div>
             </div>
         </div>
     </div>
@@ -48,6 +44,7 @@
             <div class="card-body">
                 <div class="stat-icon"><i class="bi bi-slash-circle"></i></div>
                 <div class="text-muted small">Suspended / deactivated</div>
+                <div class="stat-value">@Model.SuspendedOrDeactivated</div>
             </div>
         </div>
     </div>
@@ -55,7 +52,8 @@
         <div class="card stat-card border-0 shadow-sm h-100">
             <div class="card-body">
                 <div class="stat-icon"><i class="bi bi-person-gear"></i></div>
-                <div class="text-muted small">Hotel administrators</div>
+                <div class="text-muted small">Hotel Managers</div>
+                <div class="stat-value">@Model.HotelAdministrators</div>
             </div>
         </div>
     </div>
@@ -64,22 +62,43 @@
             <div class="card-body">
                 <div class="stat-icon"><i class="bi bi-people"></i></div>
                 <div class="text-muted small">Hotel staff</div>
+                <div class="stat-value">@Model.HotelStaff</div>
             </div>
         </div>
     </div>
 </div>
 
 <div class="row g-4">
-    @* ---------- Latest registration requests ---------- *@
+    @* ---------- All Accounts Registered(Will edit later) ---------- *@
     <div class="col-xl-7">
         <div class="card border-0 shadow-sm h-100">
-            <div class="card-header bg-white"><strong>Latest registration requests</strong></div>
+            <div class="card-header bg-white"><strong> All Accounts Registered</strong></div>
             <div class="table-responsive">
                 <table class="table align-middle mb-0">
                     <thead class="table-light">
-                        <tr><th>Hotel</th><th>Applicant</th><th>Submitted</th></tr>
+                        <tr>
+                            <th>Hotel</th><th>Applicant</th>
+                            <th>Submitted</th>
+                            <th>Hotel</th>
+                        </tr>
                     </thead>
                     <tbody>
+                        @if (!Model.Accounts.Any())
+                        {
+                            <tr><td colspan="4" class="text-center text-muted py-5">No accounts yet</td></tr>
+                        }
+                        else
+                        {
+                            foreach (var u in Model.Accounts)
+                            {
+                                <tr>
+                                    <td>@u.First_name @u.Last_name</td>
+                                    <td>@u.Email</td>
+                                    <td><span class="badge text-bg-secondary">@u.role</span></td>
+                                    <td>@(u.Hotel?.Hotel_name ?? "Unassigned")</td>
+                                </tr>
+                            }
+                        }
                     </tbody>
                 </table>
             </div>

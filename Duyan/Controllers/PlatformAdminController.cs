@@ -1,5 +1,6 @@
 ﻿using Duyan.Data;
 using Duyan.Models;
+using Duyan.Models.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -22,19 +23,59 @@ namespace Duyan.Controllers
             return userId != null && role == "Platform Admin";
         }
 
-        public IActionResult Dashboard()
+        public async Task<IActionResult> Dashboard()
         {
             if (!IsPlatformAdmin())
                 return RedirectToAction("Login", "Account");
 
-            return View();
+            var vm = new PlatformDashboardViewModel
+            {
+                RegisteredHotels = await _db.Hotel.CountAsync(),
+                ActiveHotels = await _db.Hotel.CountAsync(h => h.Status == HotelStatus.Active),
+                SuspendedOrDeactivated = await _db.Hotel.CountAsync(h =>
+                    h.Status == HotelStatus.Suspended || h.Status == HotelStatus.Deactivated),
+                HotelAdministrators = await _db.User.CountAsync(u => u.role == "Hotel Manager"),
+                HotelStaff = await _db.User.CountAsync(u => u.role == "Hotel Staff"),
+                Accounts = await _db.User
+                    .Include(u => u.Hotel)
+                    .Where(u => u.role == "Hotel Manager" || u.role == "Hotel Staff")
+                    .OrderBy(u => u.role)
+                    .ThenBy(u => u.Last_name)
+                    .ToListAsync(),
+
+                LatestHotels = await _db.Hotel
+                    .Include(h => h.User)
+                    .OrderByDescending(h => h.created_at)
+                    .Take(5)
+                    .ToListAsync()
+            };
+
+            return View(vm);
         }
 
         [HttpGet]
         public async Task<IActionResult> HotelManagement()
         {
             if (!IsPlatformAdmin())
+            {
                 return RedirectToAction("Login", "Account");
+            }
+                
+
+            var vm = new PlatformDashboardViewModel
+            {
+                RegisteredHotels = await _db.Hotel.CountAsync(),
+                ActiveHotels = await _db.Hotel.CountAsync(h => h.Status == HotelStatus.Active),
+                SuspendedOrDeactivated = await _db.Hotel.CountAsync(h => h.Status == HotelStatus.Suspended || h.Status == HotelStatus.Deactivated),
+                HotelAdministrators = await _db.User.CountAsync(u => u.role == "Hotel Manager"),
+                HotelStaff = await _db.User.CountAsync(u => u.role == "Hotel Staff"),
+
+                LatestHotels = await _db.Hotel
+                .Include(h => h.User)
+                .OrderByDescending(h => h.created_at)
+                .Take(5)
+                .ToListAsync()
+                };
 
             var hotels = await _db.Hotel
             .Include(h => h.User)
@@ -65,6 +106,21 @@ namespace Duyan.Controllers
             return RedirectToAction(nameof(HotelManagement));
         }
 
+        [HttpGet]
+        public async Task<IActionResult> Accounts()
+        {
+            if (!IsPlatformAdmin())
+                return RedirectToAction("Login", "Account");
+
+            var accounts = await _db.User
+                .Include(u => u.Hotel)
+                .Where(u => u.role == "Hotel Manager" || u.role == "Hotel Staff")
+                .OrderBy(u => u.role)
+                .ThenBy(u => u.Last_name)
+                .ToListAsync();
+
+            return View(accounts);
+        }
         public IActionResult ActivityLogs()
         {
             if (!IsPlatformAdmin())
