@@ -317,57 +317,71 @@ body {
         background: rgba(95, 196, 184, .15);
     }
 
-
-.modal-dialog-scrollable .modal-content > form {
-    display: flex;
-    flex-direction: column;
-    flex: 1 1 auto;
-    min-height: 0;
-    max-height: 100%;
-    overflow: hidden;
+/* ---------- Pop-ups: solid white + blurred background ---------- */
+.modal-content {
+    background: #fff !important;
+    color: #12312E;
+    border: 0;
+    border-radius: 24px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, .35);
 }
 
-    .modal-dialog-scrollable .modal-content > form .modal-body {
-        flex: 1 1 auto;
-        overflow-y: auto;
-    }
+.modal-header,
+.modal-body,
+.modal-footer {
+    background: #fff !important;
+    border-color: rgba(18, 49, 46, .10);
+}
 
-/* ---------- Glassy blurred background behind the pop-up ---------- */
+/* Always above the page, with the dark overlay below the pop-up */
+.modal {
+    z-index: 1060 !important;
+}
+
 .modal-backdrop {
-    --bs-backdrop-bg: rgba(6, 20, 28, 0.35);
-    --bs-backdrop-opacity: 1; /* keeps the blur at full strength (Bootstrap fades it to 50% by default) */
+    z-index: 1050 !important;
+    background-color: rgba(6, 20, 28, .35) !important;
 }
 
     .modal-backdrop.show {
+        opacity: 1 !important;
         -webkit-backdrop-filter: blur(10px) saturate(130%);
         backdrop-filter: blur(10px) saturate(130%);
     }
 
-/* Fallback for browsers without backdrop-filter: use a darker tint instead */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .modal-backdrop {
-        --bs-backdrop-bg: rgba(6, 20, 28, 0.75);
-    }
-}
-
-/* ---------- Gradient: highlighted "Registered" card ---------- */
-.card.stat-card-accent {
-    background: linear-gradient(135deg, #8EE3D7 0%, #55BCAF 55%, #3AA89B 100%) !important;
-    border-color: transparent !important;
-}
-
-/* ---------- Gradient: Register Hotel button ---------- */
-.btn.btn-gradient {
+/* Main pop-up button (Register Manager, Register hotel, Save changes): same teal gradient as the top button */
+.modal-footer .btn:not([data-bs-dismiss]):not(.btn-danger),
+.modal .btn-primary {
     background: linear-gradient(135deg, #8EE3D7 0%, #55BCAF 55%, #3AA89B 100%) !important;
     border: 0 !important;
-    color: var(--accent-ink, #0B2E2B) !important;
-    box-shadow: 0 6px 16px rgba(58, 168, 155, 0.35);
-    transition: filter 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    color: #0B2E2B !important;
+    font-weight: 700;
+    border-radius: 12px;
+    padding: .5rem 1.1rem;
+    box-shadow: 0 6px 16px rgba(58, 168, 155, .35);
 }
 
-    .btn.btn-gradient:hover {
-        background: linear-gradient(135deg, #8EE3D7 0%, #55BCAF 55%, #3AA89B 100%) !important;
+    .modal-footer .btn:not([data-bs-dismiss]):not(.btn-danger):hover,
+    .modal .btn-primary:hover {
         filter: brightness(1.08);
-        transform: translateY(-1px);
-        box-shadow: 0 10px 22px rgba(58, 168, 155, 0.45);
     }
+
+/* Cancel: plain outline with dark text */
+.modal-footer .btn[data-bs-dismiss="modal"] {
+    background: #fff !important;
+    color: #12312E !important;
+    border: 1px solid rgba(18, 49, 46, .25) !important;
+    border-radius: 12px;
+    padding: .5rem 1.1rem;
+}
+
+#registerHotelModal .modal-content > form {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+}
+
+#registerHotelModal .modal-body {
+    overflow-y: auto;
+}

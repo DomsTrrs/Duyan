@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Duyan.Models
 {
@@ -29,12 +30,16 @@ namespace Duyan.Models
         // Pending, Active, Suspended, Deactivated, Rejected (see HotelStatus below)
         public string Status { get; set; } = HotelStatus.Active;
 
+        public int User_id { get; set; }
+
+        [ForeignKey("User_id")]
+        public User? User { get; set; }
+
         public DateTime created_at { get; set; } = DateTime.UtcNow;
     }
 
     public static class HotelStatus
-    {
-        
+    {   
         public const string Active = "Active";
         public const string Suspended = "Suspended";
         public const string Deactivated = "Deactivated";

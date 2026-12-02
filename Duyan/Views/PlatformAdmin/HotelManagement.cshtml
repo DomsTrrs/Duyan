@@ -6,7 +6,7 @@
     Layout = "_Layout";
 }
 
-<link rel="stylesheet" href="~/css/PlatformAdmin.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/Pages.css" asp-append-version="true" />
 
 @* ---------- Title + Register Hotel button ---------- *@
 <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
@@ -14,7 +14,7 @@
         <h1 class="h3 page-title mb-1">Hotel Management</h1>
         <p class="text-muted mb-0">Register hotels and manage their accounts.</p>
     </div>
-    <button type="button" class="btn btn-primary btn-gradient"
+    <button type="button" class="btn btn-primary"
             data-bs-toggle="modal" data-bs-target="#registerHotelModal">
         <i class="bi bi-plus-lg me-1"></i>Register Hotel
     </button>
@@ -61,7 +61,7 @@
                     <th>Hotel</th>
                     <th>Address</th>
                     <th>Contact</th>
-                    <th>Hotel administrator</th>
+                    <th>Hotel Manager</th>
                     <th>Status</th>
                     <th>Actions</th>
                 </tr>
@@ -82,11 +82,21 @@
                                 @hotel.Contact_number<br />
                                 <small class="text-muted">@hotel.email</small>
                             </td>
-                            <td class="text-muted">&ndash;</td>
+                            <td> @hotel.User?.First_name @hotel.User?.Last_name</td>
                             <td><span class="badge text-bg-secondary">@hotel.Status</span></td>
                             <td>
-                                <button type="button" class="btn btn-outline-primary btn-sm">Edit</button>
-                                <button type="button" class="btn btn-outline-danger btn-sm">Delete</button>
+                                <a asp-controller="Hotel"
+                                   asp-action="Edit"
+                                   asp-route-id="@hotel.Hotel_id"
+                                   class="btn btn-outline-primary btn-sm">
+                                    Edit
+                                </a>
+                                <a asp-controller="Hotel"
+                                   asp-action="Delete"
+                                   asp-route-id="@hotel.Hotel_id"
+                                   class="btn btn-outline-primary btn-sm">
+                                    Delete
+                                </a>
                             </td>
                         </tr>
                     }
@@ -99,9 +109,3 @@
 @* ---------- Pop-up (partial view) ---------- *@
 <partial name="_RegisterHotelModal" />
 
-@section Scripts {
-    <script>
-        // Moves the pop-up to <body> so it always appears above the page and the dark overlay
-        document.body.appendChild(document.getElementById('registerHotelModal'));
-    </script>
-}

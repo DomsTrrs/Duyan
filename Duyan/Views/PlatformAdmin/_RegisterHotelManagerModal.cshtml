@@ -1,0 +1,85 @@
+﻿@using Duyan.Models.ViewModels
+@model SignUpViewModel
+
+<div class="modal fade" id="registerHotelManagerModal" tabindex="-1"
+     aria-labelledby="registerHotelManagerModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title" id="registerHotelManagerModalLabel">Register Hotel Manager</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <form asp-controller="User" asp-action="Create" method="post" novalidate>
+                <div class="modal-body">
+                    <p class="lead-text mb-3">Create an account for a hotel's manager.</p>
+
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    @* Role is fixed: this modal only creates Hotel Managers *@
+                    <input type="hidden" asp-for="Role" value="Hotel Manager" />
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+                            <label asp-for="First_name" for="adminReg_First_name" class="form-label"></label>
+                            <input asp-for="First_name" id="adminReg_First_name" class="form-control"
+                                   placeholder="Enter first name" autocomplete="given-name" />
+                            <span asp-validation-for="First_name" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Last_name" for="adminReg_Last_name" class="form-label"></label>
+                            <input asp-for="Last_name" id="adminReg_Last_name" class="form-control"
+                                   placeholder="Enter last name" autocomplete="family-name" />
+                            <span asp-validation-for="Last_name" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Username" for="adminReg_Username" class="form-label"></label>
+                            <input asp-for="Username" id="adminReg_Username" class="form-control"
+                                   placeholder="Enter username" autocomplete="off" />
+                            <span asp-validation-for="Username" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Email" for="adminReg_Email" class="form-label"></label>
+                            <input asp-for="Email" id="adminReg_Email" type="email" class="form-control"
+                                   placeholder="Enter email" autocomplete="off" />
+                            <span asp-validation-for="Email" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-12">
+                            <label asp-for="Hotel_id" for="adminReg_Hotel_id" class="form-label"></label>
+                            <input asp-for="Hotel_id" id="adminReg_Hotel_id" type="number" min="1"
+                                   class="form-control" placeholder="Enter hotel ID" value="" />
+                            <span asp-validation-for="Hotel_id" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Password" for="adminReg_Password" class="form-label"></label>
+                            <input asp-for="Password" id="adminReg_Password" type="password" class="form-control"
+                                   placeholder="Enter password" autocomplete="new-password" />
+                            <span asp-validation-for="Password" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="ConfirmPassword" for="adminReg_ConfirmPassword" class="form-label"></label>
+                            <input asp-for="ConfirmPassword" id="adminReg_ConfirmPassword" type="password"
+                                   class="form-control" placeholder="Re-enter password" autocomplete="new-password" />
+                            <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-signin">Register Manager</button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</div>
