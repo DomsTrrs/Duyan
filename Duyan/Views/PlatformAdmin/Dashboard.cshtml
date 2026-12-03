@@ -69,41 +69,58 @@
 </div>
 
 <div class="row g-4">
-    @* ---------- All Accounts Registered(Will edit later) ---------- *@
+    @* ---------- All Accounts Registered ---------- *@
     <div class="col-xl-7">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="card-header bg-white"><strong> All Registered Accounts</strong></div>
-            <div class="table">
-                <table class="table align-middle mb-0">
-                    <thead class="table-light">
+        <div class="card accounts-card border-0 shadow-sm h-100">
+            <div class="card-header d-flex align-items-baseline gap-2">
+                <h5 class="mb-0">All Registered Accounts</h5>
+                <span class="count">(@Model.Accounts.Count())</span>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table accounts-table align-middle mb-0">
+                    <thead>
                         <tr>
-                            <th>Name</th>
-                            <th>Email</th>
+                            <th>Name &amp; Email</th>
                             <th>Role</th>
                             <th>Hotel</th>
-                            <th>Actions</th>
+                            <th class="text-end">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
                         @if (!Model.Accounts.Any())
                         {
-                            <tr><td colspan="5" class="text-center text-muted py-5">No accounts yet</td></tr>
+                            <tr><td colspan="4" class="text-center text-muted py-5">No accounts yet</td></tr>
                         }
                         else
                         {
                             foreach (var u in Model.Accounts)
                             {
                                 <tr>
-                                    <td>@u.First_name @u.Last_name</td>
-                                    <td>@u.Email</td>
-                                    <td><span class="badge text-bg-secondary">@u.role</span></td>
-                                    <td>@(u.Hotel?.Hotel_name ?? "Unassigned")</td>
                                     <td>
-                                        <button type="button"
-                                                class="btn btn-outline-danger btn-sm"
-                                                onclick="deleteHotel(@u.User_id)">
-                                            Delete
-                                        </button>
+                                        <div class="acct-name">@u.First_name @u.Last_name</div>
+                                        <div class="acct-email">@u.Email</div>
+                                    </td>
+                                    <td>
+                                        <span class="role-pill">
+                                            <i class="bi bi-person-badge"></i> @u.role
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="hotel-cell">
+                                            <i class="bi bi-building"></i> @(u.Hotel?.Hotel_name ?? "Unassigned")
+                                        </span>
+                                    </td>
+                                    <td class="text-end">
+                                        <div class="d-inline-flex gap-2">
+                                            <button type="button" class="icon-btn icon-btn-danger"
+                                                    title="Delete" onclick="deleteHotel(@u.User_id)">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                            <button type="button" class="icon-btn" title="Edit">
+                                                <i class="bi bi-pencil"></i>
+                                            </button>
+                                        </div>
                                     </td>
                                 </tr>
                             }

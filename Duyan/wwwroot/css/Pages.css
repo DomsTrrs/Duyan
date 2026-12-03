@@ -222,7 +222,7 @@ body {
     --bs-table-color: var(--ink);
     --bs-table-hover-bg: transparent;
     color: var(--ink);
-    pointer-events: none;
+   
 }
 
     .table > :not(caption) > * > * {
@@ -239,12 +239,12 @@ body {
         text-transform: uppercase;
         letter-spacing: .04em;
         border-bottom: 1px solid var(--card-divider);
-        pointer-events: none;
+        
     }
 
     .table tbody tr {
         transition: background .2s ease;
-        pointer-events: none;
+       
     }
 
         .table tbody tr:hover > * {
@@ -308,7 +308,6 @@ body {
 }
 
 .modal .btn-outline-secondary {
-    background: transparent;
     color: var(--ink, #12312E) !important;
     border: 1px solid var(--card-divider, rgba(18, 49, 46, .25));
 }
@@ -366,14 +365,35 @@ body {
         filter: brightness(1.08);
     }
 
-/* Cancel: plain outline with dark text */
-.modal-footer .btn[data-bs-dismiss="modal"] {
+.modal-footer .btn[data-bs-dismiss="modal"]:not(.btn-danger) {
     background: #fff !important;
     color: #12312E !important;
     border: 1px solid rgba(18, 49, 46, .25) !important;
     border-radius: 12px;
     padding: .5rem 1.1rem;
 }
+
+.modal-footer .btn {
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.5;
+    letter-spacing: normal;
+    border-radius: 12px;
+    padding: .5rem 1.1rem;
+}
+
+    /* Red button: colors only */
+    .modal-footer .btn.btn-danger {
+        background: #dc3545;
+        border: 1px solid #dc3545;
+        color: #fff;
+    }
+
+        .modal-footer .btn.btn-danger:hover {
+            background: #bb2d3b;
+            border-color: #b02a37;
+        }
 
 #registerHotelModal .modal-content > form {
     display: flex;
