@@ -35,59 +35,69 @@ namespace Duyan.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(HotelManagementViewModel model)
         {
+            
+            var hotel_name = model.Hotel_name.Trim();
+            var username = model.Manager_username.Trim();
+            
+
+            //Modify validations later
+            if (ModelState.IsValid)
+            {
+                if (await _context.Hotel.AnyAsync(h => h.Hotel_name.ToLower() == hotel_name.ToLower()))
+                    ModelState.AddModelError("Hotel_name", "Hotel name already exists.");
+
+                if (await _context.User.AnyAsync(u => u.Username == username))
+                    ModelState.AddModelError("Manager_username", "Username already taken.");
+            }
+
             if (!ModelState.IsValid)
             {
+                // TODO: reload anything your HotelManagement view needs (e.g., the hotel list)
                 return View("~/Views/PlatformAdmin/HotelManagement.cshtml", model);
             }
 
-            var hotel_name = model.Hotel_name.Trim();
-
-            if (await _context.Hotel.AnyAsync(h => h.Hotel_name.ToLower() == hotel_name.ToLower()))
+            var manager = new User  
             {
-                ModelState.AddModelError("Hotel_name", "Hotel name already exists.");
-                return View("~/Views/PlatformAdmin/HotelManagement.cshtml", model);
-            }
+                First_name = model.Manager_first_name.Trim(),
+                Last_name = model.Manager_last_name.Trim(),
+                Username = username,
+                Email = model.Manager_email,
+                Password_hash = BCrypt.Net.BCrypt.HashPassword(model.Password),
+                role = "Hotel Manager",          
+                Hotel_id = -1,
+                is_active = true          
+            };
 
-            // Treat 0 / empty as "no owner" so the foreign key doesn't fail
-            int? ownerId = (model.User_id == null || model.User_id == 0) ? null : model.User_id;
-
-            // If an owner was chosen, make sure that user really exists
-            if (ownerId != null && !await _context.User.AnyAsync(u => u.User_id == ownerId))
-            {
-                ModelState.AddModelError("User_id", "Selected user does not exist.");
-                return View("~/Views/PlatformAdmin/HotelManagement.cshtml", model);
-            }
+            _context.User.Add(manager);
+            await _context.SaveChangesAsync();
 
             var hotel = new Hotel
             {
-                Hotel_name = hotel_name,
+                Hotel_name = model.Hotel_name,
                 Address = model.Address,
                 City = model.City,
                 Contact_number = model.Contact_number,
-                email = model.email,
+                email = model.Hotel_Email,
                 Check_in_time = model.Check_in_time,
                 Check_out_time = model.Check_out_time,
                 Policies = model.Policies,
                 Amenities = model.Amenities,
-                User_id = ownerId,
+                User_id = manager.User_id,
                 Status = HotelStatus.Active,
                 created_at = DateTime.UtcNow
             };
-
             _context.Hotel.Add(hotel);
+            await _context.SaveChangesAsync();   
+
+          
+            manager.Hotel_id = hotel.Hotel_id;
             await _context.SaveChangesAsync();
 
-            // Link the owner back to this hotel (user.Hotel_id)
-            if (ownerId != null)
-            {
-                var owner = await _context.User.FindAsync(ownerId);
-                owner.Hotel_id = hotel.Hotel_id;
-                await _context.SaveChangesAsync();
-            }
-
+            TempData["Success"] = $"{hotel_name} was registered with its manager account.";
             return RedirectToAction("HotelManagement", "PlatformAdmin");
         }
 
+   
         // POST: Hotel/Edit
         [HttpPost]
         [ValidateAntiForgeryToken]
