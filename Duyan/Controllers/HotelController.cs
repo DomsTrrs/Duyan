@@ -24,7 +24,8 @@ namespace Duyan.Controllers
 
             return View(hotels);
         }
-        // GET: Hotel/Create
+
+        // GET: Hotel/Create //not needed delete later
         public IActionResult Create()
         {
             return RedirectToAction("HotelManagement", "PlatformAdmin");
