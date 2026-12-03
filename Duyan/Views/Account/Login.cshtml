@@ -1,20 +1,12 @@
 ﻿@using Duyan.Models.ViewModels
-@model AuthPageViewModel
+@model LoginViewModel
 
 @{
     ViewData["Title"] = "Login";
-    Layout = null; // standalone page: no navbar/container from _Layout
+    Layout = null;
 
-    string loginClass = "";
-    string signupClass = "d-none";
-    string cardClass = "login-card";
-
-    if (Model.ShowSignUp)
-    {
-        loginClass = "d-none";
-        signupClass = "";
-        cardClass = "login-card is-wide";
-    }
+    bool hasError = !ViewData.ModelState.IsValid;
+    string cardClass = hasError ? "login-card login-card--error" : "login-card";
 }
 
 <!DOCTYPE html>
@@ -31,7 +23,7 @@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/login.css" asp-append-version="true" />
 </head>
-<body>
+<body class="@(hasError ? "is-login" : "")">
     <div class="bg" aria-hidden="true"></div>
     <div class="bg-shade" aria-hidden="true"></div>
 
@@ -52,21 +44,46 @@
         </a>
     </section>
 
-    <!-- Section 2: login / sign up -->
+    <!-- Section 2: login -->
     <section id="login" class="panel">
         <a href="#hero" class="back-up">Back to top</a>
 
         <div id="authCard" class="@cardClass">
-            @if (TempData["Success"] != null)
-            {
-                <div class="alert alert-success">@TempData["Success"]</div>
-            }
+            <h1>Sign in</h1>
+            <p class="lead-text">Use your hotel account to continue.</p>
 
-            <div id="loginPane" class="@loginClass">
-                <partial name="_LoginForm" model="Model.Login" />
-            </div>
+            <form asp-controller="Account" asp-action="Login" asp-fragment="login" method="post" novalidate>
+     
+                <div class="mb-3">
+                    <label asp-for="Username" class="form-label"></label>
+                    <input asp-for="Username" type="text" class="form-control"
+                           placeholder="Enter your username" autocomplete="username" />
+                    <span asp-validation-for="Username" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Password" class="form-label"></label>
+                    <input asp-for="Password" type="password" class="form-control"
+                           placeholder="Enter your password" autocomplete="current-password" />
+                    <span asp-validation-for="Password" class="text-danger"></span>
+                </div>
+
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-signin">Sign in</button>
+                </div>
+
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            </form>
         </div>
     </section>
+    
+    @if (hasError)
+    {
+        <script>
+            document.getElementById('login').scrollIntoView({ behavior: 'instant' });
+        </script>
+    }
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
@@ -84,18 +101,6 @@
                     body.classList.toggle('is-login', e.isIntersecting);
                 });
             }, { threshold: 0.55 }).observe(login);
-
-            // Switch between the login form and the sign-up form
-            var links = document.querySelectorAll('[data-show]');
-            for (var i = 0; i < links.length; i++) {
-                links[i].addEventListener('click', function (e) {
-                    e.preventDefault();
-                    var showSignup = this.getAttribute('data-show') === 'signup';
-                    document.getElementById('loginPane').classList.toggle('d-none', showSignup);
-                    document.getElementById('signupPane').classList.toggle('d-none', !showSignup);
-                    document.getElementById('authCard').classList.toggle('is-wide', showSignup);
-                });
-            }
 
             // One nudge of the wheel / arrow key carries you to the next section
             var busy = false;
@@ -120,9 +125,11 @@
                 if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); go(hero); }
             });
 
-            // If the page reopened on the sign-up form (after an error) or with a success message, jump to the login section
-            if (document.querySelector('.alert-success') || !document.getElementById('signupPane').classList.contains('d-none')) {
-                login.scrollIntoView();
+            // After a failed login or a success message, jump straight to the login section
+            
+            if (document.querySelector('.alert-success, .validation-summary-errors')) {
+                document.documentElement.style.scrollBehavior = 'auto'
+                login.scrollIntoView({ behavior: 'instant' });
             }
         })();
     </script>

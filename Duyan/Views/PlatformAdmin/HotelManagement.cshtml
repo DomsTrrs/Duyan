@@ -1,6 +1,5 @@
 ﻿@model IEnumerable<Duyan.Models.Hotel>
 @using Duyan.Models
-@using Duyan.Models.ViewModels
 
 @{
     ViewData["Title"] = "Hotel Management";
@@ -108,5 +107,5 @@
 </div>
 
 @* ---------- Pop-up (partial view) ---------- *@
-<partial name="_RegisterHotelModal" model="new HotelManagementViewModel()" />
+<partial name="_RegisterHotelModal" />
 

@@ -1,10 +1,10 @@
 ﻿using Duyan.Data;
-using Microsoft.AspNetCore.Mvc.Filters;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using Duyan.Models;
 using Duyan.Models.ViewModels;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
 
 namespace Duyan.Controllers
 {
@@ -18,6 +18,17 @@ namespace Duyan.Controllers
             _context = context;
         }
 
+        // Builds  hotels (placeholder hotel -1 is hidden).
+        // Call this before ANY the dropdown of ACTIVEreturn View(...) that shows the sign-up form.
+        private async Task LoadActiveHotelsAsync(int? selectedId = null)
+        {
+            var hotels = await _context.Hotel
+                .Where(h => h.Status == HotelStatus.Active && h.Hotel_id != -1)
+                .OrderBy(h => h.Hotel_name)
+                .ToListAsync();
+
+            ViewBag.Hotels = new SelectList(hotels, "Hotel_id", "Hotel_name", selectedId);
+        }
 
         public async Task<IActionResult> Index()  //CHANGABLE MORE ON FOR PLATFORM ADMIN MANAGING AND DELETING USERS
         {
@@ -25,21 +36,47 @@ namespace Duyan.Controllers
             return View(users);
         }
 
+        // Sends the admin back to the Hotel Management page with a message
+        private IActionResult BackToHotelManagement(string? error = null, string? success = null)
+        {
+            if (error != null) TempData["Error"] = error;
+            if (success != null) TempData["Success"] = success;
+            return RedirectToAction("HotelManagement", "PlatformAdmin");
+        }
+
         // GET: UserController/Create
+        // (The Register Hotel Manager modal lives on the Hotel Management page.)
         [HttpGet]
         public IActionResult Create()
         {
-            return RedirectToAction("Sign_Up", "Account"); 
+            return RedirectToAction("HotelManagement", "PlatformAdmin");
         }
 
-        // POST: UserController/Create
+        // POST: UserController/Create  (Register Hotel Manager modal)
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(SignUpViewModel model)
         {
+
             if (!ModelState.IsValid)
             {
-                return View("~/Views/Account/Login.cshtml", new AuthPageViewModel { ShowSignUp = true, SignUp = model });
+                var firstError = ModelState.Values
+                    .SelectMany(v => v.Errors)
+                    .Select(e => e.ErrorMessage)
+                    .FirstOrDefault(m => !string.IsNullOrWhiteSpace(m));
+
+                return RedirectToAction("HotelManagement", "PlatformAdmin", new { error = firstError ?? "Please fill in all required fields." });
+            }
+
+            // The chosen hotel must be a real, active hotel (stops tampered form values)
+            bool hotelOk = await _context.Hotel.AnyAsync(h =>
+                h.Hotel_id == model.Hotel_id &&
+                h.Status == HotelStatus.Active &&
+                h.Hotel_id != -1);
+
+            if (!hotelOk)
+            {
+                return RedirectToAction("HotelManagement", "PlatformAdmin", new { error = "Please select a valid, active hotel." });
             }
 
             var email = model.Email.Trim().ToLower();
@@ -48,15 +85,13 @@ namespace Duyan.Controllers
             //Check if Username already exists
             if (await _context.User.AnyAsync(u => u.Username == username))
             {
-                ModelState.AddModelError("Username", "Username already exists.");
-                return View("~/Views/Account/Login.cshtml", new AuthPageViewModel { ShowSignUp = true, SignUp = model });
+                return RedirectToAction("HotelManagement", "PlatformAdmin", new { error = "Username already exists." });
             }
 
             //Check if Email already exists
             if (await _context.User.AnyAsync(u => u.Email == email))
             {
-                ModelState.AddModelError("Email", "Email already exists.");
-                return View("~/Views/Account/Login.cshtml", new AuthPageViewModel { ShowSignUp = true, SignUp = model });
+                return RedirectToAction("HotelManagement", "PlatformAdmin", new { error = "Email already exists." });
             }
 
             // The user is created HERE
@@ -68,17 +103,18 @@ namespace Duyan.Controllers
                 Username = model.Username,
                 Email = email,
                 Password_hash = BCrypt.Net.BCrypt.HashPassword(model.Password),
-                role = model.Role,
+                role = model.Role,   
                 is_active = true
             };
 
             _context.User.Add(user);
             await _context.SaveChangesAsync();
-            return RedirectToAction("Login", "Account");
+
+            return RedirectToAction("Dashboard", "PlatformAdmin", new { success = $"Manager account \"{model.Username}\" was created." });
         }
 
         // GET: UserController/Edit/5
-        public async Task<IActionResult> Edit(int id)  
+        public async Task<IActionResult> Edit(int id)
         {
             // FIX: load the user so the form isn't empty
             var user = await _context.User.FindAsync(id);
@@ -88,6 +124,7 @@ namespace Duyan.Controllers
                 return NotFound();
             }
 
+            await LoadActiveHotelsAsync(user.Hotel_id);
             return View(user);
         }
 
@@ -98,6 +135,9 @@ namespace Duyan.Controllers
         {
             // Password isn't part of this form, don't fail validation because of it
             ModelState.Remove(nameof(Models.User.Password_hash));
+
+            // Load the dropdown first so it exists on every return View(user) below
+            await LoadActiveHotelsAsync(user.Hotel_id);
 
             var email = user.Email.Trim().ToLower();
 
@@ -111,6 +151,20 @@ namespace Duyan.Controllers
             {
                 ModelState.AddModelError("Email", "Email already exists.");
                 return View(user);
+            }
+
+            // Platform Admins have no hotel (-1); everyone else needs a valid, active hotel
+            if (user.role != "Platform Admin")
+            {
+                bool hotelOk = await _context.Hotel.AnyAsync(h =>
+                    h.Hotel_id == user.Hotel_id &&
+                    h.Status == HotelStatus.Active &&
+                    h.Hotel_id != -1);
+
+                if (!hotelOk)
+                {
+                    ModelState.AddModelError("Hotel_id", "Please select a valid, active hotel.");
+                }
             }
 
             if (ModelState.IsValid)
@@ -129,6 +183,7 @@ namespace Duyan.Controllers
                 dbUser.Username = user.Username;
                 dbUser.Email = email;
                 dbUser.role = user.role;
+                dbUser.Hotel_id = user.role == "Platform Admin" ? -1 : user.Hotel_id;
                 dbUser.is_active = user.is_active;
 
                 await _context.SaveChangesAsync();
