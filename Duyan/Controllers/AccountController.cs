@@ -1,7 +1,5 @@
-﻿
-using Duyan.Models.ViewModels;
+﻿using Duyan.Models.ViewModels;
 using Duyan.Services.Interfaces;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Duyan.Controllers
@@ -9,7 +7,7 @@ namespace Duyan.Controllers
     public class AccountController : Controller
     {
         private readonly IAuthenticationService _authenticationService;
-
+       
         public AccountController(IAuthenticationService authenticationService)
         {
             _authenticationService = authenticationService;
@@ -19,17 +17,7 @@ namespace Duyan.Controllers
         [HttpGet]
         public IActionResult Login()
         {
-            return View(new AuthPageViewModel());
-        }
-
-        // GET: Account/Sign_Up
-        [HttpGet]
-        public IActionResult Sign_Up()
-        {
-            return View("Login", new AuthPageViewModel
-            {
-                ShowSignUp = true
-            });
+            return View(new LoginViewModel());
         }
 
         // POST: Account/Login
@@ -39,7 +27,7 @@ namespace Duyan.Controllers
         {
             if (!ModelState.IsValid)
             {
-                return View(new AuthPageViewModel { Login = model });
+                return View(model);
             }
 
             var user = await _authenticationService.AuthenticateAsync(
@@ -54,30 +42,24 @@ namespace Duyan.Controllers
                     "Invalid username or password."
                 );
 
-                return View(new AuthPageViewModel { Login = model });
+                return View(model);
             }
 
-            // Check whether the user's role is recognized.
-            if (user.role != "Platform Admin" &&
-                user.role != "Hotel Manager" &&
-                user.role != "Hotel Staff")
+            //role checker
+            if (user.role != "Platform Admin" && user.role != "Hotel Manager" && user.role != "Hotel Staff")
             {
                 ModelState.AddModelError(
-                    string.Empty,
-                    "Your account role is not recognized."
+                    string.Empty, "Your account role is not recognized."
                 );
 
-                return View(new AuthPageViewModel { Login = model });
+                return View(model);
             }
 
             // Store user information in Session.
             HttpContext.Session.SetInt32("UserId", user.User_id);
             HttpContext.Session.SetString("FullName", $"{user.First_name} {user.Last_name}");
             HttpContext.Session.SetString("Role", user.role);
-            HttpContext.Session.SetString(
-                "HotelId",
-                user.Hotel_id?.ToString() ?? string.Empty
-            );
+            HttpContext.Session.SetString("HotelId",user.Hotel_id?.ToString() ?? string.Empty);
 
             // Redirect based on the user's role.
             switch (user.role)

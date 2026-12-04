@@ -385,3 +385,45 @@ body {
 #registerHotelModal .modal-body {
     overflow-y: auto;
 }
+
+#editHotelModal .modal-dialog {
+    max-height: calc(100% - 1rem);
+}
+
+#editHotelModal .modal-content {
+    max-height: 100%;
+}
+
+#editHotelModal .modal-body {
+    overflow-y: auto;
+}
+
+/* Make sure the table action buttons can receive clicks */
+.table td .btn,
+.table td button {
+    pointer-events: auto !important;
+    position: relative;
+    z-index: 2;
+
+}
+
+/* Edit Hotel Modal */
+#editHotelModal .modal-dialog {
+    height: calc(100% - 1rem);
+    max-height: calc(100% - 1rem);
+}
+
+#editHotelModal .modal-content {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    max-height: 100%;
+    overflow: hidden;
+}
+
+#editHotelModal .modal-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}

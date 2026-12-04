@@ -27,13 +27,6 @@ namespace Duyan.Models.ViewModels
                 return false;
             }
 
-            // TODO: replace with a real database check using hashed passwords.
-            if (Username == "admin" && Password == "password123")
-            {
-                Message = "Login successful.";
-                return true;
-            }
-
             Message = "Invalid username or password.";
             return false;
         }
