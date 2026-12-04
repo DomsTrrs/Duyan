@@ -26,6 +26,7 @@ namespace Duyan.Controllers
         }
 
         // GET: Hotel/Create
+        // GET: Hotel/Create //not needed delete later
         public IActionResult Create()
         {
             if (!IsPlatformAdmin())
