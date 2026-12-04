@@ -1,8 +1,10 @@
-﻿using Duyan.Data;
+﻿
+using Duyan.Data;
 using Duyan.Models;
 using Duyan.Models.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+
 namespace Duyan.Controllers
 {
     public class HotelController : Controller
@@ -14,27 +16,50 @@ namespace Duyan.Controllers
             _context = context;
         }
 
-        /// POST: Hotel/Create
+        // Same check used in PlatformAdminController
+        private bool IsPlatformAdmin()
+        {
+            var userId = HttpContext.Session.GetInt32("UserId");
+            var role = HttpContext.Session.GetString("Role");
+
+            return userId != null && role == "Platform Admin";
+        }
+
+        // GET: Hotel/Create
+        // GET: Hotel/Create //not needed delete later
+        public IActionResult Create()
+        {
+            if (!IsPlatformAdmin())
+                return RedirectToAction("Login", "Account");
+
+            return RedirectToAction("HotelManagement", "PlatformAdmin");
+        }
+
+        // POST: Hotel/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(HotelManagementViewModel model)
         {
-            var hotel_name = model.Hotel_name.Trim();
+            if (!IsPlatformAdmin())
+                return RedirectToAction("Login", "Account");
 
-            //null checker
+            var hotel_name = model.Hotel_name?.Trim();
+
+            // Null checker
             if (string.IsNullOrWhiteSpace(hotel_name))
             {
                 ModelState.AddModelError("Hotel_name", "Hotel name is required.");
             }
 
-            //Checks for hotel name duplicates
-            else if (await _context.Hotel.AnyAsync(h => h.Hotel_name.ToLower() == hotel_name.ToLower()))
+            // Checks for hotel name duplicates
+            else if (await _context.Hotel.AnyAsync(h =>
+                h.Hotel_name.ToLower() == hotel_name.ToLower()))
             {
                 ModelState.AddModelError("Hotel_name", "Hotel name already exists.");
             }
 
             if (!ModelState.IsValid)
-            {  
+            {
                 TempData["Error"] = ModelState.Values
                     .SelectMany(v => v.Errors)
                     .Select(e => e.ErrorMessage)
@@ -59,25 +84,44 @@ namespace Duyan.Controllers
                 Status = HotelStatus.Active,
                 created_at = DateTime.UtcNow
             };
+
             _context.Hotel.Add(hotel);
             await _context.SaveChangesAsync();
 
-            TempData["Success"] = $"{hotel_name} was registered.";
+            TempData["Success"] = $"{hotel.Hotel_name} was registered.";
+
             return RedirectToAction("HotelManagement", "PlatformAdmin");
         }
-
 
         // POST: Hotel/Edit
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(Hotel hotel) //use int id here too
+        public async Task<IActionResult> Edit(Hotel hotel)
         {
-            // The form posts User_id only, not the whole User object, so don't fail validation on it
+            if (!IsPlatformAdmin())
+                return RedirectToAction("Login", "Account");
+
+            // The form posts User_id only, not the whole User object,
+            // so don't fail validation on it
             ModelState.Remove(nameof(Hotel.User));
 
             if (!ModelState.IsValid || string.IsNullOrWhiteSpace(hotel.Hotel_name))
             {
                 TempData["Error"] = "Please fill in all required fields.";
+                return RedirectToAction("HotelManagement", "PlatformAdmin");
+            }
+
+            // Only these statuses can be chosen in the Edit pop-up
+            var allowedStatuses = new[]
+            {
+                HotelStatus.Active,
+                HotelStatus.Suspended,
+                HotelStatus.Deactivated
+            };
+
+            if (!allowedStatuses.Contains(hotel.Status))
+            {
+                TempData["Error"] = "Invalid hotel status.";
                 return RedirectToAction("HotelManagement", "PlatformAdmin");
             }
 
@@ -114,7 +158,8 @@ namespace Duyan.Controllers
 
             if (dbHotel == null)
             {
-                return NotFound();
+                TempData["Error"] = "Hotel not found.";
+                return RedirectToAction("HotelManagement", "PlatformAdmin");
             }
 
             dbHotel.Hotel_name = hotel_name;
@@ -126,18 +171,25 @@ namespace Duyan.Controllers
             dbHotel.Check_out_time = hotel.Check_out_time;
             dbHotel.Policies = hotel.Policies;
             dbHotel.Amenities = hotel.Amenities;
-            dbHotel.User_id = hotel.User_id; 
+            dbHotel.User_id = hotel.User_id;
+            dbHotel.Status = hotel.Status;
 
             await _context.SaveChangesAsync();
+
+            TempData["Success"] = $"{dbHotel.Hotel_name} was updated.";
+
             return RedirectToAction("HotelManagement", "PlatformAdmin");
         }
 
-        // POST: Hotel/Delete/5
+        // POST: Hotel/Delete
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(int Hotel_id)
         {
-            // Not needed since this is just a catch basin for null hotels. Value of -1 is used to indicate "no hotel yet" in the database, so we don't want to delete that.  
+            if (!IsPlatformAdmin())
+                return RedirectToAction("Login", "Account");
+
+            // -1 means "no hotel yet"
             if (Hotel_id == -1)
             {
                 TempData["Error"] = "This hotel cannot be deleted.";
@@ -146,18 +198,22 @@ namespace Duyan.Controllers
 
             var hotel = await _context.Hotel.FindAsync(Hotel_id);
 
-            if (hotel != null)
+            if (hotel == null)
             {
-                try
-                {
-                    _context.Hotel.Remove(hotel);
-                    await _context.SaveChangesAsync();
-                }
-                catch (DbUpdateException)
-                {
-                    // Hotel still has users, rooms, reservations, etc.
-                    TempData["Error"] = "This hotel can't be deleted because it still has related records (users, rooms, or reservations).";
-                }
+                TempData["Error"] = "Hotel not found.";
+                return RedirectToAction("HotelManagement", "PlatformAdmin");
+            }
+
+            try
+            {
+                _context.Hotel.Remove(hotel);
+                await _context.SaveChangesAsync();
+
+                TempData["Success"] = $"{hotel.Hotel_name} was deleted.";
+            }
+            catch (DbUpdateException)
+            {
+                TempData["Error"] = "This hotel still has related records (users, rooms or reservations) and cannot be deleted. Set it to Deactivated instead.";
             }
 
             return RedirectToAction("HotelManagement", "PlatformAdmin");

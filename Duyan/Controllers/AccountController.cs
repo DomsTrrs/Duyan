@@ -68,7 +68,7 @@ namespace Duyan.Controllers
                     return RedirectToAction("Dashboard", "PlatformAdmin");
 
                 case "Hotel Manager":
-                    return RedirectToAction("Hotel_Manager", "HotelManager");
+                    return RedirectToAction("Dashboard", "HotelManager");
 
                 case "Hotel Staff":
                     return RedirectToAction("Hotel_Staff", "HotelStaff");

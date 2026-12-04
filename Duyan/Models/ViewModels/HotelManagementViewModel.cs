@@ -18,6 +18,12 @@ namespace Duyan.Models.ViewModels
         [Required(ErrorMessage = "Contact number is required.")]
         public string Contact_number { get; set; } = string.Empty;
     
+
+        [Required(ErrorMessage = "User is required.")]
+        public int User_id { get; set; }
+        //for hotel manager creation
+        public User? User { get; set; } 
+
         [Required(ErrorMessage = "Hotel email is required.")]
         [EmailAddress(ErrorMessage = "Invalid email address.")]
         public string Hotel_Email { get; set; } = string.Empty;
