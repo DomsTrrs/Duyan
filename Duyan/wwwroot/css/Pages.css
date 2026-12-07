@@ -837,7 +837,7 @@ body header {
 
 /* =========================================================
    11. Bootstrap table transparency override
-   Keep this section at the VERY END of Pages.css.
+   Keep this section near the END of Pages.css.
    ========================================================= */
 
 .accounts-card .accounts-table,
@@ -856,11 +856,17 @@ body header {
     box-shadow: none !important;
 }
 
-    /* Translucent table header */
+    /* Glass table header: transparent, the card provides the glass */
+    .accounts-card .accounts-table thead,
+    .accounts-card .accounts-table thead tr,
     .accounts-card .accounts-table thead th {
-        background: rgba(255, 255, 255, .08) !important;
-        background-color: rgba(255, 255, 255, .08) !important;
+        background: transparent !important;
+        background-color: transparent !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+        box-shadow: none !important;
         color: var(--ink-muted) !important;
+        border-top: 0 !important;
         border-bottom: 1px solid var(--card-divider) !important;
     }
 
@@ -871,8 +877,170 @@ body header {
         background-color: transparent !important;
     }
 
-        /* Table hover */
-        .accounts-card .accounts-table tbody tr:hover > * {
-            background: rgba(255, 255, 255, .12) !important;
-            background-color: rgba(255, 255, 255, .12) !important;
-        }
+/* =========================================================
+   12. Modal consistency (matches sidebar / card glass)
+   ========================================================= */
+
+.modal-header {
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid var(--card-divider) !important;
+}
+
+.modal-title {
+    color: var(--text);
+    font-weight: 800;
+    letter-spacing: -.01em;
+}
+
+/* White close (X) button */
+.modal .btn-close {
+    filter: invert(1) grayscale(100%) brightness(200%);
+    opacity: .75;
+}
+
+    .modal .btn-close:hover {
+        opacity: 1;
+    }
+
+.modal-body {
+    padding: 1.25rem 1.5rem;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, .35) transparent;
+}
+
+    .modal-body::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    .modal-body::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, .30);
+        border-radius: 8px;
+    }
+
+    .modal-body::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+.modal-footer {
+    padding: 1rem 1.5rem;
+    border-top: 1px solid var(--card-divider) !important;
+}
+
+/* Section headings ("Hotel details", "Check-in / check-out", etc.) */
+.modal-body h6,
+.modal-body .form-section-title {
+    color: var(--accent);
+    font-weight: 800;
+    font-size: .78rem;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    margin: 1rem 0 .6rem;
+}
+
+    .modal-body h6:first-child,
+    .modal-body .form-section-title:first-child {
+        margin-top: 0;
+    }
+
+.modal .form-control::placeholder {
+    color: rgba(18, 49, 46, .45);
+}
+
+.modal .form-control:disabled,
+.modal .form-select:disabled {
+    background: rgba(255, 255, 255, .55);
+}
+
+.modal .text-danger,
+.modal .field-validation-error {
+    color: #ff858f !important;
+    font-size: .85rem;
+}
+
+/* =========================================================
+   13. Light frosted-glass cards (PM revision)
+   Modals are NOT affected (they use .modal-content).
+   ========================================================= */
+
+.card,
+.accounts-card,
+.table-card {
+    /* dark text inside light glass */
+    --ink: #0F2F2C;
+    --ink-muted: rgba(15, 47, 44, .68);
+    --card-divider: rgba(15, 47, 44, .14);
+    background: linear-gradient(135deg, rgba(255, 255, 255, .58), rgba(255, 255, 255, .40)) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    backdrop-filter: blur(16px) saturate(140%);
+    border: 1px solid rgba(255, 255, 255, .55) !important;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .18), inset 0 1px 0 rgba(255, 255, 255, .50) !important;
+}
+
+    .card:hover,
+    .accounts-card:hover,
+    .table-card:hover {
+        box-shadow: 0 18px 44px rgba(0, 0, 0, .24), inset 0 1px 0 rgba(255, 255, 255, .55) !important;
+    }
+
+/* Summary card icons */
+.stat-icon {
+    background: rgba(95, 196, 184, .28);
+    color: var(--accent-deep);
+}
+
+/* Teal highlighted summary card (first card) */
+.card.stat-card-accent {
+    background: linear-gradient(135deg, rgba(95, 196, 184, .80), rgba(95, 196, 184, .48)) !important;
+}
+
+.stat-card-accent .stat-icon {
+    background: rgba(255, 255, 255, .70);
+    color: var(--accent-ink);
+}
+
+.stat-card-accent .text-muted {
+    color: rgba(11, 46, 43, .75) !important;
+}
+
+/* Row hover on light glass */
+.accounts-card .accounts-table tbody tr:hover > *,
+.table tbody tr:hover > * {
+    background: rgba(255, 255, 255, .35) !important;
+    background-color: rgba(255, 255, 255, .35) !important;
+}
+
+.list-group-item:hover {
+    background: rgba(255, 255, 255, .35) !important;
+}
+
+/* Pills and icon buttons on light glass */
+.role-pill {
+    background: rgba(255, 255, 255, .65);
+    border: 1px solid rgba(15, 47, 44, .14);
+    color: var(--ink);
+}
+
+.icon-btn {
+    background: rgba(255, 255, 255, .65);
+    border: 1px solid rgba(15, 47, 44, .16);
+    color: var(--ink);
+}
+
+    .icon-btn:hover,
+    .icon-btn:focus-visible {
+        background: rgba(95, 196, 184, .30);
+        border-color: var(--accent-deep);
+        color: var(--accent-deep);
+    }
+
+.icon-btn-danger {
+    background: rgba(220, 53, 69, .14);
+    border-color: rgba(220, 53, 69, .40);
+    color: #c0303d;
+}
+
+.card .btn-outline-secondary {
+    background: rgba(255, 255, 255, .60);
+    border: 1px solid rgba(15, 47, 44, .18);
+    color: var(--ink) !important;
+}
