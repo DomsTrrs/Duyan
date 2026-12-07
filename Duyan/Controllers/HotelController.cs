@@ -1,5 +1,4 @@
-﻿
-using Duyan.Data;
+﻿using Duyan.Data;
 using Duyan.Models;
 using Duyan.Models.ViewModels;
 using Microsoft.AspNetCore.Mvc;
@@ -7,14 +6,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Duyan.Controllers
 {
-    public class HotelController : Controller
+    public class HotelController : BaseController
     {
-        private readonly ApplicationDbContext _context;
-
-        public HotelController(ApplicationDbContext context)
-        {
-            _context = context;
-        }
+        public HotelController(ApplicationDbContext context) : base(context) { }
 
         // Same check used in PlatformAdminController
         private bool IsPlatformAdmin()
@@ -87,6 +81,9 @@ namespace Duyan.Controllers
 
             _context.Hotel.Add(hotel);
             await _context.SaveChangesAsync();
+
+            // LOG: after the save succeeds
+            LogActivity($"Registered hotel {hotel.Hotel_name}");
 
             TempData["Success"] = $"{hotel.Hotel_name} was registered.";
 
@@ -176,6 +173,9 @@ namespace Duyan.Controllers
 
             await _context.SaveChangesAsync();
 
+            // LOG: after the save succeeds
+            LogActivity($"Updated hotel {dbHotel.Hotel_name}");
+
             TempData["Success"] = $"{dbHotel.Hotel_name} was updated.";
 
             return RedirectToAction("HotelManagement", "PlatformAdmin");
@@ -208,6 +208,9 @@ namespace Duyan.Controllers
             {
                 _context.Hotel.Remove(hotel);
                 await _context.SaveChangesAsync();
+
+                // LOG: inside the try, so it only runs if the delete succeeded
+                LogActivity($"Deleted hotel {hotel.Hotel_name}");
 
                 TempData["Success"] = $"{hotel.Hotel_name} was deleted.";
             }

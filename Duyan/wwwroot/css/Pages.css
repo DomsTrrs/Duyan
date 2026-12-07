@@ -1,6 +1,9 @@
 ﻿/* =========================================================
    DUYAN - UI theme v3 (Pages.css)
-   Glass sidebar + solid white cards over a dimmed photo.
+   SHARED styles used by every page: glass sidebar, solid white
+   cards over a dimmed photo, buttons, tables, forms, modals.
+   Page-specific styles live in their own file
+   (e.g. platform-dashboard.css) and are linked from that view.
    File: wwwroot/css/Pages.css  (link AFTER bootstrap + site.css)
    Font (optional, in <head>):
    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -10,6 +13,9 @@
     --accent: #5FC4B8;
     --accent-deep: #2E8F85;
     --accent-ink: #0B2E2B;
+    /* teal gradient: used by primary buttons + the highlighted summary card */
+    --accent-gradient: linear-gradient(135deg, #8EE3D7 0%, #55BCAF 55%, #3AA89B 100%);
+    --accent-solid: #55BCAF; /* solid teal: accent summary card + primary buttons */
     /* text on the photo (page title, subtitle) */
     --text: #FFFFFF;
     --text-muted: rgba(255, 255, 255, .72);
@@ -122,16 +128,18 @@ body {
 
 /* Primary buttons: teal with dark text */
 .btn-primary {
-    background: var(--accent) !important;
-    border-color: var(--accent) !important;
+    background: var(--accent-solid) !important;
+    border: 1px solid var(--accent-solid) !important;
     color: var(--accent-ink) !important;
     font-weight: 700;
     border-radius: 12px;
+    box-shadow: 0 6px 16px rgba(58, 168, 155, .30);
 }
 
     .btn-primary:hover {
-        background: #76D3C8 !important;
-        border-color: #76D3C8 !important;
+        background: var(--accent-solid) !important;
+        border-color: var(--accent-solid) !important;
+        filter: brightness(1.08);
     }
 
 /* ---------- Page typography (sits on the photo, so white) ---------- */
@@ -173,10 +181,10 @@ body {
             box-shadow: 0 18px 44px rgba(0, 0, 0, .34) !important;
         }
 
-    /* muted text INSIDE cards must be dark, not white */
-    .card .text-muted, .card .small.text-muted {
-        color: var(--ink-muted) !important;
-    }
+        /* muted text INSIDE cards must be dark, not white */
+        .card .text-muted, .card .small.text-muted {
+            color: var(--ink-muted) !important;
+        }
 
 .card-header, .card-header.bg-white {
     background: transparent !important;
@@ -207,8 +215,8 @@ body {
 
 /* highlighted first card: solid teal */
 .stat-card-accent {
-    background: var(--accent) !important;
-    border-color: var(--accent) !important;
+    background: var(--accent-solid) !important;
+    border-color: var(--accent-solid) !important;
     color: var(--accent-ink);
 }
 
@@ -257,6 +265,14 @@ body {
             background: rgba(95, 196, 184, .10) !important;
         }
 
+    /* Make sure the table action buttons can receive clicks */
+    .table td .btn,
+    .table td button {
+        pointer-events: auto !important;
+        position: relative;
+        z-index: 2;
+    }
+
 /* ---------- Activity list ---------- */
 .list-group-item {
     background: transparent !important;
@@ -302,6 +318,7 @@ body {
     color: var(--ink);
     border: 0;
     border-radius: 24px;
+    overflow: hidden; /* clips the square header/footer backgrounds to the rounded corners */
     box-shadow: 0 20px 50px rgba(0, 0, 0, .35);
 }
 
@@ -355,8 +372,8 @@ body {
     /* Main button (Register Manager, Register hotel, Save changes): teal gradient */
     .modal-footer .btn:not([data-bs-dismiss]):not(.btn-danger),
     .modal .btn-primary {
-        background: linear-gradient(135deg, #8EE3D7 0%, #55BCAF 55%, #3AA89B 100%) !important;
-        border: 1px solid transparent !important; /* same height as the other buttons */
+        background: var(--accent-solid) !important;
+        border: 1px solid var(--accent-solid) !important; /* same height as the other buttons */
         color: #0B2E2B !important;
         box-shadow: 0 6px 16px rgba(58, 168, 155, .35);
     }
@@ -366,25 +383,40 @@ body {
             filter: brightness(1.08);
         }
 
-    /* Cancel: white with dark outline */
-    .modal-footer .btn[data-bs-dismiss="modal"]:not(.btn-danger) {
-        background: #fff !important;
-        color: #12312E !important;
-        border: 1px solid rgba(18, 49, 46, .25) !important;
+/* Cancel: red. Matches any dismiss button (even one that also has btn-danger), or an outline / secondary / light
+       button in a pop-up footer, so Cancel is red even if a page's markup differs. */
+.modal .modal-footer .btn[data-bs-dismiss="modal"],
+.modal .modal-footer .btn.btn-outline-secondary:not(.btn-danger),
+.modal .modal-footer .btn.btn-secondary:not(.btn-danger),
+.modal .modal-footer .btn.btn-light:not(.btn-danger) {
+    background: #dc3545 !important;
+    color: #fff !important;
+    border: 1px solid #dc3545 !important;
+    box-shadow: none;
+}
+
+    .modal .modal-footer .btn[data-bs-dismiss="modal"]:hover,
+    .modal .modal-footer .btn.btn-outline-secondary:not(.btn-danger):hover,
+    .modal .modal-footer .btn.btn-secondary:not(.btn-danger):hover,
+    .modal .modal-footer .btn.btn-light:not(.btn-danger):hover {
+        background: #bb2d3b !important;
+        border-color: #b02a37 !important;
+        color: #fff !important;
     }
 
-    /* Red button: colors only */
-    .modal-footer .btn.btn-danger {
-        background: #dc3545;
-        border: 1px solid #dc3545;
-        color: #fff;
+/* Red button: colors only */
+.modal-footer .btn.btn-danger {
+    background: #dc3545;
+    border: 1px solid #dc3545;
+    color: #fff;
+}
+
+    .modal-footer .btn.btn-danger:hover {
+        background: #bb2d3b;
+        border-color: #b02a37;
     }
 
-        .modal-footer .btn.btn-danger:hover {
-            background: #bb2d3b;
-            border-color: #b02a37;
-        }
-
+/* ---------- Register Hotel modal ---------- */
 #registerHotelModal .modal-content > form {
     display: flex;
     flex-direction: column;
@@ -396,12 +428,35 @@ body {
     overflow-y: auto;
 }
 
+/* ---------- Edit Hotel modal (merged: these rules were duplicated) ---------- */
+#editHotelModal .modal-dialog {
+    height: calc(100% - 1rem);
+    max-height: calc(100% - 1rem);
+}
+
+#editHotelModal .modal-content {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    max-height: 100%;
+    overflow: hidden;
+}
+
+#editHotelModal .modal-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
 /* =========================================================
-   Accounts table: frosted card + clean rows
-   (only affects .accounts-card / .accounts-table)
+   Accounts table component: white card + clean rows
+   SHARED: used by Dashboard (All Registered Accounts) and
+   Hotel Management (Registered Hotels). Page-specific layout
+   (column widths, grid) lives in the page's own css file.
    ========================================================= */
 
-/* ---------- Card (frosted glass instead of solid white) ---------- */
+/* ---------- Card ---------- */
 .accounts-card {
     background: #fff !important;
     -webkit-backdrop-filter: none;
@@ -422,12 +477,6 @@ body {
         border-bottom: 1px solid var(--card-divider) !important;
     }
 
-    .accounts-card .accounts-table,
-    .accounts-card .accounts-table thead th,
-    .accounts-card .accounts-table tbody td {
-        background: #fff !important;
-    }
-
         .accounts-card .card-header h5 {
             margin: 0;
             font-family: inherit;
@@ -440,157 +489,210 @@ body {
         font-size: .95rem;
     }
 
-    /* ---------- Table header band ---------- */
-    .accounts-card .accounts-table thead th {
-        background: #fff !important;
-        color: var(--ink-muted) !important;
-        font-size: .78rem;
-        font-weight: 600;
-        letter-spacing: .08em;
-        text-transform: uppercase;
-        padding: .9rem 2rem;
-        border-bottom: 1px solid var(--card-divider);
-    }
+.accounts-table,
+.accounts-table thead th,
+.accounts-table tbody td {
+    background: #fff !important;
+}
 
-    /* ---------- Rows ---------- */
-    .accounts-card .accounts-table tbody td {
-        padding: 1.1rem 2rem;
-        vertical-align: middle;
-        border-bottom: 1px solid var(--card-divider);
-        background: transparent !important;
-    }
+/* Header cells: always white. The default table header (.table thead th, teal) is also
+       !important with the same specificity, so this one uses two classes to win
+       no matter the order of the rules. */
+.table.accounts-table thead th {
+    background: #fff !important;
+}
 
-    .accounts-card .accounts-table tbody tr:last-child td {
-        border-bottom: 0;
-    }
+/* ---------- Table header ---------- */
+.accounts-table thead th {
+    color: var(--ink-muted) !important;
+    font-size: .78rem;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    padding: .9rem 2rem;
+    border-bottom: 1px solid var(--card-divider);
+}
 
-    .accounts-card .accounts-table tbody tr:hover td {
-        background: rgba(95, 196, 184, .08) !important;
-    }
+/* ---------- Rows ---------- */
+.accounts-table tbody td {
+    padding: 1.1rem 2rem;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--card-divider);
+    background: transparent !important;
+}
 
-    .accounts-card .role-pill,
-    .accounts-card .icon-btn {
-        background: #fff;
-    }
+.accounts-table tbody tr:last-child td {
+    border-bottom: 0;
+}
 
-    /* ---------- Name + email ---------- */
-    .accounts-card .acct-name {
-        font-weight: 700;
-        font-size: 1.05rem;
-        color: var(--ink);
-        line-height: 1.2;
-    }
+.accounts-table tbody tr:hover td {
+    background: rgba(95, 196, 184, .08) !important;
+}
 
-    .accounts-card .acct-email {
-        font-size: .9rem;
+/* ---------- Name + email ---------- */
+.acct-name {
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: var(--ink);
+    line-height: 1.2;
+}
+
+.acct-email {
+    font-size: .9rem;
+    color: var(--ink-muted);
+}
+
+/* ---------- Role pill ---------- */
+.role-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    padding: .35rem .9rem;
+    border: 1px solid rgba(18, 49, 46, .25);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .35);
+    color: var(--ink);
+    font-size: .9rem;
+    white-space: nowrap;
+}
+
+/* ---------- Hotel ---------- */
+.hotel-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    color: var(--ink);
+    font-weight: 500;
+}
+
+    .hotel-cell i {
         color: var(--ink-muted);
+        font-size: 1.1rem;
     }
 
-    /* ---------- Role pill ---------- */
-    .accounts-card .role-pill {
-        display: inline-flex;
-        align-items: center;
-        gap: .45rem;
-        padding: .35rem .9rem;
-        border: 1px solid rgba(18, 49, 46, .25);
-        border-radius: 999px;
-        background: rgba(255, 255, 255, .35);
-        color: var(--ink);
-        font-size: .9rem;
-        white-space: nowrap;
+/* hotel status shown under the hotel name (smaller text, lined up with the name) */
+.hotel-status {
+    margin-left: 1.6rem;
+    font-size: .8rem;
+    color: var(--ink-muted);
+    line-height: 1.2;
+}
+
+/* ---------- Square icon buttons (delete / edit) ---------- */
+.icon-btn {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    border: 1px solid rgba(18, 49, 46, .25);
+    background: rgba(255, 255, 255, .35);
+    color: var(--ink);
+    cursor: pointer;
+    text-decoration: none; /* so <a class="icon-btn"> looks like the buttons */
+    transition: background .2s ease, border-color .2s ease, color .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+
+    .icon-btn:hover,
+    .icon-btn:focus-visible {
+        background: rgba(85, 188, 175, .20);
+        border-color: var(--accent-deep);
+        color: var(--accent-deep);
+        box-shadow: 0 4px 12px rgba(46, 143, 133, .28);
+        transform: translateY(-2px);
     }
 
-    /* ---------- Hotel ---------- */
-    .accounts-card .hotel-cell {
-        display: inline-flex;
-        align-items: center;
-        gap: .5rem;
-        color: var(--ink);
-        font-weight: 500;
+    .icon-btn:active {
+        transform: translateY(0);
+        box-shadow: none;
     }
 
-        .accounts-card .hotel-cell i {
-            color: var(--ink-muted);
-            font-size: 1.1rem;
-        }
+.icon-btn-danger {
+    background: rgba(220, 53, 69, .12);
+    border-color: rgba(220, 53, 69, .35);
+    color: #dc3545;
+}
 
-    /* ---------- Square icon buttons (delete / edit) ---------- */
-    .accounts-card .icon-btn {
-        width: 38px;
-        height: 38px;
-        padding: 0;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 10px;
-        border: 1px solid rgba(18, 49, 46, .25);
-        background: rgba(255, 255, 255, .35);
-        color: var(--ink);
-        cursor: pointer;
-        transition: background .2s ease, border-color .2s ease;
-    }
-
-        .accounts-card .icon-btn:hover {
-            background: rgba(255, 255, 255, .8);
-        }
-
-    .accounts-card .icon-btn-danger {
-        background: rgba(220, 53, 69, .12);
-        border-color: rgba(220, 53, 69, .35);
+    .icon-btn-danger:hover,
+    .icon-btn-danger:focus-visible {
+        background: rgba(220, 53, 69, .22);
+        border-color: #dc3545;
         color: #dc3545;
+        box-shadow: 0 4px 12px rgba(220, 53, 69, .28);
     }
-
-        .accounts-card .icon-btn-danger:hover {
-            background: rgba(220, 53, 69, .22);
-        }
 
 /* ---------- Smaller screens ---------- */
 @media (max-width: 767.98px) {
     .accounts-card .card-header,
-    .accounts-card .accounts-table thead th,
-    .accounts-card .accounts-table tbody td {
+    .accounts-table thead th,
+    .accounts-table tbody td {
         padding-left: 1rem;
         padding-right: 1rem;
     }
 }
-#editHotelModal .modal-dialog {
-    max-height: calc(100% - 1rem);
+
+/* ---------- Outline buttons inside white cards (e.g. Cancel on the Edit page) ---------- */
+.card .btn-outline-secondary {
+    background: #fff;
+    color: var(--ink) !important;
+    border: 1px solid rgba(18, 49, 46, .25);
 }
 
-#editHotelModal .modal-content {
-    max-height: 100%;
+    .card .btn-outline-secondary:hover {
+        background: rgba(95, 196, 184, .15);
+        border-color: rgba(18, 49, 46, .25);
+    }
+
+/* =========================================================
+   Server-rendered pop-up (Edit Account) - same smooth open as
+   the Bootstrap modals: the box fades + slides down, the dark
+   blurred background fades in. Pure CSS, no JavaScript.
+   Used with:  <div class="modal fade show d-block duyan-modal-open"> + <div class="duyan-backdrop">
+   ========================================================= */
+@keyframes duyan-fade-in {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
 }
 
-#editHotelModal .modal-body {
-    overflow-y: auto;
+@keyframes duyan-slide-in {
+    from {
+        transform: translateY(-50px);
+    }
+
+    to {
+        transform: none;
+    }
 }
 
-/* Make sure the table action buttons can receive clicks */
-.table td .btn,
-.table td button {
-    pointer-events: auto !important;
-    position: relative;
-    z-index: 2;
-
+.duyan-modal-open {
+    animation: duyan-fade-in .15s linear both;
 }
 
-/* Edit Hotel Modal */
-#editHotelModal .modal-dialog {
-    height: calc(100% - 1rem);
-    max-height: calc(100% - 1rem);
+    .duyan-modal-open .modal-dialog {
+        animation: duyan-slide-in .3s ease-out both;
+    }
+
+.duyan-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1050; /* below the pop-up (1060), above the page */
+    background-color: rgba(6, 20, 28, .35);
+    -webkit-backdrop-filter: blur(10px) saturate(130%);
+    backdrop-filter: blur(10px) saturate(130%);
+    animation: duyan-fade-in .15s linear both;
 }
 
-#editHotelModal .modal-content {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    max-height: 100%;
-    overflow: hidden;
-}
-
-#editHotelModal .modal-body {
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
+@media (prefers-reduced-motion: reduce) {
+    .duyan-modal-open,
+    .duyan-modal-open .modal-dialog,
+    .duyan-backdrop {
+        animation: none;
+    }
 }

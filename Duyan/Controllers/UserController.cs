@@ -8,15 +8,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Duyan.Controllers
 {
-    public class UserController : Controller
+    public class UserController : BaseController
     {
 
-        private readonly ApplicationDbContext _context;
-
-        public UserController(ApplicationDbContext context)
-        {
-            _context = context;
-        }
+        public UserController(ApplicationDbContext context) : base(context) { }
 
         // Builds  hotels (placeholder hotel -1 is hidden).
         // Call this before ANY the dropdown of ACTIVEreturn View(...) that shows the sign-up form.
@@ -103,12 +98,15 @@ namespace Duyan.Controllers
                 Username = model.Username,
                 Email = email,
                 Password_hash = BCrypt.Net.BCrypt.HashPassword(model.Password),
-                role = model.Role,   
+                role = model.Role,
                 is_active = true
             };
 
             _context.User.Add(user);
             await _context.SaveChangesAsync();
+
+            // LOG: after the save succeeds
+            LogActivity($"Registered hotel manager {user.First_name} {user.Last_name}");
 
             return RedirectToAction("Dashboard", "PlatformAdmin", new { success = $"Manager account \"{model.Username}\" was created." });
         }
@@ -125,7 +123,7 @@ namespace Duyan.Controllers
             }
 
             await LoadActiveHotelsAsync(user.Hotel_id);
-            return View(user);
+            return RedirectToAction("Dashboard", "PlatformAdmin", new { editManagerId = user.User_id });
         }
 
         // POST: UserController/Edit/5
@@ -136,7 +134,7 @@ namespace Duyan.Controllers
             // Password isn't part of this form, don't fail validation because of it
             ModelState.Remove(nameof(Models.User.Password_hash));
 
-            // Load the dropdown first so it exists on every return View(user) below
+            // Load the dropdown first so it exists on every return below
             await LoadActiveHotelsAsync(user.Hotel_id);
 
             var email = user.Email.Trim().ToLower();
@@ -149,8 +147,8 @@ namespace Duyan.Controllers
 
             if (existingUser != null)
             {
-                ModelState.AddModelError("Email", "Email already exists.");
-                return View(user);
+                TempData["Error"] = "Email already exists.";
+                return RedirectToAction("Dashboard", "PlatformAdmin", new { editManagerId = user.User_id });
             }
 
             // Platform Admins have no hotel (-1); everyone else needs a valid, active hotel
@@ -188,10 +186,18 @@ namespace Duyan.Controllers
 
                 await _context.SaveChangesAsync();
 
-                return RedirectToAction(nameof(Index));
+                // LOG: after the save succeeds
+                LogActivity($"Updated account of {dbUser.First_name} {dbUser.Last_name}");
+
+                TempData["Success"] = "Account updated.";
+                return RedirectToAction("Dashboard", "PlatformAdmin");
             }
 
-            return View(user);
+            // A redirect drops ModelState, so pass the error messages with TempData
+            TempData["Error"] = string.Join(" ", ModelState.Values
+                .SelectMany(v => v.Errors)
+                .Select(e => e.ErrorMessage));
+            return RedirectToAction("Dashboard", "PlatformAdmin", new { editManagerId = user.User_id });
         }
 
 
@@ -202,14 +208,30 @@ namespace Duyan.Controllers
         {
             var user = await _context.User.FindAsync(id);
 
-            if (user != null)
+            if (user == null || user.User_id <= 0)   // never delete the -1 placeholder user
             {
-                _context.User.Remove(user);
-
-                await _context.SaveChangesAsync();
+                TempData["Error"] = "Account not found.";
+                return RedirectToAction("Dashboard", "PlatformAdmin");
             }
 
-            return RedirectToAction(nameof(Index));
+            // LOG: keep the name now, before the user is removed
+            var deletedName = $"{user.First_name} {user.Last_name}";
+
+            // Hotels managed by this user go back to "no manager" (-1, the DB has no NULLs)
+            var hotels = await _context.Hotel.Where(h => h.User_id == id).ToListAsync();
+            foreach (var hotel in hotels)
+            {
+                hotel.User_id = -1;
+            }
+
+            _context.User.Remove(user);
+            await _context.SaveChangesAsync();
+
+            // LOG: after the save succeeds
+            LogActivity($"Deleted account of {deletedName}");
+
+            TempData["Success"] = "Account deleted.";
+            return RedirectToAction("Dashboard", "PlatformAdmin");
         }
     }
 }

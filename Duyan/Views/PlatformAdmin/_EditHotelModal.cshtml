@@ -1,4 +1,11 @@
-﻿
+﻿@* Views/Hotel/_EditHotelModal.cshtml (same folder as your current file) *@
+
+@{
+    // Active hotel managers, filled by LoadManagersAsync() in PlatformAdminController (ViewBag.Managers)
+    var managers = ViewBag.Managers as IEnumerable<Duyan.Models.User>
+                   ?? Enumerable.Empty<Duyan.Models.User>();
+}
+
 <div class="modal fade" id="editHotelModal" tabindex="-1"
      aria-labelledby="editHotelModalLabel" aria-hidden="true">
 
@@ -8,7 +15,6 @@
               method="post" class="modal-content">
 
             <input type="hidden" id="editHotelId" name="Hotel_id" />
-            <input type="hidden" id="editHotelUserId" name="User_id" />
 
             <!-- Fixed Header -->
             <div class="modal-header">
@@ -21,8 +27,6 @@
 
             <!-- Scrollable Body -->
             <div class="modal-body">
-
-                <!-- KEEP ALL YOUR EXISTING HOTEL FORM FIELDS HERE -->
 
                 <h6 class="fw-bold mb-3">Hotel details</h6>
 
@@ -74,21 +78,32 @@
                     </div>
                 </div>
 
-                <h6 class="fw-bold mb-3">Status</h6>
+                <h6 class="fw-bold mb-3">Status and manager</h6>
 
                 <div class="row g-3 mb-4">
                     <div class="col-md-6">
-                        <label for="editHotelStatus" class="form-label">Account status</label>
+                        <label for="editHotelStatus" class="form-label">Hotel status</label>
                         <select id="editHotelStatus" name="Status" class="form-select">
                             <option value="Active">Active</option>
                             <option value="Suspended">Suspended</option>
                             <option value="Deactivated">Deactivated</option>
                         </select>
                     </div>
+
+                    <div class="col-md-6">
+                        <label for="editHotelUserId" class="form-label">Hotel manager</label>
+                        <select id="editHotelUserId" name="User_id" class="form-select">
+                            <option value="-1">No manager</option>
+                            @foreach (var m in managers)
+                            {
+                                <option value="@m.User_id" data-hotel="@m.Hotel_id">@m.First_name @m.Last_name (@m.Username)</option>
+                            }
+                        </select>
+                    </div>
                 </div>
 
                 <h6 class="fw-bold mb-3">
-                    Profile details <span class="text-muted fw-normal">(optional)</span>
+                    Hotel details <span class="text-muted fw-normal">(optional)</span>
                 </h6>
 
                 <div class="row g-3">

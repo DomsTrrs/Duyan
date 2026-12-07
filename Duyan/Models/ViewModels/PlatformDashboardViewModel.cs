@@ -2,6 +2,7 @@
 {
     public class PlatformDashboardViewModel
     {
+        public List<ActivityLog> RecentActivity { get; set; } = new();
         public int RegisteredHotels { get; set; }
         public int ActiveHotels { get; set; }
         public int SuspendedOrDeactivated { get; set; }

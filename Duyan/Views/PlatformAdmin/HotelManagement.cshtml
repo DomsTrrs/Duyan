@@ -73,21 +73,22 @@
 </div>
 
 @* ---------- Registered Hotels table ---------- *@
-<div class="card border-0 shadow-sm">
-    <div class="card-header bg-white">
-        <strong>Registered Hotels</strong>
+<div class="card accounts-card border-0 shadow-sm">
+    <div class="card-header">
+        <h5>Registered Hotels</h5>
+        <span class="count">(@Model.Count())</span>
     </div>
 
     <div class="table-responsive">
-        <table class="table align-middle mb-0">
-            <thead class="table-light">
+        <table class="table accounts-table align-middle mb-0">
+            <thead>
                 <tr>
                     <th>Hotel</th>
                     <th>Address</th>
                     <th>Contact</th>
                     <th>Hotel Manager</th>
                     <th>Status</th>
-                    <th>Actions</th>
+                    <th class="text-end">Actions</th>
                 </tr>
             </thead>
 
@@ -102,49 +103,80 @@
                 {
                     foreach (var hotel in Model)
                     {
+                        var statusClass = hotel.Status == HotelStatus.Active
+                            ? "status-active"
+                            : hotel.Status == HotelStatus.Suspended
+                                ? "status-suspended"
+                                : "status-inactive";
+
+                        var managerName = hotel.User == null
+                            ? "Unassigned"
+                            : $"{hotel.User.First_name} {hotel.User.Last_name}".Trim();
+
                         <tr>
-                            <td>@hotel.Hotel_name</td>
+                            <td>
+                                <span class="hotel-cell">
+                                    <i class="bi bi-building"></i> @hotel.Hotel_name
+                                </span>
+                            </td>
 
                             <td>@hotel.Address, @hotel.City</td>
 
                             <td>
-                                @hotel.Contact_number<br />
-                                <small class="text-muted">@hotel.email</small>
-                            </td>
-
-                            <td class="text-muted">
-                                @hotel.User?.First_name @hotel.User?.Last_name
+                                <div class="acct-name">@hotel.Contact_number</div>
+                                <div class="acct-email">@hotel.email</div>
                             </td>
 
                             <td>
-                                <span class="badge text-bg-secondary">@hotel.Status</span>
+                                @if (hotel.User == null)
+                                {
+                                    <span class="acct-email">@managerName</span>
+                                }
+                                else
+                                {
+                                    <span class="acct-name">@managerName</span>
+                                }
                             </td>
 
-                            <td class="text-nowrap">
-                                <button type="button" class="btn btn-outline-primary btn-sm"
-                                        data-bs-toggle="modal" data-bs-target="#editHotelModal"
-                                        data-id="@hotel.Hotel_id"
-                                        data-name="@hotel.Hotel_name"
-                                        data-address="@hotel.Address"
-                                        data-city="@hotel.City"
-                                        data-contact="@hotel.Contact_number"
-                                        data-email="@hotel.email"
-                                        data-checkin="@hotel.Check_in_time"
-                                        data-checkout="@hotel.Check_out_time"
-                                        data-status="@hotel.Status"
-                                        data-amenities="@hotel.Amenities"
-                                        data-policies="@hotel.Policies"
-                                        data-userid="@hotel.User_id">
-                                        
-                                    Edit
-                                </button>
+                            <td>
+                                <span>
+                                    @if (hotel.Status == HotelStatus.Active)
+                                    {
+                                        <span class="badge text-bg-success">@hotel.Status</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge text-bg-secondary">@hotel.Status</span>
+                                    }
+                                </span>
+                            </td>
 
-                                <button type="button" class="btn btn-outline-danger btn-sm"
-                                        data-bs-toggle="modal" data-bs-target="#deleteHotelModal"
-                                        data-id="@hotel.Hotel_id"
-                                        data-name="@hotel.Hotel_name">
-                                    Delete
-                                </button>
+                            <td class="text-end text-nowrap">
+                                <div class="d-inline-flex gap-2">
+                                    <button type="button" class="icon-btn" title="Edit"
+                                            data-bs-toggle="modal" data-bs-target="#editHotelModal"
+                                            data-id="@hotel.Hotel_id"
+                                            data-name="@hotel.Hotel_name"
+                                            data-address="@hotel.Address"
+                                            data-city="@hotel.City"
+                                            data-contact="@hotel.Contact_number"
+                                            data-email="@hotel.email"
+                                            data-checkin="@hotel.Check_in_time"
+                                            data-checkout="@hotel.Check_out_time"
+                                            data-status="@hotel.Status"
+                                            data-amenities="@hotel.Amenities"
+                                            data-policies="@hotel.Policies"
+                                            data-userid="@hotel.User_id">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+
+                                    <button type="button" class="icon-btn icon-btn-danger" title="Delete"
+                                            data-bs-toggle="modal" data-bs-target="#deleteHotelModal"
+                                            data-id="@hotel.Hotel_id"
+                                            data-name="@hotel.Hotel_name">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
                             </td>
                         </tr>
                     }
@@ -172,22 +204,22 @@
             var b = event.relatedTarget;
             if (!b) return;
 
-                function set(id, value) {
-                    document.getElementById(id).value = value || '';
-                }
+            function set(id, value) {
+                document.getElementById(id).value = value || '';
+            }
 
-                set('editHotelId', b.dataset.id);
-                set('editHotelName', b.dataset.name);
-                set('editHotelAddress', b.dataset.address);
-                set('editHotelCity', b.dataset.city);
-                set('editHotelContact', b.dataset.contact);
-                set('editHotelEmail', b.dataset.email);
-                set('editHotelCheckIn', (b.dataset.checkin || '').substring(0, 5));
-                set('editHotelCheckOut', (b.dataset.checkout || '').substring(0, 5));
-                set('editHotelStatus', b.dataset.status);
-                set('editHotelAmenities', b.dataset.amenities);
-                set('editHotelPolicies', b.dataset.policies);
-                set('editHotelUserId', b.dataset.userid);
+            set('editHotelId', b.dataset.id);
+            set('editHotelName', b.dataset.name);
+            set('editHotelAddress', b.dataset.address);
+            set('editHotelCity', b.dataset.city);
+            set('editHotelContact', b.dataset.contact);
+            set('editHotelEmail', b.dataset.email);
+            set('editHotelCheckIn', (b.dataset.checkin || '').substring(0, 5));
+            set('editHotelCheckOut', (b.dataset.checkout || '').substring(0, 5));
+            set('editHotelStatus', b.dataset.status);
+            set('editHotelAmenities', b.dataset.amenities);
+            set('editHotelPolicies', b.dataset.policies);
+            set('editHotelUserId', b.dataset.userid);
         });
 
         // Show the clicked hotel's name in the Delete confirmation

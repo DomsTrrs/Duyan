@@ -1,4 +1,4 @@
-﻿@using Duyan.Models.ViewModels
+﻿﻿@using Duyan.Models.ViewModels
 @model LoginViewModel
 
 @{
@@ -35,8 +35,8 @@
             <p class="hero-sub">Every hotel, every booking, one place.</p>
         </div>
 
-        <a href="#login" class="scroll-cue" aria-label="Scroll down to log in">
-            <span>Scroll to log in</span>
+        <a href="#login" class="scroll-cue" aria-label="Hotel Staff or Manager">
+            <span> Staff or Manager? (Login)</span>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M5 8l7 7 7-7" />
@@ -81,19 +81,10 @@
                 <div class="alert alert-success">@TempData["Success"]</div>
             }
 
-            <div id="loginPane" class="@loginClass">
-                <partial name="_LoginForm" model="Model.Login" />
-            </div>
+
         </div>
     </section>
     
-    @if (hasError)
-    {
-        <script>
-            document.getElementById('login').scrollIntoView({ behavior: 'instant' });
-        </script>
-    }
-
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <partial name="_ValidationScriptsPartial" />
