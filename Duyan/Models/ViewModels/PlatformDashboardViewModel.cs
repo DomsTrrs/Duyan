@@ -10,5 +10,6 @@
         public int HotelStaff { get; set; }
         public List<Hotel> LatestHotels { get; set; } = new();
         public List<User> Accounts { get; set; } = new();
+        public List<Hotel> Hotels { get; set; } = new();
     }
 }

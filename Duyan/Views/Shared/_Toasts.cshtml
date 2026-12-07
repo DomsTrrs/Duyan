@@ -1,0 +1,20 @@
+﻿@{
+    var toasts = new List<(string Type, string Message)>();
+    if (TempData["Success"] is string s) toasts.Add(("success", s));
+    if (TempData["Error"] is string e) toasts.Add(("error", e));
+    if (TempData["Warning"] is string w) toasts.Add(("warning", w));
+}
+@if (toasts.Any())
+{
+    <div class="duyan-toast-stack" aria-live="polite">
+        @foreach (var t in toasts)
+        {
+            <div class="duyan-toast duyan-toast--@t.Type" role="status">
+                <i class="bi @(t.Type == "success" ? "bi-check-circle-fill" : t.Type == "error" ? "bi-x-circle-fill" : "bi-exclamation-circle-fill")"></i>
+                <span class="duyan-toast__msg">@t.Message</span>
+                <button type="button" class="duyan-toast__close" aria-label="Close">&times;</button>
+                <span class="duyan-toast__bar"></span>
+            </div>
+        }
+    </div>
+}

@@ -1,44 +1,42 @@
-﻿/* =========================================================
-   DUYAN - UI theme v3 (Pages.css)
-   SHARED styles used by every page: glass sidebar, solid white
-   cards over a dimmed photo, buttons, tables, forms, modals.
-   Page-specific styles live in their own file
-   (e.g. platform-dashboard.css) and are linked from that view.
-   File: wwwroot/css/Pages.css  (link AFTER bootstrap + site.css)
-   Font (optional, in <head>):
-   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+﻿
+/* =========================================================
+   DUYAN - Shared UI Theme (Pages.css)
+   Login-matched transparent frosted glass styling.
    ========================================================= */
 
+/* ---------- 1. Variables ---------- */
 :root {
     --accent: #5FC4B8;
     --accent-deep: #2E8F85;
     --accent-ink: #0B2E2B;
-    /* teal gradient: used by primary buttons + the highlighted summary card */
-    --accent-gradient: linear-gradient(135deg, #8EE3D7 0%, #55BCAF 55%, #3AA89B 100%);
-    --accent-solid: #55BCAF; /* solid teal: accent summary card + primary buttons */
-    /* text on the photo (page title, subtitle) */
+    --accent-solid: #55BCAF;
     --text: #FFFFFF;
     --text-muted: rgba(255, 255, 255, .72);
-    /* text inside the white cards */
-    --ink: #12312E;
-    --ink-muted: rgba(18, 49, 46, .62);
-    --card-bg: #FFFFFF;
-    --card-divider: rgba(18, 49, 46, .10);
-    /* glass: sidebar only */
+    /* Text inside glass surfaces */
+    --ink: #f4f7fa;
+    --ink-muted: rgba(244, 247, 250, .72);
+    --card-divider: rgba(255, 255, 255, .16);
+    --radius: 24px;
+    /* MATCHES LOGIN.CSS */
+    --surface-fill: rgba(255, 255, 255, .10);
+    --surface-fill-teal: rgba(95, 196, 184, .16);
+    --surface-blur: blur(14px);
+    --surface-edge: rgba(255, 255, 255, .22);
+    --surface-shadow: 0 12px 32px rgba(0, 0, 0, .18), inset 0 1px 0 rgba(255, 255, 255, .08);
+    --surface-shadow-hover: 0 18px 44px rgba(0, 0, 0, .24), inset 0 1px 0 rgba(255, 255, 255, .10);
+    /* Sidebar glass */
     --glass-tint: rgba(8, 24, 34, .38);
     --glass-fill-hover: rgba(255, 255, 255, .13);
     --glass-border: rgba(255, 255, 255, .20);
     --glass-blur: blur(22px) saturate(140%);
-    --radius: 24px;
 }
 
-/* ---------- Background: photo + dimming overlay on <html> ---------- */
+/* ---------- 2. Background + layout wrappers ---------- */
+
 html {
     min-height: 100%;
     background-color: #0B1D26;
-    background-image:
-    /* >>> dimming: raise these two numbers for darker, lower for brighter <<< */
-    linear-gradient(rgba(6, 20, 28, .50), rgba(6, 20, 28, .62)), url('/images/duyan-bg.jpg');
+    background-image: linear-gradient( rgba(6, 20, 28, .50), rgba(6, 20, 28, .62) ), url('/images/duyan-bg.jpg');
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
@@ -52,55 +50,94 @@ body {
     font-family: 'Manrope', 'Segoe UI', system-ui, sans-serif;
 }
 
-    /* Let the photo show through the layout wrappers */
+    /* Let the background image show through layout wrappers */
     body > div,
     body > div > div,
     body > main,
     body > div > main,
-    main, .main, .main-content, .content, .content-wrapper,
-    .page-content, .page-wrapper, .app, .app-shell, .layout, .wrapper,
+    main,
+    .main,
+    .main-content,
+    .content,
+    .content-wrapper,
+    .page-content,
+    .page-wrapper,
+    .app,
+    .app-shell,
+    .layout,
+    .wrapper,
     .container-fluid {
         background: transparent !important;
-        background-color: transparent !important;
     }
 
-    /* ---------- Sidebar (the only glass element) ---------- */
-    body nav.sidebar, body aside, body .sidebar, body #sidebar, body .sidebar-wrapper {
-        background: var(--glass-tint) !important;
-        -webkit-backdrop-filter: var(--glass-blur);
-        backdrop-filter: var(--glass-blur);
-        border-right: 1px solid var(--glass-border) !important;
-        box-shadow: 0 12px 40px rgba(0, 0, 0, .35);
-        color: var(--text) !important;
-    }
+/* Page wrapper */
+.page-content {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    padding: 1.5rem;
+    box-sizing: border-box;
+}
 
-.sidebar a, #sidebar a, aside a,
-.sidebar .nav-link, #sidebar .nav-link, aside .nav-link {
+/* ---------- 3. Sidebar + top bar ---------- */
+
+body nav.sidebar,
+body aside,
+body .sidebar,
+body #sidebar,
+body .sidebar-wrapper {
+    background: var(--glass-tint) !important;
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    border-right: 1px solid var(--glass-border) !important;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, .35);
+    color: var(--text) !important;
+}
+
+.sidebar .nav-link,
+#sidebar .nav-link,
+aside .nav-link,
+.sidebar a,
+#sidebar a,
+aside a {
     color: var(--text-muted) !important;
     border-radius: 14px;
     margin: 2px 12px;
     transition: background .2s ease, color .2s ease;
 }
 
-    .sidebar a:hover, #sidebar a:hover, aside a:hover {
+    .sidebar a:hover,
+    #sidebar a:hover,
+    aside a:hover {
         background: var(--glass-fill-hover) !important;
         color: var(--text) !important;
     }
 
-    .sidebar a.active, #sidebar a.active, aside a.active,
-    .sidebar .nav-link.active, #sidebar .nav-link.active, aside .nav-link.active {
+    .sidebar a.active,
+    #sidebar a.active,
+    aside a.active,
+    .sidebar .nav-link.active,
+    #sidebar .nav-link.active,
+    aside .nav-link.active {
         background: rgba(95, 196, 184, .22) !important;
         color: var(--accent) !important;
         box-shadow: inset 0 0 0 1px rgba(95, 196, 184, .35);
         font-weight: 600;
     }
 
-.sidebar .small, .sidebar .text-white-50, aside .small {
+.sidebar .small,
+.sidebar .text-white-50,
+aside .small {
     color: var(--text-muted) !important;
 }
 
-/* ---------- Top bar: plain, blends into the photo (no glass) ---------- */
-.topbar, header.navbar, .navbar, .top-row, main > header, body header {
+/* Top bar */
+.topbar,
+header.navbar,
+.navbar,
+.top-row,
+main > header,
+body header {
     background: transparent !important;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
@@ -109,40 +146,16 @@ body {
     color: var(--text) !important;
 }
 
-    .topbar a, .navbar a, .navbar .nav-link, .topbar i, .navbar i {
+    .topbar a,
+    .navbar a,
+    .navbar .nav-link,
+    .topbar i,
+    .navbar i {
         color: var(--text) !important;
     }
 
-/* Log out + outline buttons */
-.btn-outline-secondary, .btn-outline-dark, .btn-outline-light {
-    background: rgba(255, 255, 255, .10);
-    border: 1px solid rgba(255, 255, 255, .28);
-    color: var(--text) !important;
-    border-radius: 12px;
-}
+/* ---------- 4. Typography + buttons ---------- */
 
-    .btn-outline-secondary:hover, .btn-outline-dark:hover, .btn-outline-light:hover {
-        background: rgba(255, 255, 255, .18);
-        border-color: rgba(255, 255, 255, .45);
-    }
-
-/* Primary buttons: teal with dark text */
-.btn-primary {
-    background: var(--accent-solid) !important;
-    border: 1px solid var(--accent-solid) !important;
-    color: var(--accent-ink) !important;
-    font-weight: 700;
-    border-radius: 12px;
-    box-shadow: 0 6px 16px rgba(58, 168, 155, .30);
-}
-
-    .btn-primary:hover {
-        background: var(--accent-solid) !important;
-        border-color: var(--accent-solid) !important;
-        filter: brightness(1.08);
-    }
-
-/* ---------- Page typography (sits on the photo, so white) ---------- */
 .page-title {
     color: var(--text);
     font-weight: 800;
@@ -153,46 +166,92 @@ body {
     color: var(--text-muted) !important;
 }
 
-/* ---------- Cards: solid white ---------- */
-.card {
-    background: var(--card-bg) !important;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    border: 1px solid rgba(255, 255, 255, .65) !important;
+/* Outline buttons */
+.btn-outline-secondary,
+.btn-outline-dark,
+.btn-outline-light {
+    background: rgba(255, 255, 255, .10);
+    border: 1px solid rgba(255, 255, 255, .28);
+    color: var(--text) !important;
+    border-radius: 12px;
+}
+
+    .btn-outline-secondary:hover,
+    .btn-outline-dark:hover,
+    .btn-outline-light:hover {
+        background: rgba(255, 255, 255, .18);
+        border-color: rgba(255, 255, 255, .45);
+    }
+
+/* Primary buttons */
+.btn-primary {
+    background: var(--accent-solid) !important;
+    border: 1px solid var(--accent-solid) !important;
+    color: var(--accent-ink) !important;
+    font-weight: 700;
+    border-radius: 12px;
+    box-shadow: 0 6px 16px rgba(58, 168, 155, .30);
+}
+
+    .btn-primary:hover {
+        filter: brightness(1.08);
+    }
+
+/* Outline buttons inside glass cards */
+.card .btn-outline-secondary {
+    background: rgba(255, 255, 255, .10);
+    color: var(--ink) !important;
+    border: 1px solid rgba(255, 255, 255, .22);
+}
+
+    .card .btn-outline-secondary:hover {
+        background: rgba(95, 196, 184, .18);
+    }
+
+/* ---------- 5. Glass surfaces ---------- */
+
+.card,
+.accounts-card,
+.table-card {
+    background: var(--surface-fill) !important;
+    -webkit-backdrop-filter: var(--surface-blur);
+    backdrop-filter: var(--surface-blur);
+    border: 1px solid var(--surface-edge) !important;
     border-radius: var(--radius) !important;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, .22) !important;
+    box-shadow: var(--surface-shadow) !important;
     color: var(--ink);
     overflow: hidden;
     position: relative;
-    transition: transform .25s ease, box-shadow .25s ease;
+    transform: none !important;
+    transition: box-shadow .25s ease;
 }
 
-    /* ---------- Same hover effect on all cards: deeper shadow, no lift ---------- */
-    .card,
-    .card.shadow-sm {
-        transform: none !important;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, .22) !important;
-        transition: box-shadow .25s ease;
+    .card:hover,
+    .accounts-card:hover,
+    .table-card:hover {
+        box-shadow: var(--surface-shadow-hover) !important;
     }
 
-        .card:hover,
-        .card.shadow-sm:hover {
-            transform: none !important;
-            box-shadow: 0 18px 44px rgba(0, 0, 0, .34) !important;
-        }
+    /* Inner layers must remain transparent */
+    .card .bg-white,
+    .card .card-body {
+        background: transparent !important;
+    }
 
-        /* muted text INSIDE cards must be dark, not white */
-        .card .text-muted, .card .small.text-muted {
-            color: var(--ink-muted) !important;
-        }
+    /* Text inside glass cards */
+    .card .text-muted,
+    .card .small.text-muted {
+        color: var(--ink-muted) !important;
+    }
 
-.card-header, .card-header.bg-white {
+.card-header,
+.card-header.bg-white {
     background: transparent !important;
     border-bottom: 1px solid var(--card-divider) !important;
     color: var(--ink);
 }
 
-/* ---------- Summary cards ---------- */
+/* Summary card icons */
 .stat-icon {
     width: 38px;
     height: 38px;
@@ -200,8 +259,8 @@ body {
     align-items: center;
     justify-content: center;
     border-radius: 12px;
-    background: rgba(95, 196, 184, .20);
-    color: var(--accent-deep);
+    background: rgba(95, 196, 184, .22);
+    color: var(--accent);
     font-size: 1.05rem;
     margin-bottom: .6rem;
 }
@@ -213,27 +272,60 @@ body {
     color: var(--ink);
 }
 
-/* highlighted first card: solid teal */
-.stat-card-accent {
-    background: var(--accent-solid) !important;
-    border-color: var(--accent-solid) !important;
-    color: var(--accent-ink);
+/* Teal-tinted glass summary card */
+.card.stat-card-accent {
+    background: var(--surface-fill-teal) !important;
+    color: var(--ink);
 }
 
-    .stat-card-accent .text-muted {
-        color: rgba(11, 46, 43, .72) !important;
+.stat-card-accent .text-muted {
+    color: var(--ink-muted) !important;
+}
+
+.stat-card-accent .stat-value {
+    color: var(--ink);
+}
+
+.stat-card-accent .stat-icon {
+    background: rgba(255, 255, 255, .10);
+    color: var(--ink);
+}
+
+/* Accounts card */
+.accounts-card .card-header {
+    display: flex;
+    align-items: baseline;
+    gap: .5rem;
+    padding: 1.4rem 2rem;
+}
+
+    .accounts-card .card-header h5 {
+        margin: 0;
+        font-family: inherit;
+        font-weight: 800;
+        color: var(--ink);
     }
 
-    .stat-card-accent .stat-value {
-        color: var(--accent-ink);
+.accounts-card .count {
+    color: var(--ink-muted);
+    font-size: .95rem;
+}
+
+/* Table card */
+.table-card {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+    .table-card .table-wrapper {
+        flex: 1;
+        overflow-y: auto;
     }
 
-    .stat-card-accent .stat-icon {
-        background: rgba(255, 255, 255, .45);
-        color: var(--accent-ink);
-    }
+/* ---------- 6. Tables, lists, forms ---------- */
 
-/* ---------- Tables (default look for every table) ---------- */
+/* Bootstrap table transparency */
 .table {
     --bs-table-bg: transparent;
     --bs-table-color: var(--ink);
@@ -247,8 +339,11 @@ body {
         border-bottom-color: var(--card-divider);
     }
 
-    .table thead th, .table-light, .table thead.table-light th {
-        background: rgba(95, 196, 184, .16) !important;
+    /* Table headers */
+    .table thead th,
+    .table-light,
+    .table thead.table-light th {
+        background: rgba(255, 255, 255, .08) !important;
         color: var(--ink-muted) !important;
         font-weight: 700;
         font-size: .78rem;
@@ -262,10 +357,10 @@ body {
     }
 
         .table tbody tr:hover > * {
-            background: rgba(95, 196, 184, .10) !important;
+            background: rgba(255, 255, 255, .12) !important;
         }
 
-    /* Make sure the table action buttons can receive clicks */
+    /* Table action buttons */
     .table td .btn,
     .table td button {
         pointer-events: auto !important;
@@ -273,7 +368,23 @@ body {
         z-index: 2;
     }
 
-/* ---------- Activity list ---------- */
+/* Accounts table spacing */
+.accounts-table thead th {
+    font-weight: 600;
+    letter-spacing: .08em;
+    padding: .9rem 2rem;
+}
+
+.accounts-table tbody td {
+    padding: 1.1rem 2rem;
+    vertical-align: middle;
+}
+
+.accounts-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+/* Recent activity list */
 .list-group-item {
     background: transparent !important;
     color: var(--ink);
@@ -281,68 +392,135 @@ body {
 }
 
     .list-group-item:hover {
-        background: rgba(95, 196, 184, .10) !important;
+        background: rgba(255, 255, 255, .10) !important;
     }
 
-/* ---------- Form fields ---------- */
+/* Form labels */
 .form-label {
     color: var(--ink);
     font-weight: 600;
 }
 
-.form-control, .form-select {
-    background: #fff;
+/* Form inputs remain white like Login.css */
+.form-control,
+.form-select {
+    background: rgba(255, 255, 255, .92);
     border: 1px solid var(--card-divider);
     border-radius: 10px;
-    color: var(--ink);
+    color: #12312E;
     padding: .8rem 1rem;
 }
 
-    .form-control:focus, .form-select:focus {
+    .form-control:focus,
+    .form-select:focus {
+        background: rgba(255, 255, 255, .92);
         border-color: var(--accent);
         box-shadow: 0 0 0 3px rgba(95, 196, 184, .35);
     }
 
-/* ---------- Sidebar fallback if backdrop-filter is unsupported ---------- */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    body .sidebar, body #sidebar, body aside {
-        background: rgba(10, 30, 40, .85) !important;
-    }
-}
+/* ---------- 7. Accounts table pieces ---------- */
 
-/* =========================================================
-   Pop-ups (modals): solid white + blurred background
-   ========================================================= */
-.modal-content {
-    background: #fff !important;
+.acct-name {
+    font-weight: 700;
+    font-size: 1.05rem;
     color: var(--ink);
-    border: 0;
-    border-radius: 24px;
-    overflow: hidden; /* clips the square header/footer backgrounds to the rounded corners */
-    box-shadow: 0 20px 50px rgba(0, 0, 0, .35);
+    line-height: 1.2;
 }
 
-.modal-header,
-.modal-body,
-.modal-footer {
-    background: #fff !important;
-    border-color: rgba(18, 49, 46, .10);
+.acct-email {
+    font-size: .9rem;
+    color: var(--ink-muted);
 }
 
-.modal .text-muted {
-    color: var(--ink-muted) !important;
+.role-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    padding: .35rem .9rem;
+    border: 1px solid rgba(255, 255, 255, .22);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .10);
+    color: var(--ink);
+    font-size: .9rem;
+    white-space: nowrap;
 }
 
-.modal .btn-outline-secondary {
-    color: var(--ink) !important;
-    border: 1px solid rgba(18, 49, 46, .25);
+.hotel-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    color: var(--ink);
+    font-weight: 500;
 }
 
-    .modal .btn-outline-secondary:hover {
-        background: rgba(95, 196, 184, .15);
+    .hotel-cell i {
+        color: var(--ink-muted);
+        font-size: 1.1rem;
     }
 
-/* Always above the page, with the dark overlay below the pop-up */
+.hotel-status {
+    margin-left: 1.6rem;
+    font-size: .8rem;
+    color: var(--ink-muted);
+    line-height: 1.2;
+}
+
+/* Edit and delete buttons */
+.icon-btn {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, .22);
+    background: rgba(255, 255, 255, .10);
+    color: var(--ink);
+    cursor: pointer;
+    text-decoration: none;
+    transition: background .2s ease, border-color .2s ease, color .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+
+    .icon-btn:hover,
+    .icon-btn:focus-visible {
+        background: rgba(95, 196, 184, .22);
+        border-color: var(--accent);
+        color: var(--accent);
+        box-shadow: 0 4px 12px rgba(46, 143, 133, .28);
+        transform: translateY(-2px);
+    }
+
+    .icon-btn:active {
+        transform: translateY(0);
+        box-shadow: none;
+    }
+
+.icon-btn-danger {
+    background: rgba(220, 53, 69, .12);
+    border-color: rgba(220, 53, 69, .35);
+    color: #ff858f;
+}
+
+    .icon-btn-danger:hover,
+    .icon-btn-danger:focus-visible {
+        background: rgba(220, 53, 69, .22);
+        border-color: #dc3545;
+        color: #ff858f;
+        box-shadow: 0 4px 12px rgba(220, 53, 69, .28);
+    }
+
+@media (max-width: 767.98px) {
+    .accounts-card .card-header,
+    .accounts-table thead th,
+    .accounts-table tbody td {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+}
+
+/* ---------- 8. Pop-ups / modals ---------- */
+
 .modal {
     z-index: 1060 !important;
 }
@@ -358,7 +536,35 @@ body {
         backdrop-filter: blur(10px) saturate(130%);
     }
 
-/* ---------- Footer buttons: shared shape + font ---------- */
+/* Modal uses the same Login glass surface */
+.modal-content {
+    background: var(--surface-fill) !important;
+    -webkit-backdrop-filter: var(--surface-blur);
+    backdrop-filter: var(--surface-blur);
+    border: 1px solid var(--surface-edge) !important;
+    border-radius: var(--radius);
+    box-shadow: var(--surface-shadow) !important;
+    color: var(--ink);
+    overflow: hidden;
+}
+
+.modal-header,
+.modal-body,
+.modal-footer {
+    background: transparent !important;
+    border-color: var(--card-divider);
+}
+
+.modal .text-muted {
+    color: var(--ink-muted) !important;
+}
+
+.modal .btn-outline-secondary {
+    color: var(--ink) !important;
+    border: 1px solid rgba(255, 255, 255, .22);
+}
+
+/* Modal footer buttons */
 .modal-footer .btn {
     font-family: inherit;
     font-size: 1rem;
@@ -369,12 +575,12 @@ body {
     padding: .5rem 1.1rem;
 }
 
-    /* Main button (Register Manager, Register hotel, Save changes): teal gradient */
+    /* Main modal buttons */
     .modal-footer .btn:not([data-bs-dismiss]):not(.btn-danger),
     .modal .btn-primary {
         background: var(--accent-solid) !important;
-        border: 1px solid var(--accent-solid) !important; /* same height as the other buttons */
-        color: #0B2E2B !important;
+        border: 1px solid var(--accent-solid) !important;
+        color: var(--accent-ink) !important;
         box-shadow: 0 6px 16px rgba(58, 168, 155, .35);
     }
 
@@ -383,8 +589,7 @@ body {
             filter: brightness(1.08);
         }
 
-/* Cancel: red. Matches any dismiss button (even one that also has btn-danger), or an outline / secondary / light
-       button in a pop-up footer, so Cancel is red even if a page's markup differs. */
+/* Cancel buttons */
 .modal .modal-footer .btn[data-bs-dismiss="modal"],
 .modal .modal-footer .btn.btn-outline-secondary:not(.btn-danger),
 .modal .modal-footer .btn.btn-secondary:not(.btn-danger),
@@ -401,10 +606,8 @@ body {
     .modal .modal-footer .btn.btn-light:not(.btn-danger):hover {
         background: #bb2d3b !important;
         border-color: #b02a37 !important;
-        color: #fff !important;
     }
 
-/* Red button: colors only */
 .modal-footer .btn.btn-danger {
     background: #dc3545;
     border: 1px solid #dc3545;
@@ -416,7 +619,7 @@ body {
         border-color: #b02a37;
     }
 
-/* ---------- Register Hotel modal ---------- */
+/* Register Hotel modal */
 #registerHotelModal .modal-content > form {
     display: flex;
     flex-direction: column;
@@ -428,7 +631,7 @@ body {
     overflow-y: auto;
 }
 
-/* ---------- Edit Hotel modal (merged: these rules were duplicated) ---------- */
+/* Edit Hotel modal */
 #editHotelModal .modal-dialog {
     height: calc(100% - 1rem);
     max-height: calc(100% - 1rem);
@@ -449,208 +652,7 @@ body {
     overscroll-behavior: contain;
 }
 
-/* =========================================================
-   Accounts table component: white card + clean rows
-   SHARED: used by Dashboard (All Registered Accounts) and
-   Hotel Management (Registered Hotels). Page-specific layout
-   (column widths, grid) lives in the page's own css file.
-   ========================================================= */
-
-/* ---------- Card ---------- */
-.accounts-card {
-    background: #fff !important;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    border: 1px solid rgba(255, 255, 255, .65) !important;
-}
-
-    .accounts-card:hover {
-        transform: none !important; /* no lift on a big table card */
-    }
-
-    .accounts-card .card-header {
-        display: flex;
-        align-items: baseline;
-        gap: .5rem;
-        padding: 1.4rem 2rem;
-        background: #fff !important;
-        border-bottom: 1px solid var(--card-divider) !important;
-    }
-
-        .accounts-card .card-header h5 {
-            margin: 0;
-            font-family: inherit;
-            font-weight: 800;
-            color: var(--ink);
-        }
-
-    .accounts-card .count {
-        color: var(--ink-muted);
-        font-size: .95rem;
-    }
-
-.accounts-table,
-.accounts-table thead th,
-.accounts-table tbody td {
-    background: #fff !important;
-}
-
-/* Header cells: always white. The default table header (.table thead th, teal) is also
-       !important with the same specificity, so this one uses two classes to win
-       no matter the order of the rules. */
-.table.accounts-table thead th {
-    background: #fff !important;
-}
-
-/* ---------- Table header ---------- */
-.accounts-table thead th {
-    color: var(--ink-muted) !important;
-    font-size: .78rem;
-    font-weight: 600;
-    letter-spacing: .08em;
-    text-transform: uppercase;
-    padding: .9rem 2rem;
-    border-bottom: 1px solid var(--card-divider);
-}
-
-/* ---------- Rows ---------- */
-.accounts-table tbody td {
-    padding: 1.1rem 2rem;
-    vertical-align: middle;
-    border-bottom: 1px solid var(--card-divider);
-    background: transparent !important;
-}
-
-.accounts-table tbody tr:last-child td {
-    border-bottom: 0;
-}
-
-.accounts-table tbody tr:hover td {
-    background: rgba(95, 196, 184, .08) !important;
-}
-
-/* ---------- Name + email ---------- */
-.acct-name {
-    font-weight: 700;
-    font-size: 1.05rem;
-    color: var(--ink);
-    line-height: 1.2;
-}
-
-.acct-email {
-    font-size: .9rem;
-    color: var(--ink-muted);
-}
-
-/* ---------- Role pill ---------- */
-.role-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: .45rem;
-    padding: .35rem .9rem;
-    border: 1px solid rgba(18, 49, 46, .25);
-    border-radius: 999px;
-    background: rgba(255, 255, 255, .35);
-    color: var(--ink);
-    font-size: .9rem;
-    white-space: nowrap;
-}
-
-/* ---------- Hotel ---------- */
-.hotel-cell {
-    display: inline-flex;
-    align-items: center;
-    gap: .5rem;
-    color: var(--ink);
-    font-weight: 500;
-}
-
-    .hotel-cell i {
-        color: var(--ink-muted);
-        font-size: 1.1rem;
-    }
-
-/* hotel status shown under the hotel name (smaller text, lined up with the name) */
-.hotel-status {
-    margin-left: 1.6rem;
-    font-size: .8rem;
-    color: var(--ink-muted);
-    line-height: 1.2;
-}
-
-/* ---------- Square icon buttons (delete / edit) ---------- */
-.icon-btn {
-    width: 38px;
-    height: 38px;
-    padding: 0;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 10px;
-    border: 1px solid rgba(18, 49, 46, .25);
-    background: rgba(255, 255, 255, .35);
-    color: var(--ink);
-    cursor: pointer;
-    text-decoration: none; /* so <a class="icon-btn"> looks like the buttons */
-    transition: background .2s ease, border-color .2s ease, color .2s ease, box-shadow .2s ease, transform .2s ease;
-}
-
-    .icon-btn:hover,
-    .icon-btn:focus-visible {
-        background: rgba(85, 188, 175, .20);
-        border-color: var(--accent-deep);
-        color: var(--accent-deep);
-        box-shadow: 0 4px 12px rgba(46, 143, 133, .28);
-        transform: translateY(-2px);
-    }
-
-    .icon-btn:active {
-        transform: translateY(0);
-        box-shadow: none;
-    }
-
-.icon-btn-danger {
-    background: rgba(220, 53, 69, .12);
-    border-color: rgba(220, 53, 69, .35);
-    color: #dc3545;
-}
-
-    .icon-btn-danger:hover,
-    .icon-btn-danger:focus-visible {
-        background: rgba(220, 53, 69, .22);
-        border-color: #dc3545;
-        color: #dc3545;
-        box-shadow: 0 4px 12px rgba(220, 53, 69, .28);
-    }
-
-/* ---------- Smaller screens ---------- */
-@media (max-width: 767.98px) {
-    .accounts-card .card-header,
-    .accounts-table thead th,
-    .accounts-table tbody td {
-        padding-left: 1rem;
-        padding-right: 1rem;
-    }
-}
-
-/* ---------- Outline buttons inside white cards (e.g. Cancel on the Edit page) ---------- */
-.card .btn-outline-secondary {
-    background: #fff;
-    color: var(--ink) !important;
-    border: 1px solid rgba(18, 49, 46, .25);
-}
-
-    .card .btn-outline-secondary:hover {
-        background: rgba(95, 196, 184, .15);
-        border-color: rgba(18, 49, 46, .25);
-    }
-
-/* =========================================================
-   Server-rendered pop-up (Edit Account) - same smooth open as
-   the Bootstrap modals: the box fades + slides down, the dark
-   blurred background fades in. Pure CSS, no JavaScript.
-   Used with:  <div class="modal fade show d-block duyan-modal-open"> + <div class="duyan-backdrop">
-   ========================================================= */
+/* Server-rendered Edit Account popup animations */
 @keyframes duyan-fade-in {
     from {
         opacity: 0;
@@ -682,17 +684,195 @@ body {
 .duyan-backdrop {
     position: fixed;
     inset: 0;
-    z-index: 1050; /* below the pop-up (1060), above the page */
+    z-index: 1050;
     background-color: rgba(6, 20, 28, .35);
     -webkit-backdrop-filter: blur(10px) saturate(130%);
     backdrop-filter: blur(10px) saturate(130%);
     animation: duyan-fade-in .15s linear both;
 }
 
+/* ---------- 9. Toast notifications ---------- */
+
+.duyan-toast-stack {
+    position: fixed;
+    top: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    pointer-events: none;
+}
+
+    .duyan-toast-stack .duyan-toast {
+        --toast-accent: #3fae9f;
+        pointer-events: auto;
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: max-content;
+        min-width: 240px;
+        max-width: min(400px, calc(100vw - 32px));
+        padding: 11px 12px 13px 16px;
+        background: var(--surface-fill) !important;
+        -webkit-backdrop-filter: var(--surface-blur);
+        backdrop-filter: var(--surface-blur);
+        border: 1px solid var(--surface-edge) !important;
+        border-radius: 16px;
+        box-shadow: var(--surface-shadow) !important;
+        color: var(--ink) !important;
+        font-size: .9rem;
+        font-weight: 500;
+        animation: duyan-toast-in .35s cubic-bezier(.2, .8, .2, 1);
+    }
+
+    .duyan-toast-stack .duyan-toast--error {
+        --toast-accent: #e5484d;
+    }
+
+    .duyan-toast-stack .duyan-toast--warning {
+        --toast-accent: #e0a100;
+    }
+
+.duyan-toast > i {
+    color: var(--toast-accent);
+    font-size: 1.1rem;
+}
+
+.duyan-toast__msg {
+    flex: 1;
+    color: var(--ink);
+}
+
+.duyan-toast__close {
+    border: 0;
+    background: none;
+    color: var(--ink-muted);
+    font-size: 1.2rem;
+    line-height: 1;
+    padding: 0 4px;
+    cursor: pointer;
+}
+
+    .duyan-toast__close:hover {
+        color: var(--ink);
+    }
+
+/* Toast countdown line */
+.duyan-toast > .duyan-toast__bar {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 3px;
+    width: 100%;
+    background: var(--toast-accent);
+    transform-origin: left;
+    animation: duyan-toast-bar 4s linear forwards;
+}
+
+.duyan-toast.is-leaving {
+    animation: duyan-toast-out .25s ease forwards;
+}
+
+@keyframes duyan-toast-in {
+    from {
+        opacity: 0;
+        transform: translateY(-16px) scale(.97);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes duyan-toast-out {
+    to {
+        opacity: 0;
+        transform: translateY(-12px) scale(.97);
+    }
+}
+
+@keyframes duyan-toast-bar {
+    from {
+        transform: scaleX(1);
+    }
+
+    to {
+        transform: scaleX(0);
+    }
+}
+
+/* ---------- 10. Fallbacks + reduced motion ---------- */
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    body .sidebar,
+    body #sidebar,
+    body aside {
+        background: rgba(10, 30, 40, .85) !important;
+    }
+
+    .card,
+    .accounts-card,
+    .table-card,
+    .modal-content,
+    .duyan-toast-stack .duyan-toast {
+        background: rgba(30, 45, 58, .92) !important;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .duyan-modal-open,
     .duyan-modal-open .modal-dialog,
-    .duyan-backdrop {
+    .duyan-backdrop,
+    .duyan-toast,
+    .duyan-toast > .duyan-toast__bar {
         animation: none;
     }
 }
+
+/* =========================================================
+   11. Bootstrap table transparency override
+   Keep this section at the VERY END of Pages.css.
+   ========================================================= */
+
+.accounts-card .accounts-table,
+.accounts-card .accounts-table thead,
+.accounts-card .accounts-table thead tr,
+.accounts-card .accounts-table thead th,
+.accounts-card .accounts-table tbody,
+.accounts-card .accounts-table tbody tr,
+.accounts-card .accounts-table tbody td {
+    --bs-table-bg: transparent !important;
+    --bs-table-bg-type: transparent !important;
+    --bs-table-bg-state: transparent !important;
+    --bs-table-accent-bg: transparent !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+}
+
+    /* Translucent table header */
+    .accounts-card .accounts-table thead th {
+        background: rgba(255, 255, 255, .08) !important;
+        background-color: rgba(255, 255, 255, .08) !important;
+        color: var(--ink-muted) !important;
+        border-bottom: 1px solid var(--card-divider) !important;
+    }
+
+    /* Transparent table body */
+    .accounts-card .accounts-table tbody tr,
+    .accounts-card .accounts-table tbody td {
+        background: transparent !important;
+        background-color: transparent !important;
+    }
+
+        /* Table hover */
+        .accounts-card .accounts-table tbody tr:hover > * {
+            background: rgba(255, 255, 255, .12) !important;
+            background-color: rgba(255, 255, 255, .12) !important;
+        }

@@ -10,23 +10,13 @@ namespace Duyan.Controllers
     {
         public HotelController(ApplicationDbContext context) : base(context) { }
 
-        // Same check used in PlatformAdminController
+     
         private bool IsPlatformAdmin()
         {
             var userId = HttpContext.Session.GetInt32("UserId");
             var role = HttpContext.Session.GetString("Role");
 
             return userId != null && role == "Platform Admin";
-        }
-
-        // GET: Hotel/Create
-        // GET: Hotel/Create //not needed delete later
-        public IActionResult Create()
-        {
-            if (!IsPlatformAdmin())
-                return RedirectToAction("Login", "Account");
-
-            return RedirectToAction("HotelManagement", "PlatformAdmin");
         }
 
         // POST: Hotel/Create
@@ -90,10 +80,18 @@ namespace Duyan.Controllers
             return RedirectToAction("HotelManagement", "PlatformAdmin");
         }
 
+
+        // GET: HotelController/Edit
+        [HttpGet]
+        public IActionResult Edit()
+        {
+            return RedirectToAction("_EditHotelModal", "PlatformAdmin");
+        }
+
         // POST: Hotel/Edit
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(Hotel hotel)
+        public async Task<IActionResult> Edit(EditHotelViewModel hotel)
         {
             if (!IsPlatformAdmin())
                 return RedirectToAction("Login", "Account");
@@ -163,7 +161,7 @@ namespace Duyan.Controllers
             dbHotel.Address = hotel.Address;
             dbHotel.City = hotel.City;
             dbHotel.Contact_number = hotel.Contact_number;
-            dbHotel.email = hotel.email;
+            dbHotel.email = hotel.Hotel_Email;
             dbHotel.Check_in_time = hotel.Check_in_time;
             dbHotel.Check_out_time = hotel.Check_out_time;
             dbHotel.Policies = hotel.Policies;
