@@ -78,13 +78,7 @@
         overflow-wrap: anywhere; /* long emails wrap instead of forcing a scroll */
     }
 
-/* header stays visible while the rows scroll (solid so rows don't show through) */
-.pd-table-scroll .pd-accounts-table thead th {
-    position: sticky;
-    top: 0;
-    z-index: 2;
-    background: #fff !important; /* was #E6F5F3 */
-}
+
 
 /* ---------- Recent activity: fixed card, list scrolls inside ---------- */
 .pd-activity .list-group {
