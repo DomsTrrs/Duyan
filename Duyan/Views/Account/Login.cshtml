@@ -1,4 +1,4 @@
-﻿﻿@using Duyan.Models.ViewModels
+﻿@using Duyan.Models.ViewModels
 @model LoginViewModel
 
 @{
@@ -47,38 +47,105 @@
 
         <!-- Right Side: Booking Card -->
         <div class="booking-card">
-            <h2>Find Your Stay</h2>
-            <p>Start planning your next getaway.</p>
 
-            <form>
-                <div class="form-group">
-                    <label for="destination">Destination</label>
-                    <input type="text" id="destination"
-                           placeholder="Where are you going?">
-                </div>
+            <!-- VIEW 1: search -->
+            <div class="search-view">
+                <h2>Find Your Stay</h2>
+                <p>Start planning your next getaway.</p>
 
-                <div class="form-row">
+                <form id="searchForm" novalidate>
                     <div class="form-group">
-                        <label for="checkin">Check-in</label>
-                        <input type="date" id="checkin">
+                        <label for="destination">Destination</label>
+                        <input id="destination" type="text" placeholder="Where are you going?" />
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="searchCheckIn">Check-in</label>
+                            <input id="searchCheckIn" type="date" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="searchCheckOut">Check-out</label>
+                            <input id="searchCheckOut" type="date" required />
+                        </div>
                     </div>
 
                     <div class="form-group">
-                        <label for="checkout">Check-out</label>
-                        <input type="date" id="checkout">
+                        <label for="searchGuests">Guests</label>
+                        <input id="searchGuests" type="number" min="1" value="1" required />
                     </div>
-                </div>
 
-                <div class="form-group">
-                    <label for="guests">Guests</label>
-                    <input type="number" id="guests"
-                           min="1" value="1">
-                </div>
+                    <button type="button" id="searchHotelsBtn" class="booking-btn">Search Hotels</button>
+                </form>
+            </div>
 
-                <button type="submit" class="booking-btn">
-                    Search Hotels
-                </button>
-            </form>
+            <!-- VIEW 2: reservation form (matches the Reservation model) -->
+            <div class="reserve-view">
+                <h2>Complete Your Reservation</h2>
+                <p>Fill in the details below to reserve your room.</p>
+
+                <form id="reserveForm" class="reserve-form" method="post" action="/Reservations/Create">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="guest_id" value="0" />
+                    <input type="hidden" name="total_cost" id="totalCostValue" value="0" />
+
+                    <h3 class="reserve-heading span-4">Guest details</h3>
+                    <div class="form-group">
+                        <label for="firstName">First name</label>
+                        <input id="firstName" name="first_name" type="text" required />
+                    </div>
+                    <div class="form-group">
+                        <label for="lastName">Last name</label>
+                        <input id="lastName" name="last_name" type="text" required />
+                    </div>
+                    <div class="form-group">
+                        <label for="guestEmail">Email</label>
+                        <input id="guestEmail" name="email" type="email" required />
+                    </div>
+                    <div class="form-group">
+                        <label for="guestContact">Contact number</label>
+                        <input id="guestContact" name="contact_number" type="tel" required />
+                    </div>
+
+                    <h3 class="reserve-heading span-4">Stay details</h3>
+                    <div class="form-group">
+                        <label for="reserveCheckIn">Check-in</label>
+                        <input id="reserveCheckIn" name="check_in_date" type="date" required />
+                    </div>
+                    <div class="form-group">
+                        <label for="reserveCheckOut">Check-out</label>
+                        <input id="reserveCheckOut" name="check_out_date" type="date" required />
+                    </div>
+                    <div class="form-group">
+                        <label for="reserveGuests">Number of guests</label>
+                        <input id="reserveGuests" name="number_of_guests" type="number" min="1" required />
+                    </div>
+                    <div class="form-group">
+                        <label for="reserveRoom">Room</label>
+                        <!-- Fill these from the availability check (FR-07.1). Sample options for now: -->
+                        <select id="reserveRoom" name="room_id" required>
+                            <option value="" data-rate="0" data-max="0" disabled selected>Select a room</option>
+                            <option value="1" data-rate="1500" data-max="2">101 · Standard (₱1,500/night)</option>
+                            <option value="2" data-rate="2500" data-max="4">201 · Deluxe (₱2,500/night)</option>
+                            <option value="3" data-rate="4500" data-max="6">301 · Suite (₱4,500/night)</option>
+                        </select>
+                    </div>
+
+                    <h3 class="reserve-heading span-4">Summary</h3>
+                    <div class="form-group">
+                        <label for="totalCostView">Total cost</label>
+                        <input id="totalCostView" type="text" value="—" readonly />
+                    </div>
+                    <div class="form-group">
+                        <label for="reserveStatus">Status</label>
+                        <input id="reserveStatus" name="status" type="text" value="Pending" readonly />
+                    </div>
+                    <div class="reserve-actions span-2">
+                        <button type="button" id="backToSearch" class="booking-btn booking-btn--ghost">Back to search</button>
+                        <button type="submit" class="booking-btn">Confirm reservation</button>
+                    </div>
+                </form>
+            </div>
         </div>
 
 
@@ -127,6 +194,7 @@
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/booking.js" asp-append-version="true"></script>
 
     <script>
         (function () {
@@ -151,6 +219,7 @@
             }
 
             window.addEventListener('wheel', function (e) {
+                if (hero.classList.contains('is-reserving') && e.target.closest('.booking-card')) return;
                 if (Math.abs(e.deltaY) < 8) return;
                 var atHero = window.scrollY < window.innerHeight / 2;
                 if (e.deltaY > 0 && atHero) { e.preventDefault(); go(login); }

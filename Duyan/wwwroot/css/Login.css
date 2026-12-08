@@ -255,7 +255,7 @@ body.is-login .login-card {
         animation: none;
     }
 }
-    
+
 /* ---------- Layout fixes for the wide sign-up form ---------- */
 
 /* Reserve room at the top so the card never covers "Back to top" (#login beats .panel) */
@@ -301,9 +301,9 @@ body.is-login .login-card {
             margin-bottom: 0 !important; /* no extra space below it */
         }
 
-        .login-card .login-error {
+    .login-card .login-error {
         margin-top: .75rem;
-        }
+    }
 
 /* ---------- Hero layout ---------- */
 
@@ -324,9 +324,7 @@ body.is-login .login-card {
     justify-content: center;
     align-items: center;
     text-align: center;
-    background: linear-gradient(135deg, rgba(11, 46, 43, .55), rgba(46, 143, 133, .38));
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    overflow: hidden;
     border-radius: 0 1rem 1rem 0;
     clip-path: polygon(0 0, 100% 0, 100% 100%, 17.2% 100%);
 }
@@ -343,6 +341,27 @@ body.is-login .login-card {
     max-width: 22ch;
     margin-top: 2vh;
     line-height: 1.35;
+}
+
+#hero > .hero-brand::before,
+#hero > .container::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: url('/images/duyan-bg.jpg') center / cover no-repeat;
+    filter: blur(8px);
+    transform: scale(1.1); /* hides the soft edges the blur creates */
+}
+
+/* Teal tint on top of the photo so the text stays readable */
+#hero > .hero-brand::after,
+#hero > .container::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(135deg, rgba(8, 28, 32, .72), rgba(14, 70, 66, .58));
 }
 
 /* Keep the login link / scroll arrow clickable above the panel */
@@ -454,6 +473,151 @@ body.is-login .login-card {
     #hero .booking-btn:focus-visible {
         background: #7fd6cb;
     }
+
+
+/* ---------- Search -> reservation transition ---------- */
+#hero {
+    overflow: hidden;
+}
+
+    #hero .booking-card {
+        display: block;
+    }
+
+    #hero .reserve-view {
+        display: flex;
+        flex-direction: column;
+    }
+
+    #hero .booking-card .reserve-form {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        align-content: space-between;
+        gap: 1.2vh 1rem;
+    }
+
+    #hero .reserve-form .span-2 {
+        grid-column: span 2;
+    }
+
+    #hero .reserve-form .span-4 {
+        grid-column: 1 / -1;
+    }
+
+    #hero .reserve-heading {
+        margin: .5vh 0 0;
+        font-size: min(.85rem, 2vh);
+        text-transform: uppercase;
+        letter-spacing: .08em;
+        color: var(--sea);
+    }
+
+    #hero .booking-card select {
+        width: 100%;
+        height: min(3.25rem, 6.5vh);
+        padding: 0 .9rem;
+        border: 0;
+        border-radius: .375rem;
+        background: rgba(255, 255, 255, .92);
+        color: #12312E;
+        font-size: min(1rem, 2.3vh);
+    }
+
+    #hero .reserve-actions {
+        display: flex;
+        align-items: flex-end;
+        gap: .75rem;
+    }
+
+    #hero .booking-btn--ghost {
+        background: rgba(255, 255, 255, .12);
+        color: var(--ink);
+        border: 1px solid rgba(255, 255, 255, .3);
+    }
+
+        #hero .booking-btn--ghost:hover,
+        #hero .booking-btn--ghost:focus-visible {
+            background: rgba(255, 255, 255, .22);
+        }
+
+@media (min-width: 769px) {
+    #hero .booking-card {
+        transition: width .8s ease, clip-path .8s ease, border-radius .8s ease, background-color .5s ease;
+    }
+
+    #hero .search-view {
+        transition: opacity .3s ease .8s, visibility 0s linear .8s;
+    }
+
+    #hero .reserve-view {
+        position: absolute;
+        inset: 0;
+        padding: min(2.25rem, 3.5vh) 2.25rem;
+        overflow-y: auto;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(255, 255, 255, .3) transparent;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity .2s ease, visibility .2s;
+    }
+
+    /* card fills the whole space; its left edge stays put */
+    #hero.is-reserving .booking-card {
+        width: 86.6%;
+        background: #263742; /* solid, so Duyan does not show through */
+        padding-right: 2.25rem;
+        overflow: hidden;
+        border-right: 1px solid rgba(255, 255, 255, .22);
+        border-radius: 1rem;
+        clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+        transition-delay: .2s;
+    }
+
+    #hero.is-reserving .search-view {
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity .2s ease, visibility .2s;
+    }
+
+    #hero.is-reserving .reserve-view {
+        opacity: 1;
+        visibility: visible;
+        transition: opacity .4s ease .7s, visibility 0s linear .7s;
+    }
+}
+
+/* Phones: no animation, just swap */
+@media (max-width: 768px) {
+    #hero .reserve-view,
+    #hero.is-reserving .search-view,
+    #hero.is-reserving > .hero-brand,
+    #hero.is-reserving > .container {
+        display: none;
+    }
+
+    #hero.is-reserving .reserve-view {
+        display: flex;
+    }
+
+    #hero .booking-card .reserve-form {
+        grid-template-columns: 1fr;
+    }
+
+    #hero .reserve-form .span-2,
+    #hero .reserve-form .span-4 {
+        grid-column: auto;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #hero > .container,
+    #hero > .hero-brand,
+    #hero .booking-card,
+    #hero .search-view,
+    #hero .reserve-view {
+        transition: none !important;
+    }
+}
 
 /* Phones: stack everything */
 @media (max-width: 768px) {
