@@ -14,3 +14,4 @@ document.addEventListener("DOMContentLoaded", () => {
         toast.querySelector(".duyan-toast__bar").addEventListener("animationend", dismiss);
     });
 });
+

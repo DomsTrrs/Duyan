@@ -7,9 +7,9 @@
     Layout = "_Layout";
 }
 
-<link rel="stylesheet" href="~/css/Pages.css" asp-append-version="true" />
-<link rel="stylesheet" href="~/css/platform-dashboard.css" asp-append-version="true" />
-
+@section Styles {
+    <link rel="stylesheet" href="~/css/platform-dashboard.css" asp-append-version="true" />
+}
 
 @* Title + Register Hotel Manager button *@
 
@@ -23,6 +23,7 @@
         <i class="bi bi-plus-lg me-1"></i>Register Hotel Manager
     </button>
 </div>
+
 
 @* Dashboard Summary Cards *@
 <div class="row row-cols-2 row-cols-md-3 row-cols-xl-5 g-3 mb-4">
