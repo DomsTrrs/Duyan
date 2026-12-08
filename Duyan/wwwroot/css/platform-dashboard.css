@@ -1,94 +1,78 @@
-﻿/* =========================================================
-   platform-dashboard.css
-   Layout tweaks used ONLY by the Platform Admin dashboard.
-   Linked from Dashboard.cshtml AFTER Pages.css. The look of the
-   accounts card/table (pills, buttons, rows) is shared and lives
-   in Pages.css; this file only controls layout and sizing.
-   ========================================================= */
+﻿/* Platform Admin dashboard only. Load after Pages.css. */
 
-/* ---------- Accounts table + Recent activity side by side ---------- */
+/* ---------- Layout ---------- */
 .pd-grid {
-    /* Fixed height: the two cards always fill the space down to the bottom
-       of the screen, whether there are 1 or 100 records.
-       --pd-offset = space used above the cards (top bar, title, summary cards).
-       Raise it for shorter cards, lower it for taller ones. */
-    --pd-offset: 30rem;
+    --pd-offset: 27rem; /* lower = taller cards */
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 300px; /* table gets the rest, activity stays narrow */
+    grid-template-columns: minmax(0, 1fr) 300px;
     grid-template-rows: minmax(0, 1fr);
     gap: 1.5rem;
     height: max(26rem, calc(100vh - var(--pd-offset)));
 }
 
     .pd-grid > .card {
-        min-width: 0; /* lets the table shrink instead of overflowing */
+        min-width: 0;
         min-height: 0;
-        display: flex;
-        flex-direction: column;
-        overflow: hidden;
     }
 
-        .pd-grid > .card > .card-header {
-            flex: 0 0 auto; /* header never shrinks or scrolls */
-        }
-
-/* ---------- Accounts table: rows scroll inside the card ---------- */
+/* ---------- Accounts table ---------- */
 .pd-table-scroll {
-    flex: 1 1 auto;
+    flex: 1;
     min-height: 0;
-    overflow-y: auto; /* only appears when there are more rows than fit */
-    overflow-x: hidden; /* never scroll sideways */
+    overflow: hidden auto;
     scrollbar-width: thin;
 }
 
 .pd-accounts-table {
-    width: 100%;
     table-layout: fixed;
-    margin-bottom: 0;
 }
 
     .pd-accounts-table th:nth-child(1) {
         width: 30%;
     }
-    /* Name & Email */
+
     .pd-accounts-table th:nth-child(2) {
         width: 21%;
     }
-    /* Role */
+
     .pd-accounts-table th:nth-child(3) {
         width: 19%;
     }
-    /* Hotel */
+
     .pd-accounts-table th:nth-child(4) {
         width: 12%;
     }
-    /* Status */
+
     .pd-accounts-table th:nth-child(5) {
         width: 18%;
     }
-    /* Actions */
 
-    /* a bit tighter than the shared 2rem so the columns fit */
-    .pd-accounts-table thead th {
-        padding: .9rem 1.5rem;
-    }
-
+    .pd-accounts-table thead th,
     .pd-accounts-table tbody td {
-        padding: 1.1rem 1.5rem;
-        overflow-wrap: anywhere; /* long emails wrap instead of forcing a scroll */
+        padding-inline: 1.5rem;
+        overflow-wrap: anywhere;
     }
 
-/* header stays visible while the rows scroll (solid so rows don't show through) */
-.pd-table-scroll .pd-accounts-table thead th {
-    position: sticky;
-    top: 0;
-    z-index: 2;
-    background: #fff !important; /* was #E6F5F3 */
+.role-pill {
+    display: inline-flex;
+    gap: .45rem;
+    padding: .35rem .9rem;
+    background: #FFF;
+    border: 1px solid #C0D2D4;
+    border-radius: 999px;
+    font-size: .9rem;
+    white-space: nowrap;
 }
 
-/* ---------- Recent activity: fixed card, list scrolls inside ---------- */
+.hotel-status {
+    margin-left: 1.6rem;
+    font-size: .8rem;
+    color: var(--muted);
+}
+
+/* ---------- Recent activity ---------- */
 .pd-activity .list-group {
-    flex: 1 1 auto;
+    flex: 1;
     min-height: 0;
     overflow-y: auto;
     scrollbar-width: thin;
@@ -99,7 +83,7 @@
     font-size: .9rem;
 }
 
-/* ---------- Responsive: stack the cards, keep each at a fixed height ---------- */
+/* ---------- Responsive ---------- */
 @media (max-width: 1199.98px) {
     .pd-grid {
         grid-template-columns: 1fr;
@@ -115,7 +99,7 @@
 @media (max-width: 767.98px) {
     .pd-accounts-table thead th,
     .pd-accounts-table tbody td {
-        padding-left: 1rem;
-        padding-right: 1rem;
+        padding-inline: 1rem;
     }
 }
+
