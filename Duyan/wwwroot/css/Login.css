@@ -22,7 +22,7 @@ body {
     position: fixed;
     inset: 0;
     z-index: -2;
-    background: url('/images/duyan-bg.jpg') center / cover no-repeat;
+    background: #12303C;
     transition: filter .9s ease, transform .9s ease;
 }
 

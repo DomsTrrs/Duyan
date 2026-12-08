@@ -11,6 +11,8 @@
     <link rel="stylesheet" href="~/css/platform-dashboard.css" asp-append-version="true" />
 }
 
+<div class="duyan-panel">
+
 @* Title + Register Hotel Manager button *@
 
 <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
@@ -24,154 +26,156 @@
     </button>
 </div>
 
+    @* Dashboard Summary Cards *@
+    <div class="row row-cols-2 row-cols-md-3 row-cols-xl-5 g-3 mb-4">
+        <div class="col">
+            <div class="card stat-card stat-card-accent border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="stat-icon"><i class="bi bi-building"></i></div>
+                    <div class="text-muted small">Registered hotels</div>
+                    <div class="stat-value">@Model.RegisteredHotels</div>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card stat-card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="stat-icon"><i class="bi bi-check2-circle"></i></div>
+                    <div class="text-muted small">Active hotels</div>
+                    <div class="stat-value">@Model.ActiveHotels</div>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card stat-card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="stat-icon"><i class="bi bi-slash-circle"></i></div>
+                    <div class="text-muted small">Inactive managers</div>
+                    <div class="stat-value">@Model.Accounts.Count(a => !a.is_active)</div>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card stat-card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="stat-icon"><i class="bi bi-person-gear"></i></div>
+                    <div class="text-muted small">Hotel Managers</div>
+                    <div class="stat-value">@Model.HotelAdministrators</div>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card stat-card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="stat-icon"><i class="bi bi-people"></i></div>
+                    <div class="text-muted small">Hotel staff</div>
+                    <div class="stat-value">@Model.HotelStaff</div>
+                </div>
+            </div>
+        </div>
+    </div>
 
-@* Dashboard Summary Cards *@
-<div class="row row-cols-2 row-cols-md-3 row-cols-xl-5 g-3 mb-4">
-    <div class="col">
-        <div class="card stat-card stat-card-accent border-0 shadow-sm h-100">
-            <div class="card-body">
-                <div class="stat-icon"><i class="bi bi-building"></i></div>
-                <div class="text-muted small">Registered hotels</div>
-                <div class="stat-value">@Model.RegisteredHotels</div>
-            </div>
-        </div>
-    </div>
-    <div class="col">
-        <div class="card stat-card border-0 shadow-sm h-100">
-            <div class="card-body">
-                <div class="stat-icon"><i class="bi bi-check2-circle"></i></div>
-                <div class="text-muted small">Active hotels</div>
-                <div class="stat-value">@Model.ActiveHotels</div>
-            </div>
-        </div>
-    </div>
-    <div class="col">
-        <div class="card stat-card border-0 shadow-sm h-100">
-            <div class="card-body">
-                <div class="stat-icon"><i class="bi bi-slash-circle"></i></div>
-                <div class="text-muted small">Inactive managers</div>
-                <div class="stat-value">@Model.Accounts.Count(a => !a.is_active)</div>
-            </div>
-        </div>
-    </div>
-    <div class="col">
-        <div class="card stat-card border-0 shadow-sm h-100">
-            <div class="card-body">
-                <div class="stat-icon"><i class="bi bi-person-gear"></i></div>
-                <div class="text-muted small">Hotel Managers</div>
-                <div class="stat-value">@Model.HotelAdministrators</div>
-            </div>
-        </div>
-    </div>
-    <div class="col">
-        <div class="card stat-card border-0 shadow-sm h-100">
-            <div class="card-body">
-                <div class="stat-icon"><i class="bi bi-people"></i></div>
-                <div class="text-muted small">Hotel staff</div>
-                <div class="stat-value">@Model.HotelStaff</div>
-            </div>
-        </div>
-    </div>
-</div>
+    <div class="pd-grid">
 
-<div class="pd-grid">
+        @* All Registered Accounts *@
+        <div class="card accounts-card border-0 shadow-sm">
+            <div class="card-header d-flex align-items-baseline gap-2">
+                <h5 class="mb-0">All Registered Accounts</h5>
+                <span class="count">(@Model.Accounts.Count())</span>
+            </div>
 
-    @* All Registered Accounts *@
-    <div class="card accounts-card border-0 shadow-sm">
-        <div class="card-header d-flex align-items-baseline gap-2">
-            <h5 class="mb-0">All Registered Accounts</h5>
-            <span class="count">(@Model.Accounts.Count())</span>
-        </div>
-
-        <div class="pd-table-scroll">
-            <table class="table accounts-table pd-accounts-table align-middle mb-0">
-                <thead>
-                    <tr>
-                        <th>Name &amp; Email</th>
-                        <th>Role</th>
-                        <th>Hotel</th>
-                        <th>Status</th>
-                        <th class="text-end">Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @if (!Model.Accounts.Any())
-                    {
-                        <tr><td colspan="5" class="text-center text-muted py-5">No accounts yet</td></tr>
-                    }
-                    else
-                    {
-                        foreach (var u in Model.Accounts)
+            <div class="pd-table-scroll">
+                <table class="table accounts-table pd-accounts-table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Name &amp; Email</th>
+                            <th>Role</th>
+                            <th>Hotel</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Accounts.Any())
                         {
-                            <tr>
-                                <td>
-                                    <div class="acct-name">@u.First_name @u.Last_name</div>
-                                    <div class="acct-email">@u.Email</div>
-                                </td>
-                                <td>
-                                    <span class="role-pill">
-                                        <i class="bi bi-person-badge"></i> @u.role
-                                    </span>
-                                </td>
-                                <td>
-                                    <span class="hotel-cell">
-                                        <i class="bi bi-building"></i> @(u.Hotel?.Hotel_name ?? "Unassigned")
-                                    </span>
-                                    @if (u.Hotel != null)
-                                    {
-                                        <div class="hotel-status">@u.Hotel.Status</div>
-                                    }
-                                </td>
-                                <td>
-                                    <span class="badge @(u.is_active ? "text-bg-success" : "text-bg-secondary")">
-                                        @(u.is_active ? "Active" : "Inactive")
-                                    </span>
-                                </td>
-                                <td class="text-end">
-                                    <div class="d-inline-flex gap-2">
-                                        <button type="button" class="icon-btn" title="Edit"
-                                                data-bs-toggle="modal" data-bs-target="#editManagerModal-@u.User_id">
-                                            <i class="bi bi-pencil"></i>
-                                        </button>
-                                        <button type="button" class="icon-btn icon-btn-danger" title="Delete"
-                                                data-bs-toggle="modal" data-bs-target="#deleteManagerModal-@u.User_id">
-                                            <i class="bi bi-trash"></i>
-                                        </button>
-                                    </div>
-                                </td>
-                            </tr>
+                            <tr><td colspan="5" class="text-center text-muted py-5">No accounts yet</td></tr>
                         }
-                    }
-                </tbody>
-            </table>
+                        else
+                        {
+                            foreach (var u in Model.Accounts)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="acct-name">@u.First_name @u.Last_name</div>
+                                        <div class="acct-email">@u.Email</div>
+                                    </td>
+                                    <td>
+                                        <span class="role-pill">
+                                            <i class="bi bi-person-badge"></i> @u.role
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="hotel-cell">
+                                            <i class="bi bi-building"></i> @(u.Hotel?.Hotel_name ?? "Unassigned")
+                                        </span>
+                                        @if (u.Hotel != null)
+                                        {
+                                            <div class="hotel-status">@u.Hotel.Status</div>
+                                        }
+                                    </td>
+                                    <td>
+                                        <span class="badge @(u.is_active ? "text-bg-success" : "text-bg-secondary")">
+                                            @(u.is_active ? "Active" : "Inactive")
+                                        </span>
+                                    </td>
+                                    <td class="text-end">
+                                        <div class="d-inline-flex gap-2">
+                                            <button type="button" class="icon-btn" title="Edit"
+                                                    data-bs-toggle="modal" data-bs-target="#editManagerModal-@u.User_id">
+                                                <i class="bi bi-pencil"></i>
+                                            </button>
+                                            <button type="button" class="icon-btn icon-btn-danger" title="Delete"
+                                                    data-bs-toggle="modal" data-bs-target="#deleteManagerModal-@u.User_id">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
         </div>
-    </div>
 
-    @* Recent activity *@
-    <div class="card pd-activity border-0 shadow-sm">
-        <div class="card-header bg-white"><strong>Recent activity</strong></div>
+        @* Recent activity *@
+        <div class="card pd-activity border-0 shadow-sm">
+            <div class="card-header bg-white"><strong>Recent activity</strong></div>
 
-        @if (!Model.RecentActivity.Any())
-        {
-            <div class="text-center text-muted small py-4">No recent activity yet</div>
-        }
-        else
-        {
-            <ul class="list-group list-group-flush">
-                @foreach (var a in Model.RecentActivity)
-                {
-                    <li class="list-group-item">
-                        <div class="small">@a.Message</div>
-                        <div class="text-muted" style="font-size: .75rem;">
-                            @a.created_at.ToString("MMM d, h:mm tt")
-                        </div>
-                    </li>
-                }
-            </ul>
-        }
+            @if (!Model.RecentActivity.Any())
+            {
+                <div class="text-center text-muted small py-4">No recent activity yet</div>
+            }
+            else
+            {
+                <ul class="list-group list-group-flush">
+                    @foreach (var a in Model.RecentActivity)
+                    {
+                        <li class="list-group-item">
+                            <div class="small">@a.Message</div>
+                            <div class="text-muted" style="font-size: .75rem;">
+                                @a.created_at.ToString("MMM d, h:mm tt")
+                            </div>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+
     </div>
 
 </div>
+
 
 @* Modals *@
 <partial name="~/Views/PlatformAdmin/_RegisterHotelManagerModal.cshtml" model="new SignUpViewModel()" />

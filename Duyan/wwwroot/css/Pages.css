@@ -14,8 +14,7 @@ html {
 }
 
 body {
-    background: transparent;
-    color: #FFF;
+    background: url('/images/duyan-bg1.png') center / cover no-repeat;
     font-family: 'Manrope', 'Segoe UI', system-ui, sans-serif;
 }
 
@@ -81,6 +80,7 @@ body {
 /* ---------- Text and buttons ---------- */
 .page-title {
     font-weight: 800;
+    color: #FFF;
 }
 
 .text-muted {
@@ -463,3 +463,15 @@ body {
 @view-transition {
     navigation: auto;
 }
+
+
+.duyan-panel {
+    padding: 1.25rem;
+    border-radius: 30px;
+    background: rgba(255, 255, 255, .12);
+    border: 1px solid rgba(255, 255, 255, .22);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 18px 45px rgba(0, 0, 0, .25), inset 0 1px 0 rgba(255, 255, 255, .10);
+}
+
