@@ -304,3 +304,168 @@ body.is-login .login-card {
         .login-card .login-error {
         margin-top: .75rem;
         }
+
+/* ---------- Hero layout ---------- */
+
+/* Title and slogan (works with either div class) */
+#hero > .hero-brand,
+#hero > .container {
+    position: absolute;
+    left: 7.6%;
+    top: 65%;
+    width: 33%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    text-align: center;
+}
+
+#hero .hero-title {
+    font-size: min(7.5vw, 13.5vh);
+}
+
+#hero .hero-sub {
+    font-size: min(1.6vw, 2.9vh);
+    max-width: none;
+    margin-top: 1.5vh;
+}
+
+/* Booking card: position and size */
+#hero .booking-card {
+    position: absolute;
+    left: 42.3%;
+    top: 18.2%;
+    width: 51%;
+    height: 61.3%;
+    box-sizing: border-box;
+    padding: min(2.25rem, 3.5vh) 2.25rem;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    /* sign-in look */
+    color: var(--ink);
+    background: linear-gradient(rgba(255, 255, 255, .1), rgba(255, 255, 255, .1)), rgba(var(--night), .5);
+    border: 1px solid rgba(255, 255, 255, .22);
+    border-radius: 1rem;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+}
+
+    #hero .booking-card h2 {
+        margin: 0 0 .25rem;
+        font-size: min(1.75rem, 4.5vh);
+        font-weight: 800;
+    }
+
+    #hero .booking-card p {
+        margin: 0 0 2vh;
+        color: var(--ink-soft);
+        font-size: min(1rem, 2.4vh);
+    }
+
+    #hero .booking-card form {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 1.5vh;
+    }
+
+#hero .form-row {
+    display: flex;
+    gap: 1rem;
+}
+
+#hero .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: .5vh;
+    min-width: 0;
+    margin: 0;
+}
+
+#hero .form-row .form-group {
+    flex: 1;
+}
+
+#hero .booking-card label {
+    font-size: min(1rem, 2.3vh);
+    font-weight: 600;
+}
+
+#hero .booking-card input,
+#hero .booking-btn {
+    width: 100%;
+    height: min(3.25rem, 6.5vh);
+    box-sizing: border-box;
+    border: 0;
+    border-radius: .375rem;
+    font: inherit;
+    font-size: min(1rem, 2.3vh);
+}
+
+#hero .booking-card input {
+    padding: 0 .9rem;
+    background: rgba(255, 255, 255, .92);
+}
+
+    #hero .booking-card input:focus {
+        outline: none;
+        box-shadow: 0 0 0 .25rem rgba(95, 196, 184, .45);
+    }
+
+#hero .booking-btn {
+    background: var(--sea);
+    color: #06201d;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+    #hero .booking-btn:hover,
+    #hero .booking-btn:focus-visible {
+        background: #7fd6cb;
+    }
+
+/* Phones: stack everything */
+@media (max-width: 768px) {
+    #hero {
+        flex-direction: column;
+        justify-content: center;
+        gap: 24px;
+    }
+
+        #hero > .hero-brand,
+        #hero > .container,
+        #hero .booking-card {
+            position: static;
+            width: 100%;
+            height: auto;
+        }
+
+        #hero .booking-card {
+            max-width: 420px;
+            padding: 24px;
+        }
+
+        #hero .hero-title {
+            font-size: 4rem;
+        }
+
+        #hero .hero-sub {
+            font-size: 1rem;
+        }
+
+        #hero .form-row {
+            flex-direction: column;
+        }
+
+        #hero .booking-card input,
+        #hero .booking-btn {
+            height: 44px;
+        }
+
+        #hero .scroll-cue {
+            position: static;
+            transform: none;
+        }
+}
