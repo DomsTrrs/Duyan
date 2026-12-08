@@ -7,14 +7,11 @@
     Layout = "_Layout";
 }
 
-<link rel="stylesheet" href="~/css/Pages.css" asp-append-version="true" />
-
-
 @* Title + Register Hotel button *@
 <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
     <div>
         <h1 class="h3 page-title mb-1">Hotel Management</h1>
-        <p class="text-muted mb-0">Register hotels and manage their accounts.</p>
+        <p class="text-muted mb-4">Register hotels and manage their accounts.</p>
     </div>
 
     <button type="button" class="btn btn-primary"
@@ -59,7 +56,7 @@
 </div>
 
 @* Registered Hotels table *@
-<div class="card accounts-card border-0 shadow-sm">
+<div class="card accounts-card hm-table border-0 shadow-sm">
     <div class="card-header">
         <h5>Registered Hotels</h5>
         <span class="count">(@Model.Hotels.Count())</span>
@@ -166,3 +163,4 @@
     <partial name="~/Views/PlatformAdmin/_EditHotelModal.cshtml" model="h" />
     <partial name="~/Views/PlatformAdmin/_DeleteHotelModal.cshtml" model="h" />
 }
+
