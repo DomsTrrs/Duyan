@@ -1,0 +1,303 @@
+﻿@{
+    ViewData["Title"] = "Dashboard";
+    Layout = "_Layout";
+}
+
+<link rel="stylesheet" href="~/css/Pages.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/hotelmanager-dashboard.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/hotel-staff-dashboard.css" asp-append-version="true" />
+
+<div class="hd">
+
+    <!-- Header -->
+    <div class="hd-header">
+        <div>
+            <h1 class="page-title mb-1">Welcome, Front Desk Staff!</h1>
+            <p class="hd-sub">Here's what's happening at the hotel today.</p>
+        </div>
+        <div class="hd-date"><i class="bi bi-calendar3"></i> Dec 8, 2026</div>
+    </div>
+
+    <!-- Summary cards -->
+    <div class="hd-stats">
+        <div class="card hd-stat">
+            <span class="stat-icon"><i class="bi bi-building"></i></span>
+            <div class="hd-stat-body">
+                <div class="hd-label">Occupancy Rate</div>
+                <div class="stat-value">78%</div>
+                <div class="hd-meta">78 / 100 Rooms <span class="hd-trend up"><i class="bi bi-caret-up-fill"></i> +5%</span></div>
+            </div>
+        </div>
+
+        <div class="card hd-stat">
+            <span class="stat-icon"><i class="bi bi-calendar-check"></i></span>
+            <div class="hd-stat-body">
+                <div class="hd-label">Today's Arrivals</div>
+                <div class="stat-value">24</div>
+                <div class="hd-meta"><span class="hd-trend up"><i class="bi bi-caret-up-fill"></i> +2</span> vs yesterday</div>
+            </div>
+        </div>
+
+        <div class="card hd-stat">
+            <span class="stat-icon hd-icon-purple"><i class="bi bi-box-arrow-right"></i></span>
+            <div class="hd-stat-body">
+                <div class="hd-label">Today's Departures</div>
+                <div class="stat-value">20</div>
+                <div class="hd-meta"><span class="hd-trend up"><i class="bi bi-caret-up-fill"></i> +1</span> vs yesterday</div>
+            </div>
+        </div>
+
+        <div class="card hd-stat">
+            <span class="stat-icon hd-icon-danger"><i class="bi bi-x-circle"></i></span>
+            <div class="hd-stat-body">
+                <div class="hd-label">Cancellations</div>
+                <div class="stat-value">2</div>
+                <div class="hd-meta"><span class="hd-trend down"><i class="bi bi-caret-down-fill"></i> -1</span> vs yesterday</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Arrivals & Departures + Quick actions -->
+    <div class="hd-row hd-row--even">
+
+        <div class="card">
+            <div class="card-header hd-card-head">
+                <h5><i class="bi bi-clipboard-check"></i> Today's Arrivals &amp; Departures</h5>
+                <a href="#" class="hd-link">View All <i class="bi bi-arrow-right"></i></a>
+            </div>
+
+            <!-- Tabs -->
+            <ul class="nav hd-tabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="arrivals-tab" data-bs-toggle="tab" data-bs-target="#arrivals-pane"
+                            type="button" role="tab" aria-controls="arrivals-pane" aria-selected="true">
+                        Arrivals (Check-In) <span class="hd-count">24</span>
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="departures-tab" data-bs-toggle="tab" data-bs-target="#departures-pane"
+                            type="button" role="tab" aria-controls="departures-pane" aria-selected="false">
+                        Departures (Check-Out) <span class="hd-count hd-count--purple">20</span>
+                    </button>
+                </li>
+            </ul>
+
+            <div class="tab-content">
+                <!-- Arrivals -->
+                <div class="tab-pane fade show active" id="arrivals-pane" role="tabpanel" aria-labelledby="arrivals-tab">
+                    <div class="hd-table-scroll">
+                        <table class="table hd-table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Time</th>
+                                    <th>Guest Name</th>
+                                    <th>Room #</th>
+                                    <th>Status</th>
+                                    <th class="text-end">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>2:00 PM</td>
+                                    <td>Garcia, Miguel</td>
+                                    <td>101</td>
+                                    <td><span class="hd-status arriving">Arriving</span></td>
+                                    <td class="text-end"><a href="#" class="hd-action">Prepare Key</a></td>
+                                </tr>
+                                <tr>
+                                    <td>2:30 PM</td>
+                                    <td>Santos, Ana</td>
+                                    <td>102</td>
+                                    <td><span class="hd-status arriving">Arriving</span></td>
+                                    <td class="text-end"><a href="#" class="hd-action">Prepare Key</a></td>
+                                </tr>
+                                <tr>
+                                    <td>3:00 PM</td>
+                                    <td>Dela Cruz, Paolo</td>
+                                    <td>103</td>
+                                    <td><span class="hd-status arriving">Arriving</span></td>
+                                    <td class="text-end"><a href="#" class="hd-action">Prepare Key</a></td>
+                                </tr>
+                                <tr>
+                                    <td>3:30 PM</td>
+                                    <td>Reyes, Maria</td>
+                                    <td>105</td>
+                                    <td><span class="hd-status arriving">Arriving</span></td>
+                                    <td class="text-end"><a href="#" class="hd-action">Prepare Key</a></td>
+                                </tr>
+                                <tr>
+                                    <td>4:00 PM</td>
+                                    <td>Lim, Patricia</td>
+                                    <td>107</td>
+                                    <td><span class="hd-status arriving">Arriving</span></td>
+                                    <td class="text-end"><a href="#" class="hd-action">Prepare Key</a></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Departures -->
+                <div class="tab-pane fade" id="departures-pane" role="tabpanel" aria-labelledby="departures-tab">
+                    <div class="hd-table-scroll">
+                        <table class="table hd-table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Time</th>
+                                    <th>Guest Name</th>
+                                    <th>Room #</th>
+                                    <th>Status</th>
+                                    <th class="text-end">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>10:00 AM</td>
+                                    <td>Tan, Roberto</td>
+                                    <td>201</td>
+                                    <td><span class="hd-status departing">Departing</span></td>
+                                    <td class="text-end"><a href="#" class="hd-action hd-action--purple">Check-Out</a></td>
+                                </tr>
+                                <tr>
+                                    <td>10:30 AM</td>
+                                    <td>Villanueva, Joy</td>
+                                    <td>204</td>
+                                    <td><span class="hd-status departing">Departing</span></td>
+                                    <td class="text-end"><a href="#" class="hd-action hd-action--purple">Check-Out</a></td>
+                                </tr>
+                                <tr>
+                                    <td>11:00 AM</td>
+                                    <td>Cruz, Daniel</td>
+                                    <td>206</td>
+                                    <td><span class="hd-status departing">Departing</span></td>
+                                    <td class="text-end"><a href="#" class="hd-action hd-action--purple">Check-Out</a></td>
+                                </tr>
+                                <tr>
+                                    <td>11:30 AM</td>
+                                    <td>Mendoza, Carla</td>
+                                    <td>302</td>
+                                    <td><span class="hd-status departing">Departing</span></td>
+                                    <td class="text-end"><a href="#" class="hd-action hd-action--purple">Check-Out</a></td>
+                                </tr>
+                                <tr>
+                                    <td>12:00 PM</td>
+                                    <td>Aquino, Leo</td>
+                                    <td>305</td>
+                                    <td><span class="hd-status departing">Departing</span></td>
+                                    <td class="text-end"><a href="#" class="hd-action hd-action--purple">Check-Out</a></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header hd-card-head">
+                <h5><i class="bi bi-lightning-charge"></i> Quick Check-In / Check-Out</h5>
+            </div>
+            <div class="card-body">
+                <div class="hd-quick-grid">
+                    <a href="#" class="hd-quick hd-quick--in">
+                        <i class="bi bi-person-plus"></i>
+                        <strong>Quick<br>Check-In</strong>
+                        <span>Assign Room • Scan ID • Pay</span>
+                        <em class="hd-go"><i class="bi bi-arrow-right"></i></em>
+                    </a>
+                    <a href="#" class="hd-quick hd-quick--out">
+                        <i class="bi bi-box-arrow-right"></i>
+                        <strong>Quick<br>Check-Out</strong>
+                        <span>Process Payment</span>
+                        <em class="hd-go"><i class="bi bi-arrow-right"></i></em>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Walk-in + Rooms -->
+    <div class="hd-row hd-row--even">
+
+        <div class="card">
+            <div class="card-header hd-card-head">
+                <h5><i class="bi bi-person-walking"></i> Walk-In Availability</h5>
+                <a href="#" class="hd-link">View Rooms <i class="bi bi-arrow-right"></i></a>
+            </div>
+            <div class="card-body">
+                <div class="hd-walkin">
+                    <span class="hd-check"><i class="bi bi-check-lg"></i></span>
+                    <div>
+                        <div class="hd-walkin-count"><strong>6</strong> Rooms Available</div>
+                        <div class="hd-sub-dark">Ready for walk-in guests</div>
+                    </div>
+                </div>
+                <div class="hd-types">
+                    <div class="hd-type"><i class="bi bi-door-closed"></i><strong>Deluxe</strong><span>(2)</span></div>
+                    <div class="hd-type"><i class="bi bi-door-closed"></i><strong>Suite</strong><span>(1)</span></div>
+                    <div class="hd-type"><i class="bi bi-door-closed"></i><strong>Standard</strong><span>(3)</span></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header hd-card-head">
+                <h5><i class="bi bi-door-closed"></i> Rooms</h5>
+                <div class="hd-search">
+                    <i class="bi bi-search"></i>
+                    <input type="text" class="form-control" placeholder="Search rooms..." />
+                </div>
+            </div>
+            <div class="hd-table-scroll">
+                <table class="table hd-table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Room #</th>
+                            <th>Room Type</th>
+                            <th>Status</th>
+                            <th>Guest</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>101</td>
+                            <td>Deluxe</td>
+                            <td><span class="hd-status arriving">Arriving</span></td>
+                            <td>Garcia, Miguel</td>
+                            <td class="text-end"><a href="#" class="hd-view">View</a></td>
+                        </tr>
+                        <tr>
+                            <td>102</td>
+                            <td>Deluxe</td>
+                            <td><span class="hd-status occupied">Occupied</span></td>
+                            <td>Santos, Ana</td>
+                            <td class="text-end"><a href="#" class="hd-view">View</a></td>
+                        </tr>
+                        <tr>
+                            <td>103</td>
+                            <td>Standard</td>
+                            <td><span class="hd-status arriving">Arriving</span></td>
+                            <td>Dela Cruz, Paolo</td>
+                            <td class="text-end"><a href="#" class="hd-view">View</a></td>
+                        </tr>
+                        <tr>
+                            <td>104</td>
+                            <td>Standard</td>
+                            <td><span class="hd-status clean">Clean</span></td>
+                            <td>—</td>
+                            <td class="text-end"><a href="#" class="hd-view">View</a></td>
+                        </tr>
+                        <tr>
+                            <td>105</td>
+                            <td>Suite</td>
+                            <td><span class="hd-status occupied">Occupied</span></td>
+                            <td>Reyes, Maria</td>
+                            <td class="text-end"><a href="#" class="hd-view">View</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

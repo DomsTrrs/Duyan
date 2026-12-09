@@ -1,0 +1,259 @@
+﻿@{
+    ViewData["Title"] = "Dashboard";
+    Layout = "_Layout";
+}
+
+<link rel="stylesheet" href="~/css/Pages.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/hotelmanager-dashboard.css" asp-append-version="true" />
+
+<div class="hd">
+
+    <!-- Header -->
+    <div class="hd-header">
+        <div>
+            <h1 class="page-title mb-1">Welcome, Manager!</h1>
+            <p class="hd-sub">Here's what's happening at your hotel today.</p>
+        </div>
+        <div class="hd-date"><i class="bi bi-calendar3"></i> Dec 8, 2026</div>
+    </div>
+
+    <!-- Summary cards -->
+    <div class="hd-stats">
+        <div class="card hd-stat">
+            <span class="stat-icon"><i class="bi bi-building"></i></span>
+            <div class="hd-stat-body">
+                <div class="hd-label">Occupancy Rate</div>
+                <div class="stat-value">78%</div>
+                <div class="hd-meta">78 / 100 Rooms <span class="hd-trend up"><i class="bi bi-caret-up-fill"></i> +5%</span></div>
+            </div>
+        </div>
+
+        <div class="card hd-stat">
+            <span class="stat-icon"><i class="bi bi-cash-coin"></i></span>
+            <div class="hd-stat-body">
+                <div class="hd-label">Today's Revenue</div>
+                <div class="stat-value">₱125,500</div>
+                <div class="hd-meta"><span class="hd-trend up"><i class="bi bi-caret-up-fill"></i> +12%</span> vs yesterday</div>
+            </div>
+        </div>
+
+        <div class="card hd-stat">
+            <span class="stat-icon"><i class="bi bi-people"></i></span>
+            <div class="hd-stat-body hd-split">
+                <div>
+                    <div class="hd-label">Arrivals</div>
+                    <div class="stat-value">24</div>
+                </div>
+                <div class="hd-divider"></div>
+                <div>
+                    <div class="hd-label">Departures</div>
+                    <div class="stat-value">20</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card hd-stat">
+            <span class="stat-icon hd-icon-danger"><i class="bi bi-x-circle"></i></span>
+            <div class="hd-stat-body">
+                <div class="hd-label">Cancellations</div>
+                <div class="stat-value">2</div>
+                <div class="hd-meta"><span class="hd-trend down"><i class="bi bi-caret-down-fill"></i> -1%</span> vs yesterday</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scoreboard + Quick actions -->
+    <div class="hd-row hd-row--wide-left">
+
+        <div class="card">
+            <div class="card-header hd-card-head">
+                <h5><i class="bi bi-bar-chart-line"></i> The Daily Scoreboard</h5>
+                <a href="#" class="hd-link">View Details <i class="bi bi-arrow-right"></i></a>
+            </div>
+            <div class="card-body">
+                <div class="hd-score">
+
+                    <!-- Occupancy donut -->
+                    <div>
+                        <div class="hd-subtitle">Hotel Occupancy</div>
+                        <div class="hd-occupancy">
+                            <div class="hd-donut" style="--p:78">
+                                <div class="hd-donut-text"><strong>78%</strong><span>Occupied</span></div>
+                            </div>
+                            <ul class="hd-legend">
+                                <li><i class="dot dot-occ"></i> Occupied <strong>78</strong></li>
+                                <li><i class="dot dot-empty"></i> Empty <strong>22</strong></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Revenue chart -->
+                    <div>
+                        <div class="hd-subtitle">
+                            Revenue Overview
+                            <span class="hd-badge hd-badge--ok">On Track <i class="bi bi-check2"></i></span>
+                        </div>
+                        <svg class="hd-chart" viewBox="0 0 380 152" role="img" aria-label="Revenue this week">
+                            <defs>
+                                <linearGradient id="hdArea" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0" stop-color="#2E8F85" stop-opacity=".35" />
+                                    <stop offset="1" stop-color="#2E8F85" stop-opacity="0" />
+                                </linearGradient>
+                            </defs>
+                            <g class="hd-grid-lines">
+                                <line x1="44" y1="10" x2="372" y2="10" />
+                                <line x1="44" y1="50" x2="372" y2="50" />
+                                <line x1="44" y1="90" x2="372" y2="90" />
+                                <line x1="44" y1="130" x2="372" y2="130" />
+                            </g>
+                            <g class="hd-axis">
+                                <text x="38" y="14" text-anchor="end">₱150k</text>
+                                <text x="38" y="54" text-anchor="end">₱100k</text>
+                                <text x="38" y="94" text-anchor="end">₱50k</text>
+                                <text x="38" y="134" text-anchor="end">₱0</text>
+                                <text x="56" y="148" text-anchor="middle">Mon</text>
+                                <text x="106" y="148" text-anchor="middle">Tue</text>
+                                <text x="156" y="148" text-anchor="middle">Wed</text>
+                                <text x="206" y="148" text-anchor="middle">Thu</text>
+                                <text x="256" y="148" text-anchor="middle">Fri</text>
+                                <text x="306" y="148" text-anchor="middle">Sat</text>
+                                <text x="356" y="148" text-anchor="middle">Sun</text>
+                            </g>
+                            <path d="M56,90 L106,74 L156,70 L206,54 L256,50 L306,46 L356,30 L356,130 L56,130 Z" fill="url(#hdArea)" />
+                            <polyline points="56,90 106,74 156,70 206,54 256,50 306,46 356,30" class="hd-line" />
+                            <g class="hd-points">
+                                <circle cx="56" cy="90" r="4" /><circle cx="106" cy="74" r="4" />
+                                <circle cx="156" cy="70" r="4" /><circle cx="206" cy="54" r="4" />
+                                <circle cx="256" cy="50" r="4" /><circle cx="306" cy="46" r="4" />
+                                <circle cx="356" cy="30" r="4" />
+                            </g>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Mini stats -->
+                <div class="hd-mini">
+                    <div class="hd-mini-item">
+                        <span class="hd-mini-icon in"><i class="bi bi-arrow-right"></i></span>
+                        <div><div class="hd-label">Check-ins</div><div class="hd-mini-value">24</div></div>
+                    </div>
+                    <div class="hd-mini-item">
+                        <span class="hd-mini-icon out"><i class="bi bi-arrow-right"></i></span>
+                        <div><div class="hd-label">Check-outs</div><div class="hd-mini-value">20</div></div>
+                    </div>
+                    <div class="hd-mini-item">
+                        <span class="hd-mini-icon cancel"><i class="bi bi-x-lg"></i></span>
+                        <div><div class="hd-label">Cancellations</div><div class="hd-mini-value">2</div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header hd-card-head">
+                <h5><i class="bi bi-door-open"></i> Quick Check-In / Check-Out</h5>
+            </div>
+            <div class="card-body">
+                <div class="hd-quick-grid">
+                    <a href="#" class="hd-quick hd-quick--in">
+                        <i class="bi bi-person-plus"></i>
+                        <strong>Quick<br>Check-In</strong>
+                        <span>Assign Room • Scan ID • Pay</span>
+                        <em class="hd-go"><i class="bi bi-chevron-right"></i></em>
+                    </a>
+                    <a href="#" class="hd-quick hd-quick--out">
+                        <i class="bi bi-box-arrow-right"></i>
+                        <strong>Quick<br>Check-Out</strong>
+                        <span>Process Payment</span>
+                        <em class="hd-go"><i class="bi bi-chevron-right"></i></em>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Walk-in + Rooms -->
+    <div class="hd-row hd-row--even">
+
+        <div class="card">
+            <div class="card-header hd-card-head">
+                <h5><i class="bi bi-person-walking"></i> Walk-In Availability</h5>
+                <a href="#" class="hd-link">View Rooms <i class="bi bi-arrow-right"></i></a>
+            </div>
+            <div class="card-body">
+                <div class="hd-walkin">
+                    <span class="hd-check"><i class="bi bi-check-lg"></i></span>
+                    <div>
+                        <div class="hd-walkin-count"><strong>6</strong> Rooms Available</div>
+                        <div class="hd-sub-dark">Ready for walk-in guests</div>
+                    </div>
+                </div>
+                <div class="hd-types">
+                    <div class="hd-type"><i class="bi bi-door-closed"></i><strong>Deluxe</strong><span>(2)</span></div>
+                    <div class="hd-type"><i class="bi bi-door-closed"></i><strong>Suite</strong><span>(1)</span></div>
+                    <div class="hd-type"><i class="bi bi-door-closed"></i><strong>Standard</strong><span>(3)</span></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header hd-card-head">
+                <h5><i class="bi bi-door-closed"></i> Rooms</h5>
+                <div class="hd-search">
+                    <i class="bi bi-search"></i>
+                    <input type="text" class="form-control" placeholder="Search rooms..." />
+                </div>
+            </div>
+            <div class="hd-table-scroll">
+                <table class="table hd-table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Room #</th>
+                            <th>Room Type</th>
+                            <th>Status</th>
+                            <th>Guest</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>101</td>
+                            <td>Deluxe</td>
+                            <td><span class="hd-status arriving">Arriving</span></td>
+                            <td>Garcia, Miguel</td>
+                            <td class="text-end"><a href="#" class="hd-view">View</a></td>
+                        </tr>
+                        <tr>
+                            <td>102</td>
+                            <td>Deluxe</td>
+                            <td><span class="hd-status occupied">Occupied</span></td>
+                            <td>Santos, Ana</td>
+                            <td class="text-end"><a href="#" class="hd-view">View</a></td>
+                        </tr>
+                        <tr>
+                            <td>103</td>
+                            <td>Standard</td>
+                            <td><span class="hd-status arriving">Arriving</span></td>
+                            <td>Dela Cruz, Paolo</td>
+                            <td class="text-end"><a href="#" class="hd-view">View</a></td>
+                        </tr>
+                        <tr>
+                            <td>104</td>
+                            <td>Standard</td>
+                            <td><span class="hd-status clean">Clean</span></td>
+                            <td>—</td>
+                            <td class="text-end"><a href="#" class="hd-view">View</a></td>
+                        </tr>
+                        <tr>
+                            <td>105</td>
+                            <td>Suite</td>
+                            <td><span class="hd-status occupied">Occupied</span></td>
+                            <td>Reyes, Maria</td>
+                            <td class="text-end"><a href="#" class="hd-view">View</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

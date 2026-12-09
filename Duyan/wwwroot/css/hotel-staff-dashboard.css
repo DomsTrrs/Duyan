@@ -1,0 +1,118 @@
+﻿/* =========================================================
+   hotel-staff-dashboard.css
+   Extras used only by the Hotel Staff dashboard.
+   Loaded AFTER Pages.css and hotel-dashboard.css.
+   ========================================================= */
+
+/* Purple icon chip (Today's Departures) */
+.hd-icon-purple {
+    background: rgba(120, 100, 200, .20) !important;
+    color: #5a49b0 !important;
+}
+
+/* ---------- Arrivals / Departures tabs ---------- */
+.hd-tabs {
+    display: flex;
+    gap: .75rem;
+    padding: 1rem 1.5rem .5rem;
+    border: 0;
+    flex-wrap: nowrap;
+}
+
+    .hd-tabs .nav-item {
+        flex: 1 1 0;
+    }
+
+    .hd-tabs .nav-link {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: .5rem;
+        padding: .7rem 1rem;
+        border: 0;
+        border-bottom: 3px solid transparent;
+        border-radius: 12px 12px 0 0;
+        background: rgba(255, 255, 255, .35);
+        color: var(--ink-muted);
+        font-weight: 700;
+        font-size: .95rem;
+        white-space: nowrap;
+        transition: background .2s ease, color .2s ease, border-color .2s ease;
+    }
+
+        .hd-tabs .nav-link:hover {
+            background: rgba(255, 255, 255, .55);
+            color: var(--ink);
+        }
+
+        .hd-tabs .nav-link.active {
+            background: rgba(255, 255, 255, .65);
+            color: var(--accent-deep);
+            border-bottom-color: var(--accent-deep);
+        }
+
+.hd-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.7rem;
+    height: 1.4rem;
+    padding: 0 .5rem;
+    border-radius: 999px;
+    background: var(--accent-deep);
+    color: #fff;
+    font-size: .78rem;
+    font-weight: 800;
+}
+
+.hd-count--purple {
+    background: #5a49b0;
+}
+
+/* ---------- Arrivals / departures tables ---------- */
+.tab-content > .tab-pane .hd-table thead th {
+    padding-top: .65rem;
+    padding-bottom: .65rem;
+}
+
+.hd-status.departing {
+    background: rgba(120, 100, 200, .22);
+    color: #4e3fa0;
+}
+
+/* Action buttons (Prepare Key / Check-Out) */
+.hd-action {
+    display: inline-block;
+    padding: .35rem .95rem;
+    border-radius: 8px;
+    background: var(--accent-solid);
+    color: var(--accent-ink);
+    font-size: .85rem;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 4px 10px rgba(58, 168, 155, .28);
+    transition: filter .2s ease, transform .2s ease;
+}
+
+    .hd-action:hover {
+        filter: brightness(1.08);
+        transform: translateY(-1px);
+        color: var(--accent-ink);
+    }
+
+.hd-action--purple {
+    background: #6f5fc9;
+    color: #fff;
+    box-shadow: 0 4px 10px rgba(90, 73, 176, .30);
+}
+
+    .hd-action--purple:hover {
+        color: #fff;
+    }
+
+@media (max-width: 575.98px) {
+    .hd-tabs {
+        flex-direction: column;
+    }
+}

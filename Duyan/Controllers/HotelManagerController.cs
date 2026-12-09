@@ -20,7 +20,7 @@ namespace Duyan.Controllers
             if (!IsManager())
                 return RedirectToAction("Login", "Account");
 
-            return View();
+            return View("HotelManagerDashboard");
         }
     }
 }
