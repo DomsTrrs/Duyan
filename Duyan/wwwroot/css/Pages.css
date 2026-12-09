@@ -21,11 +21,6 @@ body {
 
 /* ---------- Sidebar and top bar ---------- */
 .app-container .sidebar {
-    margin: 14px;
-    min-height: 0;
-    height: calc(100vh - 28px);
-    position: sticky;
-    top: 14px;
     border-radius: 22px;
     background: rgba(8, 24, 34, .50);
     border: 1px solid rgba(255, 255, 255, .22);
@@ -38,6 +33,7 @@ body {
         min-width: 215px;
     }
 }
+
 
 .app-container .sidebar-nav .nav-link {
     color: var(--on-dark);
@@ -438,6 +434,114 @@ body {
 }
 
 
+/* ===== HEIGHT MATCH: keep at the very bottom of Pages.css ===== */
+html, body {
+    height: 100%;
+}
+
+.app-container {
+    display: grid !important;
+    grid-template-columns: auto minmax(0, 1fr);   /* sidebar | everything else */
+    grid-template-rows: auto minmax(0, 1fr);      /* top bar | sidebar + panel row */
+    column-gap: 20px;
+    height: 100vh;
+    min-height: 0 !important;
+    padding: 0 15px 15px;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+/* Lets the top bar and main-content act as direct grid items,
+   without changing _Layout.cshtml */
+.app-container > .main-wrapper {
+    display: contents;
+}
+
+/* Log out stays top right, in its own row */
+.app-container .top-navbar {
+    grid-column: 2;
+    grid-row: 1;
+    height: 60px;
+}
+
+/* Sidebar and panel now share row 2, so they always match */
+.app-container .sidebar {
+    grid-column: 1;
+    grid-row: 2;
+    margin: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    position: static !important;
+    overflow-y: auto;
+}
+
+.app-container .main-content {
+    grid-column: 2;
+    grid-row: 2;
+    min-height: 0;
+    padding: 0 !important;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.app-container .duyan-panel {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;      /* long content scrolls inside the panel */
+}
+
+
+/* ===== HOTEL MANAGEMENT TABLE: fit the panel, keep bottom space ===== */
+
+/* Drop the window-based height */
+.hm-table {
+    min-height: 0 !important;
+}
+
+/* Panel becomes a column so the table card can take the leftover space */
+.app-container .duyan-panel {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 1.25rem; /* the gap at the bottom of the panel */
+}
+
+    .app-container .duyan-panel > * {
+        flex-shrink: 0; /* header, stats, etc. keep their size */
+    }
+
+    /* The card that holds the hotels table fills the rest, and no more */
+    .app-container .duyan-panel > .hm-table,
+    .app-container .duyan-panel > :has(> .hm-table),
+    .app-container .duyan-panel > :has(.hm-table) {
+        flex: 1 1 0;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        margin-bottom: 0;
+    }
+
+    /* Long lists scroll inside the card instead of pushing it out of the panel */
+    .app-container .duyan-panel .hm-table .table-responsive,
+    .app-container .duyan-panel .hm-table table {
+        flex: 1;
+        min-height: 0;
+    }
+
+    .app-container .duyan-panel .accounts-card:has(.hm-table) {
+        overflow-y: auto;
+    }
+
+
 @view-transition {
     navigation: auto;
+}
+
+/* ===== BOTTOM SPACE: panels stop above the bottom of the window ===== */
+:root {
+    --page-bottom-gap: 36px; /* raise for more space, lower for less */
+}
+
+.app-container {
+    padding-bottom: var(--page-bottom-gap) !important;
 }

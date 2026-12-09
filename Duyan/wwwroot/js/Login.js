@@ -90,13 +90,7 @@
     if (card.classList.contains('login-card--error')) {
         setTimeout(function () { card.classList.remove('login-card--error'); }, 1500);
     }
-    panes.forEach(function (p) {
-        Array.prototype.forEach.call(p.querySelectorAll('.stagger'), function (s, i) { s.style.setProperty('--i', i); });
-        p.inert = true;
-    });
-    requestAnimationFrame(function () {
-        requestAnimationFrame(function () {
-            go(body.dataset.state);
-        });
-    });
+    // The server already marked the starting pane active, so nothing animates on load or after a failed login
+    state = body.dataset.state;
+    panes.forEach(function (p) { p.inert = !p.classList.contains('is-active'); });
 })();
