@@ -1,4 +1,4 @@
-﻿﻿@using Duyan.Models.ViewModels
+﻿@using Duyan.Models.ViewModels
 @model LoginViewModel
 
 @{
@@ -6,6 +6,8 @@
     Layout = null;
 
     bool hasError = !ViewData.ModelState.IsValid;
+    // A failed login (or a success notice) reloads straight into the sign-in state
+    string startState = (hasError || TempData["Success"] != null) ? "login" : "teaser";
     string cardClass = hasError ? "login-card login-card--error" : "login-card";
 }
 
@@ -18,159 +20,161 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;600;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
 
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/login.css" asp-append-version="true" />
-    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" /> <!-- Test Font -->
 </head>
-<body class="@(hasError ? "is-login" : "")">
+<body data-state="@startState">
     <div class="bg" aria-hidden="true"></div>
     <div class="bg-shade" aria-hidden="true"></div>
 
-    <!-- Section 1: hero -->
-    <section id="hero" class="panel">
-        <div class="container">
-            <h1 class="hero-title">Duyan</h1>
-            <p class="hero-sub">Every hotel, every booking, one place.</p>
-        </div>
-
-        <a href="#login" class="scroll-cue" aria-label="Hotel Staff or Manager">
-            <span> Staff or Manager? (Login)</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
-                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M5 8l7 7 7-7" />
-                <path d="M5 13l7 7 7-7" />
-            </svg>
-        </a>
-
-
-        <!-- Right Side: Booking Card -->
-        <div class="booking-card">
-            <h2>Find Your Stay</h2>
-            <p>Start planning your next getaway.</p>
-
-            <form>
-                <div class="form-group">
-                    <label for="destination">Destination</label>
-                    <input type="text" id="destination"
-                           placeholder="Where are you going?">
-                </div>
-
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="checkin">Check-in</label>
-                        <input type="date" id="checkin">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="checkout">Check-out</label>
-                        <input type="date" id="checkout">
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label for="guests">Guests</label>
-                    <input type="number" id="guests"
-                           min="1" value="1">
-                </div>
-
-                <button type="submit" class="booking-btn">
-                    Search Hotels
-                </button>
-            </form>
-        </div>
-
-
-    </section>
-
-    <!-- Section 2: login -->
-    <section id="login" class="panel">
-        <a href="#hero" class="back-up">Back to top</a>
+    <main class="stage">
 
         <div id="authCard" class="@cardClass">
-            <h1>Sign in</h1>
-            <p class="lead-text">Use your hotel account to continue.</p>
+            <div class="white-slab" aria-hidden="true"></div>
+            <div class="side--form">
 
-            <form asp-controller="Account" asp-action="Login" asp-fragment="login" method="post" novalidate>
-     
-                <div class="mb-3">
-                    <label asp-for="Username" class="form-label"></label>
-                    <input asp-for="Username" type="text" class="form-control"
-                           placeholder="Enter your username" autocomplete="username" />
-                    <span asp-validation-for="Username" class="text-danger"></span>
+                <!-- Booking form (States 1 and 2). Add your action / method / hidden fields here. -->
+                <form id="bookingForm" class="booking-form" novalidate>
+
+                    <!-- State 1: booking teaser -->
+                    <div class="pane" data-pane="teaser">
+                        <h2 class="pane-title stagger">Find your stay</h2>
+                        <p class="lead-text stagger">Start planning your next getaway.</p>
+                        <div id="bookingMsg" class="status-note status-note--ok" role="status"></div>
+
+                        <div class="field stagger">
+                            <label for="HotelId" class="form-label">Hotel</label>
+                            <select id="HotelId" name="HotelId" class="form-select">
+                                <option value="" selected disabled>Select a hotel</option>
+                                <!-- Add your hotel options here -->
+                            </select>
+                            <div class="field-error" data-error-for="HotelId"></div>
+                        </div>
+
+                        <div class="row-2">
+                            <div class="field stagger">
+                                <label for="CheckInDate" class="form-label">Check-in</label>
+                                <input id="CheckInDate" name="CheckInDate" type="date" class="form-control" />
+                                <div class="field-error" data-error-for="CheckInDate"></div>
+                            </div>
+                            <div class="field stagger">
+                                <label for="CheckOutDate" class="form-label">Check-out</label>
+                                <input id="CheckOutDate" name="CheckOutDate" type="date" class="form-control" />
+                                <div class="field-error" data-error-for="CheckOutDate"></div>
+                            </div>
+                        </div>
+
+                        <div class="field stagger">
+                            <label for="NumberOfGuests" class="form-label">Guests</label>
+                            <input id="NumberOfGuests" name="NumberOfGuests" type="number" min="1" step="1" value="1" class="form-control" />
+                            <div class="field-error" data-error-for="NumberOfGuests"></div>
+                        </div>
+
+                        <div class="d-grid stagger">
+                            <button type="button" class="btn btn-signin" data-action="proceed">Proceed to Booking</button>
+                        </div>
+                        <div class="link-row stagger">
+                            <button type="button" class="link-btn" data-go="login">Staff or Manager? (Login)</button>
+                        </div>
+                    </div>
+
+                    <!-- State 2: full booking form -->
+                    <div class="pane" data-pane="form">
+                        <h2 class="pane-title stagger">Complete your reservation</h2>
+                        <div class="summary stagger" aria-live="polite">
+                            <div id="sumHotel" class="summary-hotel"></div>
+                            <div id="sumStay"></div>
+                            <div id="sumTotal" class="summary-total"></div>
+                        </div>
+
+                        <div class="row-2">
+                            <div class="field stagger">
+                                <label for="FirstName" class="form-label">First name</label>
+                                <input id="FirstName" name="FirstName" type="text" class="form-control" autocomplete="given-name" />
+                                <div class="field-error" data-error-for="FirstName"></div>
+                            </div>
+                            <div class="field stagger">
+                                <label for="LastName" class="form-label">Last name</label>
+                                <input id="LastName" name="LastName" type="text" class="form-control" autocomplete="family-name" />
+                                <div class="field-error" data-error-for="LastName"></div>
+                            </div>
+                            <div class="field stagger">
+                                <label for="Email" class="form-label">Email</label>
+                                <input id="Email" name="Email" type="email" class="form-control" autocomplete="email" />
+                                <div class="field-error" data-error-for="Email"></div>
+                            </div>
+                            <div class="field stagger">
+                                <label for="ContactNumber" class="form-label">Contact number</label>
+                                <input id="ContactNumber" name="ContactNumber" type="tel" class="form-control" autocomplete="tel" />
+                                <div class="field-error" data-error-for="ContactNumber"></div>
+                            </div>
+                        </div>
+                        <div class="field stagger">
+                            <label for="Address" class="form-label">Address</label>
+                            <input id="Address" name="Address" type="text" class="form-control" autocomplete="street-address" />
+                            <div class="field-error" data-error-for="Address"></div>
+                        </div>
+
+                        <div id="formError" class="status-note status-note--err" role="alert"></div>
+
+                        <div class="actions stagger">
+                            <button type="button" class="link-btn" data-go="teaser">Back</button>
+                            <button type="submit" id="reserveBtn" class="btn btn-signin">Reserve</button>
+                        </div>
+                    </div>
+                </form>
+
+                <!-- State 3: staff / manager sign in (existing behaviour) -->
+                <div class="pane" data-pane="login">
+                    <h2 class="pane-title stagger">Sign in</h2>
+                    <p class="lead-text stagger">Use your hotel account to continue.</p>
+
+                    <form id="loginForm" asp-controller="Account" asp-action="Login" method="post" novalidate>
+                        <div class="mb-3 stagger">
+                            <label asp-for="Username" class="form-label"></label>
+                            <input asp-for="Username" type="text" class="form-control"
+                                   placeholder="Enter your username" autocomplete="username" />
+                            <span asp-validation-for="Username" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3 stagger">
+                            <label asp-for="Password" class="form-label"></label>
+                            <input asp-for="Password" type="password" class="form-control"
+                                   placeholder="Enter your password" autocomplete="current-password" />
+                            <span asp-validation-for="Password" class="text-danger"></span>
+                        </div>
+
+                        <div class="d-grid stagger">
+                            <button type="submit" class="btn btn-signin">Sign in</button>
+                        </div>
+
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                    </form>
+
+                    @if (TempData["Success"] != null)
+                    {
+                        <div class="alert alert-success mt-3 mb-0">@TempData["Success"]</div>
+                    }
+
+                    <div class="link-row stagger">
+                        <button type="button" class="link-btn" data-go="teaser">Back to booking</button>
+                    </div>
                 </div>
-
-                <div class="mb-3">
-                    <label asp-for="Password" class="form-label"></label>
-                    <input asp-for="Password" type="password" class="form-control"
-                           placeholder="Enter your password" autocomplete="current-password" />
-                    <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
+            <section class="side--hero">
+                <div class="hero-inner">
+                    <h1 class="hero-title">Duyan</h1>
+                    <p class="hero-sub">Every hotel, every booking, one place.</p>
                 </div>
-
-                <div class="d-grid">
-                    <button type="submit" class="btn btn-signin">Sign in</button>
-                </div>
-
-                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
-
-            </form>
-            @if (TempData["Success"] != null)
-            {
-                <div class="alert alert-success">@TempData["Success"]</div>
-            }
-
-
+            </section>
         </div>
-    </section>
-    
+    </main>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <partial name="_ValidationScriptsPartial" />
-
-    <script>
-        (function () {
-            var body = document.body;
-            var login = document.getElementById('login');
-            var hero = document.getElementById('hero');
-
-            // Show the login card and dim the photo when the login section is mostly visible
-            new IntersectionObserver(function (entries) {
-                entries.forEach(function (e) {
-                    body.classList.toggle('is-login', e.isIntersecting);
-                });
-            }, { threshold: 0.55 }).observe(login);
-
-            // One nudge of the wheel / arrow key carries you to the next section
-            var busy = false;
-            function go(el) {
-                if (busy) return;
-                busy = true;
-                el.scrollIntoView({ behavior: 'smooth' });
-                setTimeout(function () { busy = false; }, 900);
-            }
-
-            window.addEventListener('wheel', function (e) {
-                if (Math.abs(e.deltaY) < 8) return;
-                var atHero = window.scrollY < window.innerHeight / 2;
-                if (e.deltaY > 0 && atHero) { e.preventDefault(); go(login); }
-                else if (e.deltaY < 0 && !atHero) { e.preventDefault(); go(hero); }
-            }, { passive: false });
-
-            window.addEventListener('keydown', function (e) {
-                var tag = (e.target.tagName || '').toLowerCase();
-                if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
-                if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); go(login); }
-                if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); go(hero); }
-            });
-
-            // After a failed login or a success message, jump straight to the login section
-            
-            if (document.querySelector('.alert-success, .validation-summary-errors')) {
-                document.documentElement.style.scrollBehavior = 'auto'
-                login.scrollIntoView({ behavior: 'instant' });
-            }
-        })();
-    </script>
+    <script src="~/js/login.js" asp-append-version="true"></script>
 </body>
 </html>
