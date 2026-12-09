@@ -74,7 +74,7 @@ body {
     width: 240px;
     min-width: 240px;
     min-height: 100vh;
-    background-color: #1e3a5f;
+    background: linear-gradient(rgba(13, 35, 46, 0.75), rgba(13, 35, 46, 0.75)), url('/images/duyan-bg.jpg') center center / cover no-repeat !important;
     padding: 20px 12px;
     flex-shrink: 0;
 }
@@ -227,4 +227,26 @@ body {
 }
 
 
+/* ---------- Image panels: sidebar, cards, tables ---------- */
+.app-container .sidebar,
+.card:not(.stat-card-accent) {
+    background: linear-gradient(rgba(8, 24, 34, .72), rgba(8, 24, 34, .72)), url('/images/duyan-bg.jpg') center / cover no-repeat fixed;
+}
 
+/* Light text on the dark cards */
+.card:not(.stat-card-accent) {
+    --ink: #FFF;
+    --muted: rgba(255, 255, 255, .72);
+    --line: rgba(255, 255, 255, .18);
+    border: 1px solid rgba(255, 255, 255, .22);
+}
+
+/* Dark row hover so white text stays visible */
+.card .accounts-table tbody tr:hover > * {
+    background: rgba(255, 255, 255, .10);
+}
+
+/* Keep icons visible on their white buttons */
+.card .icon-btn:not(.icon-btn-danger) {
+    color: #0F2F2C;
+}

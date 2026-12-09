@@ -1,28 +1,33 @@
-﻿:root {
+﻿/* One large card. A solid white slab carries the forms; the rest of the card is glass and holds "Duyan".
+   The slab slides left <-> right for staff login and sweeps across the whole card for the reservation form. */
+:root {
     --ink: #f4f7fa;
     --ink-soft: rgba(244, 247, 250, .72);
     --sea: #5fc4b8;
     --night: 8, 16, 28;
+    --ease: cubic-bezier(.22, 1, .36, 1);
+    --ease-io: cubic-bezier(.76, 0, .24, 1);
+    --slab-time: 1.1s;
 }
 
-html {
-    scroll-snap-type: y mandatory;
-    scroll-behavior: smooth;
+html, body {
+    height: 100%;
 }
 
 body {
     margin: 0;
+    overflow: hidden; /* single screen: never scrolls on desktop */
     font-family: "Manrope", system-ui, sans-serif;
     color: var(--ink);
     background: rgb(var(--night));
 }
 
-/* Shared background image (path is relative to this css file) */
+/* ---------- Background ---------- */
 .bg {
     position: fixed;
     inset: 0;
     z-index: -2;
-    background: url('/images/duyan-bg.jpg') center / cover no-repeat;
+    background: #12303C;
     transition: filter .9s ease, transform .9s ease;
 }
 
@@ -34,126 +39,360 @@ body {
     transition: background .9s ease;
 }
 
-body.is-login .bg {
+body[data-state="login"] .bg {
     filter: blur(6px);
     transform: scale(1.05);
 }
 
-body.is-login .bg-shade {
+body[data-state="login"] .bg-shade {
     background: rgba(var(--night), .72);
 }
 
-.panel {
-    min-height: 100vh;
-    min-height: 100dvh;
-    scroll-snap-align: start;
-    scroll-snap-stop: always;
-    display: flex;
-    align-items: center;
-    padding: 2rem 1.5rem;
-    position: relative;
+/* ---------- The one card (glass) ---------- */
+.stage {
+    height: 100dvh;
+    display: grid;
+    place-items: center;
+    padding: 1rem;
 }
 
-/* Hero */
-.hero-title {
-    font-weight: 800;
-    font-size: clamp(4rem, 14vw, 11rem);
-    line-height: .9;
-    letter-spacing: -.04em;
-    margin: 0;
-}
-
-.hero-sub {
-    font-weight: 300;
-    font-size: clamp(1.1rem, 2.2vw, 1.6rem);
-    color: var(--ink-soft);
-    max-width: 28ch;
-    margin: 1.5rem 0 0;
-}
-
-.scroll-cue {
-    position: absolute;
-    left: 50%;
-    bottom: 2rem;
-    transform: translateX(-50%);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: .25rem;
-    color: var(--ink);
-    text-decoration: none;
-    font-size: .9rem;
-}
-
-    .scroll-cue svg {
-        width: 34px;
-        height: 34px;
-        animation: nudge 1.8s ease-in-out infinite;
-    }
-
-@keyframes nudge {
-    0%, 100% {
-        transform: translateY(0);
-    }
-
-    50% {
-        transform: translateY(8px);
-    }
-}
-
-/* Login */
 .login-card {
-    width: 100%;
-    max-width: 420px;
-    margin-inline: auto;
-    padding: 2.25rem;
-    border-radius: 1rem;
-    background: rgba(255, 255, 255, .1);
+    position: relative;
+    width: min(1100px, 100%);
+    height: min(700px, calc(100dvh - 2rem));
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    overflow: hidden;
+    border-radius: 1.25rem;
+    background: linear-gradient(135deg, rgba(11, 46, 43, .6), rgba(46, 143, 133, .4)), rgba(255, 255, 255, .08);
     border: 1px solid rgba(255, 255, 255, .22);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
-    opacity: 0;
-    transform: translateY(24px);
-    transition: opacity .7s ease .15s, transform .7s ease .15s, background-color .4s, border-color .4s, box-shadow .4s;
+    transition: border-color .4s, box-shadow .4s;
 }
 
-body.is-login .login-card {
+    /* Colour veil used by the red / green glow, so it shows over the white slab too */
+    .login-card::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 5;
+        border-radius: inherit;
+        pointer-events: none;
+        opacity: 0;
+    }
+
+/* ---------- The white slab (a parallelogram clipped from the whole card) ---------- */
+.white-slab {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: #fff;
+    /* teaser: slab on the left, its right edge slanted */
+    clip-path: polygon(-40% 0, 48% 0, 56% 100%, -32% 100%);
+    transition: clip-path var(--slab-time) var(--ease-io);
+    will-change: clip-path;
+}
+
+/* login: the same slab, slid to the right */
+body[data-state="login"] .white-slab {
+    clip-path: polygon(48% 0, 136% 0, 144% 100%, 56% 100%);
+}
+
+/* reservation form: the slab's edge sweeps across and covers the whole card */
+body[data-state="form"] .white-slab {
+    clip-path: polygon(-40% 0, 140% 0, 148% 100%, -32% 100%);
+}
+
+/* ---------- Hero (glass side) ---------- */
+.side--hero {
+    position: relative;
+    z-index: 1;
+    grid-column: 2;
+    grid-row: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 3rem;
+    text-align: center;
+    transition: transform var(--slab-time) var(--ease-io), opacity .5s ease;
+    will-change: transform;
+}
+
+/* slides right to left, passing beneath the slab */
+body[data-state="login"] .side--hero {
+    transform: translate3d(-100%, 0, 0);
+}
+
+body[data-state="form"] .side--hero {
+    opacity: 0;
+}
+
+.hero-title {
+    font-weight: 800;
+    font-size: clamp(3rem, 7vw, 6.5rem);
+    line-height: .9;
+    letter-spacing: -.04em;
+    margin: 0;
+    text-shadow: 0 4px 24px rgba(0, 0, 0, .35);
+}
+
+.hero-sub {
+    font-weight: 400;
+    font-size: clamp(1rem, 1.6vw, 1.4rem);
+    color: var(--ink);
+    max-width: 22ch;
+    margin: 1.5rem auto 0;
+    line-height: 1.35;
+}
+
+/* ---------- Forms layer (sits on the slab) ---------- */
+.side--form {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    align-items: center;
+}
+
+.booking-form {
+    display: contents;
+}
+
+/* Each pane has its own place on the slab */
+.side--form .pane[data-pane="teaser"] {
+    justify-self: start;
+    width: 50%;
+}
+
+.side--form .pane[data-pane="login"] {
+    justify-self: end;
+    width: 50%;
+}
+
+.side--form .pane[data-pane="form"] {
+    justify-self: center;
+    width: 100%;
+    max-width: 880px;
+    padding-inline: 3rem;
+}
+
+/* ---------- Panes: stacked in one cell, crossfade + blur ---------- */
+.pane {
+    grid-area: 1 / 1;
+    align-self: center;
+    max-height: 100%;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    padding: 2rem 2.75rem;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    filter: blur(6px);
+    transition: opacity .35s ease, filter .35s ease, visibility 0s .35s;
+}
+
+    /* The incoming pane waits until the slab has mostly landed */
+    .pane.is-active {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        filter: none;
+        transition: opacity .6s ease .6s, filter .6s ease .6s, visibility 0s .6s;
+    }
+
+.stagger {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+    transition: opacity .25s ease, transform .25s ease;
+}
+
+.pane.is-active .stagger {
     opacity: 1;
     transform: none;
+    transition: opacity .6s var(--ease) calc(.6s + var(--i, 0) * 55ms), transform .7s var(--ease) calc(.6s + var(--i, 0) * 55ms);
 }
 
-.login-card h1 {
+/* ---------- Content ---------- */
+.pane-title {
     font-size: 1.75rem;
     font-weight: 800;
-    margin-bottom: .25rem;
+    margin: 0 0 .25rem;
 }
 
-.login-card .lead-text {
+.lead-text {
     color: var(--ink-soft);
-    margin-bottom: 1.5rem;
+    margin-bottom: 1.25rem;
+}
+
+.field {
+    margin-bottom: 1rem;
+}
+
+.row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 1rem;
 }
 
 .login-card .form-label {
     color: var(--ink);
     font-weight: 600;
+    margin-bottom: .35rem;
 }
 
-.login-card .form-control {
-    background: rgba(255, 255, 255, .92);
+.login-card .form-control,
+.login-card .form-select {
+    background-color: rgba(255, 255, 255, .92);
     border: 0;
-    padding: .9rem .9rem;
+    padding: .8rem .9rem;
 }
 
-    .login-card .form-control:focus {
+    .login-card .form-control:focus,
+    .login-card .form-select:focus {
         box-shadow: 0 0 0 .25rem rgba(95, 196, 184, .45);
     }
 
-.login-error {
+.field-error {
+    display: none;
+    margin-top: .3rem;
+    font-size: .82rem;
+    color: #ffb3b3;
+}
+
+    .field-error:not(:empty) {
+        display: block;
+    }
+
+.status-note {
+    display: none;
+    margin-bottom: 1rem;
+    padding: .6rem .9rem;
+    border-radius: .6rem;
+    font-size: .92rem;
     text-align: center;
 }
 
+    .status-note.is-shown {
+        display: block;
+    }
+
+.status-note--ok {
+    color: #b8f5d0;
+    background: rgba(60, 200, 120, .18);
+}
+
+.status-note--err {
+    color: #ffb3b3;
+    background: rgba(255, 70, 70, .16);
+}
+
+.summary {
+    margin-bottom: 1.1rem;
+    padding: .75rem 1rem;
+    border-radius: .75rem;
+    border: 1px solid rgba(255, 255, 255, .18);
+    background: rgba(255, 255, 255, .06);
+    font-size: .9rem;
+    color: var(--ink-soft);
+}
+
+.summary-hotel {
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.summary-total {
+    margin-top: .2rem;
+    font-weight: 800;
+    color: var(--sea);
+}
+
+.actions {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 1.25rem;
+}
+
+.link-row {
+    margin-top: 1rem;
+    text-align: center;
+}
+
+.link-btn {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: .92rem;
+    color: var(--ink-soft);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+    .link-btn:hover,
+    .link-btn:focus-visible {
+        color: var(--ink);
+    }
+
+.btn-signin {
+    background: var(--sea);
+    border: 0;
+    color: #06201d;
+    font-weight: 800;
+    padding: .75rem;
+}
+
+    .btn-signin:hover,
+    .btn-signin:focus-visible {
+        background: #7fd6cb;
+        color: #06201d;
+    }
+
+    .btn-signin:disabled {
+        background: var(--sea);
+        color: #06201d;
+        opacity: .65;
+    }
+
+.login-card a {
+    color: var(--ink);
+}
+
+.text-danger {
+    color: #ffb4b4 !important;
+}
+
+/* Login validation summary */
+.validation-summary-valid {
+    display: none;
+}
+
+.login-card .validation-summary-errors {
+    text-align: center;
+}
+
+    .login-card .validation-summary-errors ul {
+        list-style: none;
+        margin: .75rem 0 0;
+        padding: 0;
+    }
+
+    .login-card .validation-summary-errors li {
+        font-size: .9rem;
+        color: #ffb3b3;
+    }
+
+/* ---------- Red (failed) and green (success) glow ---------- */
 .login-card--error {
     animation: card-shake .4s ease, card-error-blink .6s ease-in-out 2;
+}
+
+.login-card--success {
+    animation: card-success-glow 2s ease-in-out;
 }
 
 @keyframes card-error-blink {
@@ -161,6 +400,14 @@ body.is-login .login-card {
         background-color: rgba(255, 60, 60, 0.3);
         border-color: rgba(255, 90, 90, 0.9);
         box-shadow: 0 0 0 1px rgba(255, 90, 90, 0.7), 0 0 30px rgba(255, 70, 70, 0.55), 0 0 70px rgba(255, 70, 70, 0.3);
+    }
+}
+
+@keyframes card-success-glow {
+    15%, 85% {
+        background-color: rgba(60, 200, 120, 0.28);
+        border-color: rgba(90, 230, 150, 0.9);
+        box-shadow: 0 0 0 1px rgba(90, 230, 150, 0.7), 0 0 30px rgba(70, 210, 130, 0.55), 0 0 70px rgba(70, 210, 130, 0.3);
     }
 }
 
@@ -180,127 +427,189 @@ body.is-login .login-card {
     }
 }
 
-.login-card--error .form-control {
+.login-card--error .form-control,
+.login-card--error .form-select {
     animation: input-error-blink .6s ease-in-out 2;
 }
 
-.login-error ul {
-    list-style: none;
-    margin: 0 !important;
-    padding: 0 !important;
+/* ---------- Solid white surface: dark text, light fields ---------- */
+.login-card .side--form {
+    color: #12312E;
 }
 
-.login-card ul li {
-    font-size: .9rem;
-    color: #ffb3b3;
-    margin-bottom: 1rem;
-    list-style: none;
-}
-
-.login-error li {
-    font-size: .9rem;
-    color: #ffb3b3;
-    margin-bottom: 1rem;
-    text-align: center;
-    list-style: none;
-}
-
-.login-error.validation-summary-valid {
-    display: none;
-}
-
-.btn-signin {
-    background: var(--sea);
-    border: 0;
-    color: #06201d;
-    font-weight: 800;
-    padding: .75rem;
-}
-
-    .btn-signin:hover,
-    .btn-signin:focus-visible {
-        background: #7fd6cb;
-        color: #06201d;
+    .login-card .side--form .pane-title {
+        color: #0e2a27;
     }
 
-.login-card a {
-    color: var(--ink);
+    .login-card .side--form .lead-text {
+        color: #5d7370;
+    }
+
+    .login-card .side--form .form-label {
+        color: #12312E;
+    }
+
+    .login-card .side--form .form-control,
+    .login-card .side--form .form-select {
+        background-color: #f3f6f7;
+        border: 1px solid #d5e0e2;
+        color: #12312E;
+    }
+
+        .login-card .side--form .form-control:focus,
+        .login-card .side--form .form-select:focus {
+            background-color: #fff;
+            border-color: var(--sea);
+            box-shadow: 0 0 0 .22rem rgba(95, 196, 184, .35);
+        }
+
+    .login-card .side--form .field-error,
+    .login-card .side--form .text-danger,
+    .login-card .side--form .validation-summary-errors li {
+        color: #c0392b !important;
+    }
+
+    .login-card .side--form .status-note--ok {
+        color: #14663a;
+        background: #e3f6ea;
+    }
+
+    .login-card .side--form .status-note--err {
+        color: #a12525;
+        background: #fdeaea;
+    }
+
+    .login-card .side--form .summary {
+        background: #f3f7f7;
+        border-color: #dde7e8;
+        color: #4f6764;
+    }
+
+    .login-card .side--form .summary-hotel {
+        color: #0e2a27;
+    }
+
+    .login-card .side--form .summary-total {
+        color: #1f7f74;
+    }
+
+    .login-card .side--form .link-btn {
+        color: #5d7370;
+    }
+
+        .login-card .side--form .link-btn:hover,
+        .login-card .side--form .link-btn:focus-visible {
+            color: #0e2a27;
+        }
+
+    .login-card .side--form .btn-signin {
+        background: #1f7f74;
+        color: #fff;
+    }
+
+        .login-card .side--form .btn-signin:hover,
+        .login-card .side--form .btn-signin:focus-visible {
+            background: #19695f;
+            color: #fff;
+        }
+
+/* Veil for the glow, visible over the white */
+.login-card--error::after {
+    animation: veil-red .6s ease-in-out 2;
 }
 
-.back-up {
-    z-index: 2;
-    position: absolute;
-    top: 1.25rem;
-    left: 50%;
-    transform: translateX(-50%);
-    color: var(--ink-soft);
-    text-decoration: none;
-    font-size: .9rem;
+.login-card--success::after {
+    animation: veil-green 2s ease-in-out;
 }
 
-.text-danger {
-    color: #ffb4b4 !important;
+@keyframes veil-red {
+    25%, 50% {
+        opacity: 1;
+        background: rgba(255, 60, 60, .16);
+    }
+}
+
+@keyframes veil-green {
+    15%, 85% {
+        opacity: 1;
+        background: rgba(60, 200, 120, .16);
+    }
+}
+
+/* ---------- Phones: hero on top, white form area below, no slab ---------- */
+@media (max-width: 768px) {
+    body {
+        overflow-y: auto;
+    }
+
+    .stage {
+        height: auto;
+        min-height: 100dvh;
+    }
+
+    .login-card {
+        height: auto;
+        grid-template-columns: 1fr;
+    }
+
+    .white-slab {
+        display: none;
+    }
+
+    .side--hero {
+        grid-column: 1;
+        grid-row: 1;
+        padding: 1.75rem 1.5rem 1.25rem;
+    }
+
+    body[data-state="login"] .side--hero {
+        transform: none;
+    }
+
+    body[data-state="form"] .side--hero {
+        opacity: 1;
+    }
+
+    .side--form {
+        position: relative;
+        grid-column: 1;
+        grid-row: 2;
+        grid-template-rows: auto;
+        background: #fff;
+    }
+
+        .side--form .pane[data-pane] {
+            width: 100%;
+            max-width: none;
+            justify-self: stretch;
+            max-height: none;
+            padding: 1.5rem;
+        }
+
+    .hero-title {
+        font-size: 3.5rem;
+    }
+
+    .hero-sub {
+        font-size: 1rem;
+        max-width: none;
+        margin-top: .75rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .row-2 {
+        grid-template-columns: 1fr;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    html {
-        scroll-behavior: auto;
+    .bg, .bg-shade, .white-slab, .side--hero, .pane, .stagger, .login-card {
+        transition-duration: .01ms !important;
+        transition-delay: 0s !important;
     }
 
-    .bg, .bg-shade, .login-card {
-        transition: none;
-    }
-
-    .scroll-cue svg {
-        animation: none;
+    .login-card--error {
+        animation: card-error-blink .6s ease-in-out 2; /* colour only, no shake */
     }
 }
-
-/* ---------- Layout fixes for the wide sign-up form ---------- */
-
-/* Reserve room at the top so the card never covers "Back to top" (#login beats .panel) */
-#login {
-    padding-top: 4.5rem;
-    padding-bottom: 2rem;
-}
-
-/* If the card is taller than the screen, it scrolls inside itself instead of growing upward */
-.login-card {
-    max-height: calc(100dvh - 6.5rem);
-    overflow-y: auto;
-}
-
-
-    .login-card .login-error,
-    .login-card .login-error ul,
-    .login-card .login-error li,
-    .login-card .validation-summary-errors,
-    .login-card .validation-summary-errors ul,
-    .login-card .validation-summary-errors li {
-        text-align: center !important;
-        padding: 0 !important;
-        padding-inline-start: 0 !important;
-        margin-left: 0 !important;
-        margin-right: 0 !important;
-        list-style: none !important;
-    }
-
-        .login-card .login-error li,
-        .login-card .validation-summary-errors li {
-            font-size: .9rem;
-            color: #ffb3b3;
-            margin-bottom: 1rem !important;
-        }
-
-
-        .login-card .login-error li,
-        .login-card .validation-summary-errors li {
-            font-size: .9rem;
-            color: #ffb3b3;
-            margin-top: .75rem !important; /* pushes the message down */
-            margin-bottom: 0 !important; /* no extra space below it */
-        }
-
-        .login-card .login-error {
-        margin-top: .75rem;
-        }

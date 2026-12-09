@@ -33,13 +33,14 @@ namespace Duyan.Controllers
         private async Task LoadManagersAsync()
         {
             ViewBag.Managers = await _context.User
-                .Where(u => u.is_active == true && u.role == "Hotel Manager" && u.Hotel_id != -1)
+                .Include(u => u.Hotel)
+                .Where(u => u.is_active == true && u.role == "Hotel Manager")
                 .OrderBy(u => u.Username)
                 .ToListAsync();
         }
         // Same check you already use, shared by every Platform Admin page
 
-        public async Task<IActionResult> Dashboard()
+        public async Task<IActionResult> Dashboard(int? editManagerId)
         {
 
             var vm = new PlatformDashboardViewModel
@@ -55,16 +56,6 @@ namespace Duyan.Controllers
 
                 HotelStaff = await _context.User.CountAsync(u => u.role == "Hotel Staff"),
 
-                
-                ActiveHotels = await _context.Hotel.Where(h => h.Hotel_id != -1).CountAsync(h => h.Status == HotelStatus.Active),
-                
-                SuspendedOrDeactivated = await _context.Hotel.CountAsync(h =>h.Status == HotelStatus.Suspended || 
-                h.Status == HotelStatus.Deactivated),
-                
-                HotelAdministrators = await _context.User.CountAsync(u => u.role == "Hotel Manager"),
-                
-                HotelStaff = await _context.User.CountAsync(u => u.role == "Hotel Staff"),
-                
                 Accounts = await _context.User
                     .Include(u => u.Hotel)
                     .Where(u => u.role == "Hotel Manager" || u.role == "Hotel Staff")
@@ -77,10 +68,16 @@ namespace Duyan.Controllers
                     .Where(h => h.Hotel_id != -1)
                     .OrderByDescending(h => h.created_at)
                     .Take(5)
+                    .ToListAsync(),   // <-- this comma was missing
+
+                RecentActivity = await _context.ActivityLog
+                    .OrderByDescending(a => a.created_at)
+                    .Take(10)
                     .ToListAsync()
             };
 
-            await LoadActiveHotelsAsync();   
+            await LoadActiveHotelsAsync();
+            ViewBag.EditManagerId = editManagerId;
             return View(vm);
         }
 
@@ -88,34 +85,30 @@ namespace Duyan.Controllers
         public async Task<IActionResult> HotelManagement()
         {
             var hotels = await _context.Hotel
-                .Where(h => h.Hotel_id != -1)   // hide the placeholder hotel
+                .Where(h => h.Hotel_id != -1)
                 .Include(h => h.User)
                 .OrderByDescending(h => h.created_at)
                 .ToListAsync();
+
             var vm = new PlatformDashboardViewModel
             {
-                RegisteredHotels = await _context.Hotel.CountAsync(),
-                ActiveHotels = await _context.Hotel.CountAsync(h => h.Status == HotelStatus.Active),
+                Hotels = hotels,
+                RegisteredHotels = await _context.Hotel.Where(h => h.Hotel_id != -1).CountAsync(),
+                ActiveHotels = await _context.Hotel.Where(h => h.Hotel_id != -1).CountAsync(h => h.Status == HotelStatus.Active),
                 SuspendedOrDeactivated = await _context.Hotel.CountAsync(h => h.Status == HotelStatus.Suspended || h.Status == HotelStatus.Deactivated),
                 HotelAdministrators = await _context.User.CountAsync(u => u.role == "Hotel Manager"),
                 HotelStaff = await _context.User.CountAsync(u => u.role == "Hotel Staff"),
-
                 LatestHotels = await _context.Hotel
-                .Include(h => h.User)
-                .OrderByDescending(h => h.created_at)
-                .Take(5)
-                .ToListAsync()
-                };
+                    .Include(h => h.User)
+                    .OrderByDescending(h => h.created_at)
+                    .Take(5)
+                    .ToListAsync()
+            };
 
-            var hotels = await _context.Hotel
-            .Include(h => h.User)
-            .OrderByDescending(h => h.created_at)
-            .Where(h => h.Hotel_id != -1)
-            .ToListAsync();
 
             await LoadActiveHotelsAsync();
             await LoadManagersAsync();
-            return View(hotels);
+            return View(vm);
         }
 
         [HttpGet]
@@ -128,8 +121,19 @@ namespace Duyan.Controllers
                 .ThenBy(u => u.Last_name)
                 .ToListAsync();
 
-            await LoadActiveHotelsAsync();  
+            await LoadActiveHotelsAsync();
             return View(accounts);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Hotels()
+        {
+            var hotels = await _context.Hotel
+                .Where(h => h.Hotel_id != -1)
+                .Include(h => h.User)
+                .OrderByDescending(h => h.created_at)
+                .ToListAsync();
+            return View(hotels);
         }
     }
 }

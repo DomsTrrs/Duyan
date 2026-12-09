@@ -1,0 +1,105 @@
+﻿/* Platform Admin dashboard only. Load after Pages.css. */
+
+/* ---------- Layout ---------- */
+.pd-grid {
+    --pd-offset: 27rem; /* lower = taller cards */
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    grid-template-rows: minmax(0, 1fr);
+    gap: 1.5rem;
+    height: max(26rem, calc(100vh - var(--pd-offset)));
+}
+
+    .pd-grid > .card {
+        min-width: 0;
+        min-height: 0;
+    }
+
+/* ---------- Accounts table ---------- */
+.pd-table-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden auto;
+    scrollbar-width: thin;
+}
+
+.pd-accounts-table {
+    table-layout: fixed;
+}
+
+    .pd-accounts-table th:nth-child(1) {
+        width: 30%;
+    }
+
+    .pd-accounts-table th:nth-child(2) {
+        width: 21%;
+    }
+
+    .pd-accounts-table th:nth-child(3) {
+        width: 19%;
+    }
+
+    .pd-accounts-table th:nth-child(4) {
+        width: 12%;
+    }
+
+    .pd-accounts-table th:nth-child(5) {
+        width: 18%;
+    }
+
+    .pd-accounts-table thead th,
+    .pd-accounts-table tbody td {
+        padding-inline: 1.5rem;
+        overflow-wrap: anywhere;
+    }
+
+.role-pill {
+    display: inline-flex;
+    gap: .45rem;
+    padding: .35rem .9rem;
+    background: #FFF;
+    border: 1px solid #C0D2D4;
+    border-radius: 999px;
+    font-size: .9rem;
+    white-space: nowrap;
+}
+
+.hotel-status {
+    margin-left: 1.6rem;
+    font-size: .8rem;
+    color: var(--muted);
+}
+
+/* ---------- Recent activity ---------- */
+.pd-activity .list-group {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+}
+
+.pd-activity .list-group-item {
+    padding: .6rem 1rem;
+    font-size: .9rem;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1199.98px) {
+    .pd-grid {
+        grid-template-columns: 1fr;
+        grid-template-rows: none;
+        height: auto;
+    }
+
+        .pd-grid > .card {
+            height: 28rem;
+        }
+}
+
+@media (max-width: 767.98px) {
+    .pd-accounts-table thead th,
+    .pd-accounts-table tbody td {
+        padding-inline: 1rem;
+    }
+}
+

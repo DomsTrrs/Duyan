@@ -1,0 +1,36 @@
+﻿@* Views/PlatformAdmin/_DeleteHotelManagerModal.cshtml
+   Delete confirmation pop-up for one account. Posts to User/Delete. *@
+@model Duyan.Models.User
+
+<div class="modal fade" id="deleteManagerModal-@Model.User_id" tabindex="-1"
+     aria-labelledby="deleteManagerTitle-@Model.User_id" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form asp-controller="User" asp-action="Delete" method="post">
+
+                <div class="modal-header">
+                    <h5 class="modal-title" id="deleteManagerTitle-@Model.User_id">Delete Account</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body">
+                    <input type="hidden" name="id" value="@Model.User_id" />
+
+                    <p class="mb-2">
+                        Are you sure you want to delete <strong>@Model.First_name @Model.Last_name</strong>
+                        (@Model.Email)?
+                    </p>
+                    <p class="text-muted small mb-0">
+                        Any hotel managed by this account will be left without a manager.
+                        This cannot be undone.
+                    </p>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>

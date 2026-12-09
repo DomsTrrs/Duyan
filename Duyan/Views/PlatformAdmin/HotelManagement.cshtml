@@ -1,34 +1,17 @@
-﻿@model IEnumerable<Duyan.Models.Hotel>
+﻿@model Duyan.Models.ViewModels.PlatformDashboardViewModel
 @using Duyan.Models
+
 
 @{
     ViewData["Title"] = "Hotel Management";
     Layout = "_Layout";
 }
 
-<link rel="stylesheet" href="~/css/Pages.css" asp-append-version="true" />
-
-@if (TempData["Success"] is string successMessage)
-{
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
-        @successMessage
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
-}
-
-@if (TempData["Error"] is string errorMessage)
-{
-    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-        @errorMessage
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
-}
-
-@* ---------- Title + Register Hotel button ---------- *@
+@* Title + Register Hotel button *@
 <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
     <div>
         <h1 class="h3 page-title mb-1">Hotel Management</h1>
-        <p class="text-muted mb-0">Register hotels and manage their accounts.</p>
+        <p class="text-muted mb-4">Register hotels and manage their accounts.</p>
     </div>
 
     <button type="button" class="btn btn-primary"
@@ -36,15 +19,15 @@
         <i class="bi bi-plus-lg me-1"></i>Register Hotel
     </button>
 </div>
-
-@* ---------- Summary cards ---------- *@
+ 
+@*  Summary cards  *@
 <div class="row g-3 mb-4">
     <div class="col-12 col-md-4">
         <div class="card stat-card stat-card-accent border-0 shadow-sm h-100">
             <div class="card-body">
                 <div class="stat-icon"><i class="bi bi-building"></i></div>
                 <div class="text-muted small">Registered</div>
-                <div class="stat-value">@Model.Count()</div>
+                <div class="stat-value">@Model.RegisteredHotels</div>
             </div>
         </div>
     </div>
@@ -54,7 +37,7 @@
             <div class="card-body">
                 <div class="stat-icon"><i class="bi bi-check2-circle"></i></div>
                 <div class="text-muted small">Active</div>
-                <div class="stat-value">@Model.Count(h => h.Status == HotelStatus.Active)</div>
+                <div class="stat-value">@Model.ActiveHotels</div>
             </div>
         </div>
     </div>
@@ -65,34 +48,35 @@
                 <div class="stat-icon"><i class="bi bi-slash-circle"></i></div>
                 <div class="text-muted small">Suspended / Deactivated</div>
                 <div class="stat-value">
-                    @Model.Count(h => h.Status == HotelStatus.Suspended || h.Status == HotelStatus.Deactivated)
+                    @Model.SuspendedOrDeactivated
                 </div>
             </div>
         </div>
     </div>
 </div>
 
-@* ---------- Registered Hotels table ---------- *@
-<div class="card border-0 shadow-sm">
-    <div class="card-header bg-white">
-        <strong>Registered Hotels</strong>
+@* Registered Hotels table *@
+<div class="card accounts-card hm-table border-0 shadow-sm">
+    <div class="card-header">
+        <h5>Registered Hotels</h5>
+        <span class="count">(@Model.Hotels.Count())</span>
     </div>
 
-    <div class="table-responsive">
-        <table class="table align-middle mb-0">
-            <thead class="table-light">
+    <div class="table-wrapper">
+        <table class="table accounts-table align-middle mb-0">
+            <thead>
                 <tr>
                     <th>Hotel</th>
                     <th>Address</th>
                     <th>Contact</th>
                     <th>Hotel Manager</th>
                     <th>Status</th>
-                    <th>Actions</th>
+                    <th class="text-end">Actions</th>
                 </tr>
             </thead>
 
             <tbody>
-                @if (!Model.Any())
+                @if (!Model.Hotels.Any())
                 {
                     <tr>
                         <td colspan="6" class="text-center text-muted py-5">No data yet</td>
@@ -100,51 +84,67 @@
                 }
                 else
                 {
-                    foreach (var hotel in Model)
+                    foreach (var h in Model.Hotels)
                     {
+                        var statusClass = h.Status == HotelStatus.Active
+                            ? "status-active"
+                            : h.Status == HotelStatus.Suspended
+                                ? "status-suspended"
+                                : "status-inactive";
+
+                        var managerName = h.User == null
+                            ? "Unassigned"
+                            : $"{h.User.First_name} {h.User.Last_name}".Trim();
+
                         <tr>
-                            <td>@hotel.Hotel_name</td>
+                            <td>
+                                <span class="hotel-cell">
+                                    <i class="bi bi-building"></i> @h.Hotel_name
+                                </span>
+                            </td>
 
-                            <td>@hotel.Address, @hotel.City</td>
+                            <td>@h.Address, @h.City</td>
 
                             <td>
-                                @hotel.Contact_number<br />
-                                <small class="text-muted">@hotel.email</small>
-                            </td>
-
-                            <td class="text-muted">
-                                @hotel.User?.First_name @hotel.User?.Last_name
+                                <div class="acct-name">@h.Contact_number</div>
+                                <div class="acct-email">@h.email</div>
                             </td>
 
                             <td>
-                                <span class="badge text-bg-secondary">@hotel.Status</span>
+                                @if (h.User == null)
+                                {
+                                    <span class="acct-email">@managerName</span>
+                                }
+                                else
+                                {
+                                    <span class="acct-name">@managerName</span>
+                                }
                             </td>
 
-                            <td class="text-nowrap">
-                                <button type="button" class="btn btn-outline-primary btn-sm"
-                                        data-bs-toggle="modal" data-bs-target="#editHotelModal"
-                                        data-id="@hotel.Hotel_id"
-                                        data-name="@hotel.Hotel_name"
-                                        data-address="@hotel.Address"
-                                        data-city="@hotel.City"
-                                        data-contact="@hotel.Contact_number"
-                                        data-email="@hotel.email"
-                                        data-checkin="@hotel.Check_in_time"
-                                        data-checkout="@hotel.Check_out_time"
-                                        data-status="@hotel.Status"
-                                        data-amenities="@hotel.Amenities"
-                                        data-policies="@hotel.Policies"
-                                        data-userid="@hotel.User_id">
-                                        
-                                    Edit
-                                </button>
+                            <td>
+                                <span>
+                                    @if (h.Status == HotelStatus.Active)
+                                    {
+                                        <span class="badge text-bg-success">@h.Status</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge text-bg-secondary">@h.Status</span>
+                                    }
+                                </span>
+                            </td>
 
-                                <button type="button" class="btn btn-outline-danger btn-sm"
-                                        data-bs-toggle="modal" data-bs-target="#deleteHotelModal"
-                                        data-id="@hotel.Hotel_id"
-                                        data-name="@hotel.Hotel_name">
-                                    Delete
-                                </button>
+                            <td class="text-end text-nowrap">
+                                <div class="d-inline-flex gap-2">
+                                    <button type="button" class="icon-btn" title="Edit"
+                                            data-bs-toggle="modal" data-bs-target="#editHotelModal-@h.Hotel_id">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                    <button type="button" class="icon-btn icon-btn-danger" title="Delete"
+                                            data-bs-toggle="modal" data-bs-target="#deleteHotelModal-@h.Hotel_id">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
                             </td>
                         </tr>
                     }
@@ -154,49 +154,13 @@
     </div>
 </div>
 
-@* ---------- Pop-ups (partial views) ---------- *@
-<partial name="_RegisterHotelModal" />
-<partial name="_EditHotelModal" />
-<partial name="_DeleteHotelModal" />
+@* Pop-ups (partial views) *@
 
-@section Scripts {
-    <script>
-        // Move the pop-ups to body so they appear above the page
-        ['registerHotelModal', 'editHotelModal', 'deleteHotelModal'].forEach(function (id) {
-            var m = document.getElementById(id);
-            if (m) document.body.appendChild(m);
-        });
+<partial name="~/Views/PlatformAdmin/_RegisterHotelModal.cshtml" />
 
-        // Fill the Edit pop-up with the clicked hotel's details
-        document.getElementById('editHotelModal').addEventListener('show.bs.modal', function (event) {
-            var b = event.relatedTarget;
-            if (!b) return;
-
-                function set(id, value) {
-                    document.getElementById(id).value = value || '';
-                }
-
-                set('editHotelId', b.dataset.id);
-                set('editHotelName', b.dataset.name);
-                set('editHotelAddress', b.dataset.address);
-                set('editHotelCity', b.dataset.city);
-                set('editHotelContact', b.dataset.contact);
-                set('editHotelEmail', b.dataset.email);
-                set('editHotelCheckIn', (b.dataset.checkin || '').substring(0, 5));
-                set('editHotelCheckOut', (b.dataset.checkout || '').substring(0, 5));
-                set('editHotelStatus', b.dataset.status);
-                set('editHotelAmenities', b.dataset.amenities);
-                set('editHotelPolicies', b.dataset.policies);
-                set('editHotelUserId', b.dataset.userid);
-        });
-
-        // Show the clicked hotel's name in the Delete confirmation
-        document.getElementById('deleteHotelModal').addEventListener('show.bs.modal', function (event) {
-            var b = event.relatedTarget;
-            if (!b) return;
-
-            document.getElementById('deleteHotelId').value = b.dataset.id;
-            document.getElementById('deleteHotelName').textContent = b.dataset.name;
-        });
-    </script>
+@foreach (var h in Model.Hotels)
+{
+    <partial name="~/Views/PlatformAdmin/_EditHotelModal.cshtml" model="h" />
+    <partial name="~/Views/PlatformAdmin/_DeleteHotelModal.cshtml" model="h" />
 }
+

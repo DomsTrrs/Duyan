@@ -15,6 +15,7 @@ namespace Duyan.Data
         public DbSet<Hotel> Hotel { get; internal set; }
         public DbSet<RoomType> RoomType { get; set; }
         public DbSet<Room> Room { get; set; }
+        public DbSet<ActivityLog> ActivityLog { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

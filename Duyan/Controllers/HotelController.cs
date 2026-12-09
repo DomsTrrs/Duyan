@@ -1,5 +1,4 @@
-﻿
-using Duyan.Data;
+﻿using Duyan.Data;
 using Duyan.Models;
 using Duyan.Models.ViewModels;
 using Microsoft.AspNetCore.Mvc;
@@ -7,32 +6,17 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Duyan.Controllers
 {
-    public class HotelController : Controller
+    public class HotelController : BaseController
     {
-        private readonly ApplicationDbContext _context;
+        public HotelController(ApplicationDbContext context) : base(context) { }
 
-        public HotelController(ApplicationDbContext context)
-        {
-            _context = context;
-        }
-
-        // Same check used in PlatformAdminController
+     
         private bool IsPlatformAdmin()
         {
             var userId = HttpContext.Session.GetInt32("UserId");
             var role = HttpContext.Session.GetString("Role");
 
             return userId != null && role == "Platform Admin";
-        }
-
-        // GET: Hotel/Create
-        // GET: Hotel/Create //not needed delete later
-        public IActionResult Create()
-        {
-            if (!IsPlatformAdmin())
-                return RedirectToAction("Login", "Account");
-
-            return RedirectToAction("HotelManagement", "PlatformAdmin");
         }
 
         // POST: Hotel/Create
@@ -88,15 +72,26 @@ namespace Duyan.Controllers
             _context.Hotel.Add(hotel);
             await _context.SaveChangesAsync();
 
+            // LOG: after the save succeeds
+            LogActivity($"Registered hotel {hotel.Hotel_name}");
+
             TempData["Success"] = $"{hotel.Hotel_name} was registered.";
 
             return RedirectToAction("HotelManagement", "PlatformAdmin");
         }
 
+
+        // GET: HotelController/Edit
+        [HttpGet]
+        public IActionResult Edit()
+        {
+            return RedirectToAction("_EditHotelModal", "PlatformAdmin");
+        }
+
         // POST: Hotel/Edit
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(Hotel hotel)
+        public async Task<IActionResult> Edit(EditHotelViewModel hotel)
         {
             if (!IsPlatformAdmin())
                 return RedirectToAction("Login", "Account");
@@ -166,7 +161,7 @@ namespace Duyan.Controllers
             dbHotel.Address = hotel.Address;
             dbHotel.City = hotel.City;
             dbHotel.Contact_number = hotel.Contact_number;
-            dbHotel.email = hotel.email;
+            dbHotel.email = hotel.Hotel_Email;
             dbHotel.Check_in_time = hotel.Check_in_time;
             dbHotel.Check_out_time = hotel.Check_out_time;
             dbHotel.Policies = hotel.Policies;
@@ -175,6 +170,9 @@ namespace Duyan.Controllers
             dbHotel.Status = hotel.Status;
 
             await _context.SaveChangesAsync();
+
+            // LOG: after the save succeeds
+            LogActivity($"Updated hotel {dbHotel.Hotel_name}");
 
             TempData["Success"] = $"{dbHotel.Hotel_name} was updated.";
 
@@ -208,6 +206,9 @@ namespace Duyan.Controllers
             {
                 _context.Hotel.Remove(hotel);
                 await _context.SaveChangesAsync();
+
+                // LOG: inside the try, so it only runs if the delete succeeded
+                LogActivity($"Deleted hotel {hotel.Hotel_name}");
 
                 TempData["Success"] = $"{hotel.Hotel_name} was deleted.";
             }

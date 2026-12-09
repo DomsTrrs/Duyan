@@ -1,596 +1,477 @@
-﻿/* =========================================================
-   DUYAN - UI theme v3 (Pages.css)
-   Glass sidebar + solid white cards over a dimmed photo.
-   File: wwwroot/css/Pages.css  (link AFTER bootstrap + site.css)
-   Font (optional, in <head>):
-   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-   ========================================================= */
-
+﻿/* DUYAN shared theme */
 :root {
     --accent: #5FC4B8;
-    --accent-deep: #2E8F85;
-    --accent-ink: #0B2E2B;
-    /* text on the photo (page title, subtitle) */
-    --text: #FFFFFF;
-    --text-muted: rgba(255, 255, 255, .72);
-    /* text inside the white cards */
-    --ink: #12312E;
-    --ink-muted: rgba(18, 49, 46, .62);
-    --card-bg: #FFFFFF;
-    --card-divider: rgba(18, 49, 46, .10);
-    /* glass: sidebar only */
-    --glass-tint: rgba(8, 24, 34, .38);
-    --glass-fill-hover: rgba(255, 255, 255, .13);
-    --glass-border: rgba(255, 255, 255, .20);
-    --glass-blur: blur(22px) saturate(140%);
-    --radius: 24px;
+    --accent-deep: #1F6F66;
+    --ink: #0F2F2C;
+    --muted: #4A6562;
+    --line: #E1E9EA;
+    --on-dark: rgba(255, 255, 255, .72);
 }
 
-/* ---------- Background: photo + dimming overlay on <html> ---------- */
+/* ---------- Background ---------- */
 html {
-    min-height: 100%;
-    background-color: #0B1D26;
-    background-image:
-    /* >>> dimming: raise these two numbers for darker, lower for brighter <<< */
-    linear-gradient(rgba(6, 20, 28, .50), rgba(6, 20, 28, .62)), url('/images/duyan-bg.jpg');
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-attachment: fixed;
+    background: #0B1D26;
 }
 
 body {
-    min-height: 100vh;
-    background: transparent !important;
-    color: var(--text);
+    background: url('/images/duyan-bg1.png') center / cover no-repeat;
     font-family: 'Manrope', 'Segoe UI', system-ui, sans-serif;
 }
 
-    /* Let the photo show through the layout wrappers */
-    body > div,
-    body > div > div,
-    body > main,
-    body > div > main,
-    main, .main, .main-content, .content, .content-wrapper,
-    .page-content, .page-wrapper, .app, .app-shell, .layout, .wrapper,
-    .container-fluid {
-        background: transparent !important;
-        background-color: transparent !important;
+    body::before {
+        content: "";
+        position: fixed;
+        inset: -30px;
+        z-index: -1;
+        background: linear-gradient(rgba(6, 20, 28, .50), rgba(6, 20, 28, .62)), url('/images/duyan-bg.jpg') center / cover no-repeat;
+        filter: blur(10px);
     }
 
-    /* ---------- Sidebar (the only glass element) ---------- */
-    body nav.sidebar, body aside, body .sidebar, body #sidebar, body .sidebar-wrapper {
-        background: var(--glass-tint) !important;
-        -webkit-backdrop-filter: var(--glass-blur);
-        backdrop-filter: var(--glass-blur);
-        border-right: 1px solid var(--glass-border) !important;
-        box-shadow: 0 12px 40px rgba(0, 0, 0, .35);
-        color: var(--text) !important;
-    }
+/* ---------- Sidebar and top bar ---------- */
+.app-container .sidebar {
+    margin: 14px;
+    min-height: 0;
+    height: calc(100vh - 28px);
+    position: sticky;
+    top: 14px;
+    border-radius: 22px;
+    background: rgba(8, 24, 34, .50);
+    border: 1px solid rgba(255, 255, 255, .22);
+    box-shadow: 0 18px 45px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .12);
+}
 
-.sidebar a, #sidebar a, aside a,
-.sidebar .nav-link, #sidebar .nav-link, aside .nav-link {
-    color: var(--text-muted) !important;
+@media (min-width: 769px) {
+    .app-container .sidebar {
+        width: 215px;
+        min-width: 215px;
+    }
+}
+
+.app-container .sidebar-nav .nav-link {
+    color: var(--on-dark);
     border-radius: 14px;
-    margin: 2px 12px;
-    transition: background .2s ease, color .2s ease;
 }
 
-    .sidebar a:hover, #sidebar a:hover, aside a:hover {
-        background: var(--glass-fill-hover) !important;
-        color: var(--text) !important;
+    .app-container .sidebar-nav .nav-link:hover {
+        background: rgba(255, 255, 255, .13);
+        color: #FFF;
     }
 
-    .sidebar a.active, #sidebar a.active, aside a.active,
-    .sidebar .nav-link.active, #sidebar .nav-link.active, aside .nav-link.active {
-        background: rgba(95, 196, 184, .22) !important;
-        color: var(--accent) !important;
-        box-shadow: inset 0 0 0 1px rgba(95, 196, 184, .35);
-        font-weight: 600;
+    .app-container .sidebar-nav .nav-link.active {
+        background: #1D4A50;
+        color: var(--accent);
+        box-shadow: inset 0 0 0 1px #2E8F85;
     }
 
-.sidebar .small, .sidebar .text-white-50, aside .small {
-    color: var(--text-muted) !important;
+.app-container .main-wrapper,
+.app-container .top-navbar {
+    background: transparent;
 }
 
-/* ---------- Top bar: plain, blends into the photo (no glass) ---------- */
-.topbar, header.navbar, .navbar, .top-row, main > header, body header {
-    background: transparent !important;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    border-bottom: 1px solid rgba(255, 255, 255, .18) !important;
-    box-shadow: none !important;
-    color: var(--text) !important;
-}
-
-    .topbar a, .navbar a, .navbar .nav-link, .topbar i, .navbar i {
-        color: var(--text) !important;
-    }
-
-/* Log out + outline buttons */
-.btn-outline-secondary, .btn-outline-dark, .btn-outline-light {
-    background: rgba(255, 255, 255, .10);
-    border: 1px solid rgba(255, 255, 255, .28);
-    color: var(--text) !important;
+.top-navbar .btn-outline-secondary {
+    --bs-btn-color: #FFF;
+    --bs-btn-bg: rgba(255, 255, 255, .10);
+    --bs-btn-border-color: rgba(255, 255, 255, .28);
+    --bs-btn-hover-bg: rgba(255, 255, 255, .18);
+    --bs-btn-hover-border-color: rgba(255, 255, 255, .45);
     border-radius: 12px;
 }
 
-    .btn-outline-secondary:hover, .btn-outline-dark:hover, .btn-outline-light:hover {
-        background: rgba(255, 255, 255, .18);
-        border-color: rgba(255, 255, 255, .45);
-    }
+/* ---------- Text and buttons ---------- */
+.page-title {
+    font-weight: 800;
+    color: #FFF;
+}
 
-/* Primary buttons: teal with dark text */
-.btn-primary {
-    background: var(--accent) !important;
-    border-color: var(--accent) !important;
-    color: var(--accent-ink) !important;
+.text-muted {
+    color: var(--on-dark) !important;
+}
+
+.card .text-muted,
+.modal .text-muted {
+    color: var(--muted) !important;
+}
+
+.btn-primary,
+.modal-footer .btn {
+    --bs-btn-color: #0B2E2B;
+    --bs-btn-bg: #55BCAF;
+    --bs-btn-border-color: #55BCAF;
+    --bs-btn-hover-color: #0B2E2B;
+    --bs-btn-hover-bg: #66CCC0;
+    --bs-btn-hover-border-color: #66CCC0;
+    --bs-btn-active-color: #0B2E2B;
+    --bs-btn-active-bg: #4AAA9E;
+    --bs-btn-active-border-color: #4AAA9E;
     font-weight: 700;
     border-radius: 12px;
 }
 
-    .btn-primary:hover {
-        background: #76D3C8 !important;
-        border-color: #76D3C8 !important;
-    }
-
-/* ---------- Page typography (sits on the photo, so white) ---------- */
-.page-title {
-    color: var(--text);
-    font-weight: 800;
-    letter-spacing: -.02em;
+.modal-footer .btn-danger,
+.modal-footer .btn-outline-secondary {
+    --bs-btn-color: #FFF;
+    --bs-btn-bg: #DC3545;
+    --bs-btn-border-color: #DC3545;
+    --bs-btn-hover-color: #FFF;
+    --bs-btn-hover-bg: #BB2D3B;
+    --bs-btn-hover-border-color: #BB2D3B;
+    --bs-btn-active-color: #FFF;
+    --bs-btn-active-bg: #B02A37;
+    --bs-btn-active-border-color: #B02A37;
 }
 
-.text-muted {
-    color: var(--text-muted) !important;
-}
+/* ---------- Glass panel and cards ---------- */
 
-/* ---------- Cards: solid white ---------- */
+
 .card {
-    background: var(--card-bg) !important;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    border: 1px solid rgba(255, 255, 255, .65) !important;
-    border-radius: var(--radius) !important;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, .22) !important;
+    background: rgba(255, 255, 255, .82);
+    border: 0;
+    border-radius: 24px;
     color: var(--ink);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .25) !important;
     overflow: hidden;
-    position: relative;
-    transition: transform .25s ease, box-shadow .25s ease;
 }
 
-    /* ---------- Same hover effect on all cards: deeper shadow, no lift ---------- */
-    .card,
-    .card.shadow-sm {
-        transform: none !important;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, .22) !important;
-        transition: box-shadow .25s ease;
-    }
-
-        .card:hover,
-        .card.shadow-sm:hover {
-            transform: none !important;
-            box-shadow: 0 18px 44px rgba(0, 0, 0, .34) !important;
-        }
-
-    /* muted text INSIDE cards must be dark, not white */
-    .card .text-muted, .card .small.text-muted {
-        color: var(--ink-muted) !important;
-    }
-
-.card-header, .card-header.bg-white {
+.card-header {
     background: transparent !important;
-    border-bottom: 1px solid var(--card-divider) !important;
+    border-bottom-color: var(--line);
     color: var(--ink);
 }
 
-/* ---------- Summary cards ---------- */
+.stat-card-accent {
+    background: rgba(95, 196, 184, .90);
+}
+
+    .stat-card-accent .text-muted {
+        color: #0B2E2B !important;
+    }
+
 .stat-icon {
     width: 38px;
     height: 38px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border-radius: 12px;
-    background: rgba(95, 196, 184, .20);
-    color: var(--accent-deep);
-    font-size: 1.05rem;
     margin-bottom: .6rem;
+    border-radius: 12px;
+    background: #C5E5E1;
+    color: var(--accent-deep);
+}
+
+.stat-card-accent .stat-icon {
+    background: #FFF;
 }
 
 .stat-value {
     font-size: 2rem;
     font-weight: 800;
     line-height: 1.1;
-    color: var(--ink);
 }
 
-/* highlighted first card: solid teal */
-.stat-card-accent {
-    background: var(--accent) !important;
-    border-color: var(--accent) !important;
-    color: var(--accent-ink);
+/* ---------- Tables and lists ---------- */
+.accounts-card .card-header {
+    display: flex;
+    align-items: baseline;
+    gap: .5rem;
+    padding: 1.4rem 2rem;
 }
 
-    .stat-card-accent .text-muted {
-        color: rgba(11, 46, 43, .72) !important;
-    }
+.accounts-card h5 {
+    margin: 0;
+    font-weight: 800;
+}
 
-    .stat-card-accent .stat-value {
-        color: var(--accent-ink);
-    }
+.hm-table {
+    min-height: calc(100vh - 27rem);
+}
 
-    .stat-card-accent .stat-icon {
-        background: rgba(255, 255, 255, .45);
-        color: var(--accent-ink);
-    }
+.count {
+    color: var(--muted);
+}
 
-/* ---------- Tables (default look for every table) ---------- */
 .table {
-    --bs-table-bg: transparent;
     --bs-table-color: var(--ink);
-    --bs-table-hover-bg: transparent;
-    color: var(--ink);
+    --bs-table-bg: transparent;
+    --bs-table-border-color: var(--line);
 }
 
-    .table > :not(caption) > * > * {
-        background: transparent !important;
-        color: var(--ink);
-        border-bottom-color: var(--card-divider);
-    }
+.accounts-table thead th {
+    padding: .9rem 2rem;
+    color: var(--muted);
+    font-size: .78rem;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
 
-    .table thead th, .table-light, .table thead.table-light th {
-        background: rgba(95, 196, 184, .16) !important;
-        color: var(--ink-muted) !important;
-        font-weight: 700;
-        font-size: .78rem;
-        text-transform: uppercase;
-        letter-spacing: .04em;
-        border-bottom: 1px solid var(--card-divider);
-    }
+.accounts-table tbody td {
+    padding: 1.1rem 2rem;
+    vertical-align: middle;
+}
 
-    .table tbody tr {
-        transition: background .2s ease;
-    }
+.accounts-table tbody tr:hover > * {
+    background: #EEF5F5;
+}
 
-        .table tbody tr:hover > * {
-            background: rgba(95, 196, 184, .10) !important;
-        }
-
-/* ---------- Activity list ---------- */
 .list-group-item {
-    background: transparent !important;
+    background: transparent;
     color: var(--ink);
-    border-color: var(--card-divider) !important;
+    border-color: var(--line);
 }
 
-    .list-group-item:hover {
-        background: rgba(95, 196, 184, .10) !important;
+.acct-name {
+    font-weight: 700;
+    font-size: 1.05rem;
+}
+
+.acct-email {
+    font-size: .9rem;
+    color: var(--muted);
+}
+
+.hotel-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    font-weight: 500;
+}
+
+.icon-btn {
+    width: 38px;
+    height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid #C0D2D4;
+    border-radius: 10px;
+    background: #FFF;
+    color: var(--ink);
+    transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+}
+
+    .icon-btn:hover,
+    .icon-btn:focus-visible {
+        background: #C5E5E1;
+        border-color: var(--accent-deep);
+        transform: translateY(-3px) scale(1.08);
+        box-shadow: 0 8px 16px rgba(31, 111, 102, .35);
     }
 
-/* ---------- Form fields ---------- */
-.form-label {
+    .icon-btn:active {
+        transform: none;
+        box-shadow: none;
+    }
+
+.icon-btn-danger {
+    background: #F8DADD;
+    border-color: #E39AA1;
+    color: #B02A37;
+}
+
+    .icon-btn-danger:hover,
+    .icon-btn-danger:focus-visible {
+        background: #F1C0C5;
+        border-color: #DC3545;
+        box-shadow: 0 8px 16px rgba(220, 53, 69, .35);
+    }
+
+/* ---------- White pop-ups and forms ---------- */
+.modal-content {
+    border: 0;
+    border-radius: 24px;
     color: var(--ink);
+    overflow: hidden;
+}
+
+    .modal-content > form {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+.modal-header,
+.modal-footer {
+    padding: 1.1rem 1.5rem;
+    border-color: var(--line);
+}
+
+.modal-body {
+    padding: 1.25rem 1.5rem;
+    overflow-y: auto;
+}
+
+    .modal-body h6 {
+        color: var(--accent-deep);
+        font-size: .78rem;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+    }
+
+.modal-title {
+    font-weight: 800;
+}
+
+.form-label {
     font-weight: 600;
 }
 
-.form-control, .form-select {
-    background: #fff;
-    border: 1px solid var(--card-divider);
+.form-control,
+.form-select {
+    padding-block: .8rem;
+    border-color: #C0D2D4;
     border-radius: 10px;
-    color: var(--ink);
-    padding: .8rem 1rem;
 }
 
-    .form-control:focus, .form-select:focus {
+    .form-control:focus,
+    .form-select:focus {
         border-color: var(--accent);
         box-shadow: 0 0 0 3px rgba(95, 196, 184, .35);
     }
 
-/* ---------- Sidebar fallback if backdrop-filter is unsupported ---------- */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    body .sidebar, body #sidebar, body aside {
-        background: rgba(10, 30, 40, .85) !important;
-    }
+.modal-backdrop.show,
+.duyan-backdrop {
+    opacity: 1;
+    background: rgba(6, 20, 28, .55);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
 }
 
-/* =========================================================
-   Pop-ups (modals): solid white + blurred background
-   ========================================================= */
-.modal-content {
-    background: #fff !important;
-    color: var(--ink);
-    border: 0;
-    border-radius: 24px;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, .35);
+.duyan-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1050;
 }
 
-.modal-header,
-.modal-body,
-.modal-footer {
-    background: #fff !important;
-    border-color: rgba(18, 49, 46, .10);
-}
-
-.modal .text-muted {
-    color: var(--ink-muted) !important;
-}
-
-.modal .btn-outline-secondary {
-    color: var(--ink) !important;
-    border: 1px solid rgba(18, 49, 46, .25);
-}
-
-    .modal .btn-outline-secondary:hover {
-        background: rgba(95, 196, 184, .15);
-    }
-
-/* Always above the page, with the dark overlay below the pop-up */
-.modal {
-    z-index: 1060 !important;
-}
-
-.modal-backdrop {
-    z-index: 1050 !important;
-    background-color: rgba(6, 20, 28, .35) !important;
-}
-
-    .modal-backdrop.show {
-        opacity: 1 !important;
-        -webkit-backdrop-filter: blur(10px) saturate(130%);
-        backdrop-filter: blur(10px) saturate(130%);
-    }
-
-/* ---------- Footer buttons: shared shape + font ---------- */
-.modal-footer .btn {
-    font-family: inherit;
-    font-size: 1rem;
-    font-weight: 700;
-    line-height: 1.5;
-    letter-spacing: normal;
-    border-radius: 12px;
-    padding: .5rem 1.1rem;
-}
-
-    /* Main button (Register Manager, Register hotel, Save changes): teal gradient */
-    .modal-footer .btn:not([data-bs-dismiss]):not(.btn-danger),
-    .modal .btn-primary {
-        background: linear-gradient(135deg, #8EE3D7 0%, #55BCAF 55%, #3AA89B 100%) !important;
-        border: 1px solid transparent !important; /* same height as the other buttons */
-        color: #0B2E2B !important;
-        box-shadow: 0 6px 16px rgba(58, 168, 155, .35);
-    }
-
-        .modal-footer .btn:not([data-bs-dismiss]):not(.btn-danger):hover,
-        .modal .btn-primary:hover {
-            filter: brightness(1.08);
-        }
-
-    /* Cancel: white with dark outline */
-    .modal-footer .btn[data-bs-dismiss="modal"]:not(.btn-danger) {
-        background: #fff !important;
-        color: #12312E !important;
-        border: 1px solid rgba(18, 49, 46, .25) !important;
-    }
-
-    /* Red button: colors only */
-    .modal-footer .btn.btn-danger {
-        background: #dc3545;
-        border: 1px solid #dc3545;
-        color: #fff;
-    }
-
-        .modal-footer .btn.btn-danger:hover {
-            background: #bb2d3b;
-            border-color: #b02a37;
-        }
-
-#registerHotelModal .modal-content > form {
+/* ---------- Notifications ---------- */
+.duyan-toast-stack {
+    position: fixed;
+    top: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2000;
     display: flex;
     flex-direction: column;
-    min-height: 0;
-    overflow: hidden;
+    align-items: center;
+    gap: 10px;
 }
 
-#registerHotelModal .modal-body {
-    overflow-y: auto;
-}
-
-/* =========================================================
-   Accounts table: frosted card + clean rows
-   (only affects .accounts-card / .accounts-table)
-   ========================================================= */
-
-/* ---------- Card (frosted glass instead of solid white) ---------- */
-.accounts-card {
-    background: #fff !important;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    border: 1px solid rgba(255, 255, 255, .65) !important;
-}
-
-    .accounts-card:hover {
-        transform: none !important; /* no lift on a big table card */
-    }
-
-    .accounts-card .card-header {
-        display: flex;
-        align-items: baseline;
-        gap: .5rem;
-        padding: 1.4rem 2rem;
-        background: #fff !important;
-        border-bottom: 1px solid var(--card-divider) !important;
-    }
-
-    .accounts-card .accounts-table,
-    .accounts-card .accounts-table thead th,
-    .accounts-card .accounts-table tbody td {
-        background: #fff !important;
-    }
-
-        .accounts-card .card-header h5 {
-            margin: 0;
-            font-family: inherit;
-            font-weight: 800;
-            color: var(--ink);
-        }
-
-    .accounts-card .count {
-        color: var(--ink-muted);
-        font-size: .95rem;
-    }
-
-    /* ---------- Table header band ---------- */
-    .accounts-card .accounts-table thead th {
-        background: #fff !important;
-        color: var(--ink-muted) !important;
-        font-size: .78rem;
-        font-weight: 600;
-        letter-spacing: .08em;
-        text-transform: uppercase;
-        padding: .9rem 2rem;
-        border-bottom: 1px solid var(--card-divider);
-    }
-
-    /* ---------- Rows ---------- */
-    .accounts-card .accounts-table tbody td {
-        padding: 1.1rem 2rem;
-        vertical-align: middle;
-        border-bottom: 1px solid var(--card-divider);
-        background: transparent !important;
-    }
-
-    .accounts-card .accounts-table tbody tr:last-child td {
-        border-bottom: 0;
-    }
-
-    .accounts-card .accounts-table tbody tr:hover td {
-        background: rgba(95, 196, 184, .08) !important;
-    }
-
-    .accounts-card .role-pill,
-    .accounts-card .icon-btn {
-        background: #fff;
-    }
-
-    /* ---------- Name + email ---------- */
-    .accounts-card .acct-name {
-        font-weight: 700;
-        font-size: 1.05rem;
-        color: var(--ink);
-        line-height: 1.2;
-    }
-
-    .accounts-card .acct-email {
-        font-size: .9rem;
-        color: var(--ink-muted);
-    }
-
-    /* ---------- Role pill ---------- */
-    .accounts-card .role-pill {
-        display: inline-flex;
-        align-items: center;
-        gap: .45rem;
-        padding: .35rem .9rem;
-        border: 1px solid rgba(18, 49, 46, .25);
-        border-radius: 999px;
-        background: rgba(255, 255, 255, .35);
-        color: var(--ink);
-        font-size: .9rem;
-        white-space: nowrap;
-    }
-
-    /* ---------- Hotel ---------- */
-    .accounts-card .hotel-cell {
-        display: inline-flex;
-        align-items: center;
-        gap: .5rem;
-        color: var(--ink);
-        font-weight: 500;
-    }
-
-        .accounts-card .hotel-cell i {
-            color: var(--ink-muted);
-            font-size: 1.1rem;
-        }
-
-    /* ---------- Square icon buttons (delete / edit) ---------- */
-    .accounts-card .icon-btn {
-        width: 38px;
-        height: 38px;
-        padding: 0;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 10px;
-        border: 1px solid rgba(18, 49, 46, .25);
-        background: rgba(255, 255, 255, .35);
-        color: var(--ink);
-        cursor: pointer;
-        transition: background .2s ease, border-color .2s ease;
-    }
-
-        .accounts-card .icon-btn:hover {
-            background: rgba(255, 255, 255, .8);
-        }
-
-    .accounts-card .icon-btn-danger {
-        background: rgba(220, 53, 69, .12);
-        border-color: rgba(220, 53, 69, .35);
-        color: #dc3545;
-    }
-
-        .accounts-card .icon-btn-danger:hover {
-            background: rgba(220, 53, 69, .22);
-        }
-
-/* ---------- Smaller screens ---------- */
-@media (max-width: 767.98px) {
-    .accounts-card .card-header,
-    .accounts-card .accounts-table thead th,
-    .accounts-card .accounts-table tbody td {
-        padding-left: 1rem;
-        padding-right: 1rem;
-    }
-}
-#editHotelModal .modal-dialog {
-    max-height: calc(100% - 1rem);
-}
-
-#editHotelModal .modal-content {
-    max-height: 100%;
-}
-
-#editHotelModal .modal-body {
-    overflow-y: auto;
-}
-
-/* Make sure the table action buttons can receive clicks */
-.table td .btn,
-.table td button {
-    pointer-events: auto !important;
+.duyan-toast {
+    --toast-accent: #3FAE9F;
     position: relative;
-    z-index: 2;
-
-}
-
-/* Edit Hotel Modal */
-#editHotelModal .modal-dialog {
-    height: calc(100% - 1rem);
-    max-height: calc(100% - 1rem);
-}
-
-#editHotelModal .modal-content {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    max-height: 100%;
     overflow: hidden;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 240px;
+    max-width: min(400px, calc(100vw - 32px));
+    padding: 11px 12px 13px 16px;
+    border: 1px solid #2C4C59;
+    border-radius: 16px;
+    background: #12303C;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .25);
+    font-size: .9rem;
+    animation: toast-in .3s ease;
 }
 
-#editHotelModal .modal-body {
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
+.duyan-toast--error {
+    --toast-accent: #E5484D;
 }
+
+.duyan-toast--warning {
+    --toast-accent: #E0A100;
+}
+
+.duyan-toast > i {
+    color: var(--toast-accent);
+}
+
+.duyan-toast__msg {
+    flex: 1;
+}
+
+.duyan-toast__close {
+    border: 0;
+    background: none;
+    color: var(--on-dark);
+    font-size: 1.2rem;
+}
+
+.duyan-toast__bar {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 3px;
+    background: var(--toast-accent);
+    transform-origin: left;
+    animation: toast-bar 4s linear forwards;
+}
+
+.duyan-toast.is-leaving {
+    animation: toast-out .25s ease forwards;
+}
+
+@keyframes toast-in {
+    from {
+        opacity: 0;
+        transform: translateY(-16px);
+    }
+}
+
+@keyframes toast-out {
+    to {
+        opacity: 0;
+        transform: translateY(-12px);
+    }
+}
+
+@keyframes toast-bar {
+    to {
+        transform: scaleX(0);
+    }
+}
+
+/* ---------- Pop-ups match the cards ---------- */
+.modal-content {
+    background: rgba(255, 255, 255, .82);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .25);
+}
+
+.modal-header {
+    padding: 1.4rem 2rem;
+}
+
+.modal-body {
+    padding: 1.25rem 2rem;
+}
+
+.modal-footer {
+    padding: 1rem 2rem;
+}
+
+/* No lines inside the tables */
+.table.accounts-table > * > tr > * {
+    border: 0;
+}
+
+.accounts-card .card-header {
+    border-bottom: 0;
+}
+
+@view-transition {
+    navigation: auto;
+}
+
+
+.duyan-panel {
+    padding: 1.25rem;
+    border-radius: 30px;
+    background: rgba(255, 255, 255, .12);
+    border: 1px solid rgba(255, 255, 255, .22);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 18px 45px rgba(0, 0, 0, .25), inset 0 1px 0 rgba(255, 255, 255, .10);
+}
+

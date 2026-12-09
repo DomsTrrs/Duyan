@@ -1,125 +1,108 @@
-﻿
-<div class="modal fade" id="editHotelModal" tabindex="-1"
-     aria-labelledby="editHotelModalLabel" aria-hidden="true">
+﻿@model Duyan.Models.Hotel
 
+@{
+    var managers = ViewBag.Managers as IEnumerable<Duyan.Models.User>
+                   ?? Enumerable.Empty<Duyan.Models.User>();
+    var id = Model.Hotel_id;
+}
+
+<div class="modal fade" id="editHotelModal-@id" tabindex="-1"
+     aria-labelledby="editHotelModalLabel-@id" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
 
-        <form asp-controller="Hotel" asp-action="Edit"
-              method="post" class="modal-content">
+        <form asp-controller="Hotel" asp-action="Edit" method="post" class="modal-content">
+            <input type="hidden" name="Hotel_id" value="@id" />
 
-            <input type="hidden" id="editHotelId" name="Hotel_id" />
-            <input type="hidden" id="editHotelUserId" name="User_id" />
-
-            <!-- Fixed Header -->
             <div class="modal-header">
-                <h5 class="modal-title fw-bold" id="editHotelModalLabel">
-                    Edit Hotel
-                </h5>
-                <button type="button" class="btn-close"
-                        data-bs-dismiss="modal" aria-label="Close"></button>
+                <h5 class="modal-title fw-bold" id="editHotelModalLabel-@id">Edit Hotel</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
 
-            <!-- Scrollable Body -->
             <div class="modal-body">
-
-                <!-- KEEP ALL YOUR EXISTING HOTEL FORM FIELDS HERE -->
-
                 <h6 class="fw-bold mb-3">Hotel details</h6>
-
                 <div class="row g-3 mb-4">
                     <div class="col-12">
-                        <label for="editHotelName" class="form-label">Hotel name</label>
-                        <input type="text" id="editHotelName"
-                               name="Hotel_name" class="form-control" required />
+                        <label for="editHotelName-@id" class="form-label">Hotel name</label>
+                        <input type="text" id="editHotelName-@id" name="Hotel_name"
+                               value="@Model.Hotel_name" class="form-control" required />
                     </div>
-
                     <div class="col-md-8">
-                        <label for="editHotelAddress" class="form-label">Address</label>
-                        <input type="text" id="editHotelAddress"
-                               name="Address" class="form-control" required />
+                        <label for="editHotelAddress-@id" class="form-label">Address</label>
+                        <input type="text" id="editHotelAddress-@id" name="Address"
+                               value="@Model.Address" class="form-control" required />
                     </div>
-
                     <div class="col-md-4">
-                        <label for="editHotelCity" class="form-label">City</label>
-                        <input type="text" id="editHotelCity"
-                               name="City" class="form-control" required />
+                        <label for="editHotelCity-@id" class="form-label">City</label>
+                        <input type="text" id="editHotelCity-@id" name="City"
+                               value="@Model.City" class="form-control" required />
                     </div>
-
                     <div class="col-md-6">
-                        <label for="editHotelContact" class="form-label">Contact number</label>
-                        <input type="text" id="editHotelContact"
-                               name="Contact_number" class="form-control" required />
+                        <label for="editHotelContact-@id" class="form-label">Contact number</label>
+                        <input type="text" id="editHotelContact-@id" name="Contact_number"
+                               value="@Model.Contact_number" class="form-control" required />
                     </div>
-
                     <div class="col-md-6">
-                        <label for="editHotelEmail" class="form-label">Hotel email</label>
-                        <input type="email" id="editHotelEmail"
-                               name="email" class="form-control" required />
+                        <label for="editHotelEmail-@id" class="form-label">Hotel email</label>
+                        <input type="email" id="editHotelEmail-@id" name="Hotel_email"
+                               value="@Model.email" class="form-control" required />
                     </div>
                 </div>
 
                 <h6 class="fw-bold mb-3">Check-in / check-out</h6>
-
                 <div class="row g-3 mb-4">
                     <div class="col-md-6">
-                        <label for="editHotelCheckIn" class="form-label">Check-in time</label>
-                        <input type="time" id="editHotelCheckIn"
-                               name="Check_in_time" class="form-control" required />
+                        <label for="editHotelCheckIn-@id" class="form-label">Check-in time</label>
+                        <input type="time" id="editHotelCheckIn-@id" name="Check_in_time"
+                               value="@Model.Check_in_time.ToString(@"hh\:mm")" class="form-control" required />
                     </div>
-
                     <div class="col-md-6">
-                        <label for="editHotelCheckOut" class="form-label">Check-out time</label>
-                        <input type="time" id="editHotelCheckOut"
-                               name="Check_out_time" class="form-control" required />
+                        <label for="editHotelCheckOut-@id" class="form-label">Check-out time</label>
+                        <input type="time" id="editHotelCheckOut-@id" name="Check_out_time"
+                               value="@Model.Check_out_time.ToString(@"hh\:mm")" class="form-control" required />
                     </div>
                 </div>
 
-                <h6 class="fw-bold mb-3">Status</h6>
-
+                <h6 class="fw-bold mb-3">Status and manager</h6>
                 <div class="row g-3 mb-4">
                     <div class="col-md-6">
-                        <label for="editHotelStatus" class="form-label">Account status</label>
-                        <select id="editHotelStatus" name="Status" class="form-select">
-                            <option value="Active">Active</option>
-                            <option value="Suspended">Suspended</option>
-                            <option value="Deactivated">Deactivated</option>
+                        <label for="editHotelStatus-@id" class="form-label">Hotel status</label>
+                        <select id="editHotelStatus-@id" name="Status" class="form-select">
+                            <option value="Active" selected="@(Model.Status == Duyan.Models.HotelStatus.Active)">Active</option>
+                            <option value="Suspended" selected="@(Model.Status == Duyan.Models.HotelStatus.Suspended)">Suspended</option>
+                            <option value="Deactivated" selected="@(Model.Status == Duyan.Models.HotelStatus.Deactivated)">Deactivated</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="editHotelUserId-@id" class="form-label">Hotel manager</label>
+                        <select id="editHotelUserId-@id" name="User_id" class="form-select">
+                            <option value="-1" selected="@(Model.User_id == -1)">No manager</option>
+                            @foreach (var m in managers)
+                            {
+                                <option value="@m.User_id" selected="@(Model.User_id == m.User_id)">
+                                    @m.First_name @m.Last_name (@m.Username)@(m.Hotel != null && m.Hotel_id != -1 && m.Hotel_id != Model.Hotel_id ? $" - currently at {m.Hotel.Hotel_name}" : "")
+                                </option>
+                            }
                         </select>
                     </div>
                 </div>
 
-                <h6 class="fw-bold mb-3">
-                    Profile details <span class="text-muted fw-normal">(optional)</span>
-                </h6>
-
+                <h6 class="fw-bold mb-3">Hotel details <span class="text-muted fw-normal">(optional)</span></h6>
                 <div class="row g-3">
                     <div class="col-12">
-                        <label for="editHotelAmenities" class="form-label">Amenities</label>
-                        <textarea id="editHotelAmenities" name="Amenities"
-                                  class="form-control" rows="2"></textarea>
+                        <label for="editHotelAmenities-@id" class="form-label">Amenities</label>
+                        <textarea id="editHotelAmenities-@id" name="Amenities" class="form-control" rows="2">@Model.Amenities</textarea>
                     </div>
-
                     <div class="col-12">
-                        <label for="editHotelPolicies" class="form-label">Policies</label>
-                        <textarea id="editHotelPolicies" name="Policies"
-                                  class="form-control" rows="3"></textarea>
+                        <label for="editHotelPolicies-@id" class="form-label">Policies</label>
+                        <textarea id="editHotelPolicies-@id" name="Policies" class="form-control" rows="3">@Model.Policies</textarea>
                     </div>
                 </div>
-
             </div>
 
-            <!-- Fixed Footer -->
             <div class="modal-footer">
-                <button type="button" class="btn btn-outline-secondary"
-                        data-bs-dismiss="modal">
-                    Cancel
-                </button>
-
-                <button type="submit" class="btn btn-primary btn-gradient">
-                    Save changes
-                </button>
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-primary btn-gradient">Save changes</button>
             </div>
-
         </form>
-
     </div>
 </div>
