@@ -39,12 +39,12 @@
                 <form id="bookingForm" class="booking-form" novalidate>
 
                     <!-- State 1: booking teaser -->
-                    <div class="pane" data-pane="teaser">
-                        <h2 class="pane-title stagger">Find your stay</h2>
-                        <p class="lead-text stagger">Start planning your next getaway.</p>
+                    <div class="pane @(startState == "teaser" ? "is-active" : "")" data-pane="teaser">
+                        <h2 class="pane-title">Find your stay</h2>
+                        <p class="lead-text">Start planning your next getaway.</p>
                         <div id="bookingMsg" class="status-note status-note--ok" role="status"></div>
 
-                        <div class="field stagger">
+                        <div class="field">
                             <label for="HotelId" class="form-label">Hotel</label>
                             <select id="HotelId" name="HotelId" class="form-select">
                                 <option value="" selected disabled>Select a hotel</option>
@@ -54,64 +54,64 @@
                         </div>
 
                         <div class="row-2">
-                            <div class="field stagger">
+                            <div class="field">
                                 <label for="CheckInDate" class="form-label">Check-in</label>
                                 <input id="CheckInDate" name="CheckInDate" type="date" class="form-control" />
                                 <div class="field-error" data-error-for="CheckInDate"></div>
                             </div>
-                            <div class="field stagger">
+                            <div class="field">
                                 <label for="CheckOutDate" class="form-label">Check-out</label>
                                 <input id="CheckOutDate" name="CheckOutDate" type="date" class="form-control" />
                                 <div class="field-error" data-error-for="CheckOutDate"></div>
                             </div>
                         </div>
 
-                        <div class="field stagger">
+                        <div class="field">
                             <label for="NumberOfGuests" class="form-label">Guests</label>
                             <input id="NumberOfGuests" name="NumberOfGuests" type="number" min="1" step="1" value="1" class="form-control" />
                             <div class="field-error" data-error-for="NumberOfGuests"></div>
                         </div>
 
-                        <div class="d-grid stagger">
+                        <div class="d-grid">
                             <button type="button" class="btn btn-signin" data-action="proceed">Proceed to Booking</button>
                         </div>
-                        <div class="link-row stagger">
+                        <div class="link-row">
                             <button type="button" class="link-btn" data-go="login">Staff or Manager? (Login)</button>
                         </div>
                     </div>
 
                     <!-- State 2: full booking form -->
                     <div class="pane" data-pane="form">
-                        <h2 class="pane-title stagger">Complete your reservation</h2>
-                        <div class="summary stagger" aria-live="polite">
+                        <h2 class="pane-title">Complete your reservation</h2>
+                        <div class="summary" aria-live="polite">
                             <div id="sumHotel" class="summary-hotel"></div>
                             <div id="sumStay"></div>
                             <div id="sumTotal" class="summary-total"></div>
                         </div>
 
                         <div class="row-2">
-                            <div class="field stagger">
+                            <div class="field">
                                 <label for="FirstName" class="form-label">First name</label>
                                 <input id="FirstName" name="FirstName" type="text" class="form-control" autocomplete="given-name" />
                                 <div class="field-error" data-error-for="FirstName"></div>
                             </div>
-                            <div class="field stagger">
+                            <div class="field">
                                 <label for="LastName" class="form-label">Last name</label>
                                 <input id="LastName" name="LastName" type="text" class="form-control" autocomplete="family-name" />
                                 <div class="field-error" data-error-for="LastName"></div>
                             </div>
-                            <div class="field stagger">
+                            <div class="field">
                                 <label for="Email" class="form-label">Email</label>
                                 <input id="Email" name="Email" type="email" class="form-control" autocomplete="email" />
                                 <div class="field-error" data-error-for="Email"></div>
                             </div>
-                            <div class="field stagger">
+                            <div class="field">
                                 <label for="ContactNumber" class="form-label">Contact number</label>
                                 <input id="ContactNumber" name="ContactNumber" type="tel" class="form-control" autocomplete="tel" />
                                 <div class="field-error" data-error-for="ContactNumber"></div>
                             </div>
                         </div>
-                        <div class="field stagger">
+                        <div class="field">
                             <label for="Address" class="form-label">Address</label>
                             <input id="Address" name="Address" type="text" class="form-control" autocomplete="street-address" />
                             <div class="field-error" data-error-for="Address"></div>
@@ -119,7 +119,7 @@
 
                         <div id="formError" class="status-note status-note--err" role="alert"></div>
 
-                        <div class="actions stagger">
+                        <div class="actions">
                             <button type="button" class="link-btn" data-go="teaser">Back</button>
                             <button type="submit" id="reserveBtn" class="btn btn-signin">Reserve</button>
                         </div>
@@ -127,26 +127,26 @@
                 </form>
 
                 <!-- State 3: staff / manager sign in (existing behaviour) -->
-                <div class="pane" data-pane="login">
-                    <h2 class="pane-title stagger">Sign in</h2>
-                    <p class="lead-text stagger">Use your hotel account to continue.</p>
+                <div class="pane @(startState == "login" ? "is-active" : "")" data-pane="login">
+                    <h2 class="pane-title">Sign in</h2>
+                    <p class="lead-text">Use your hotel account to continue.</p>
 
                     <form id="loginForm" asp-controller="Account" asp-action="Login" method="post" novalidate>
-                        <div class="mb-3 stagger">
+                        <div class="mb-3">
                             <label asp-for="Username" class="form-label"></label>
                             <input asp-for="Username" type="text" class="form-control"
                                    placeholder="Enter your username" autocomplete="username" />
                             <span asp-validation-for="Username" class="text-danger"></span>
                         </div>
 
-                        <div class="mb-3 stagger">
+                        <div class="mb-3">
                             <label asp-for="Password" class="form-label"></label>
                             <input asp-for="Password" type="password" class="form-control"
                                    placeholder="Enter your password" autocomplete="current-password" />
                             <span asp-validation-for="Password" class="text-danger"></span>
                         </div>
 
-                        <div class="d-grid stagger">
+                        <div class="d-grid">
                             <button type="submit" class="btn btn-signin">Sign in</button>
                         </div>
 
@@ -158,7 +158,7 @@
                         <div class="alert alert-success mt-3 mb-0">@TempData["Success"]</div>
                     }
 
-                    <div class="link-row stagger">
+                    <div class="link-row">
                         <button type="button" class="link-btn" data-go="teaser">Back to booking</button>
                     </div>
                 </div>

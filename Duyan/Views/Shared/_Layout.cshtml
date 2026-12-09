@@ -1,7 +1,7 @@
-﻿@{
-    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
-    var currentRole = Context.Session.GetString("Role");
-    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+﻿﻿@{
+var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+var currentRole = Context.Session.GetString("Role");
+var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
 }
 
 <!DOCTYPE html>
@@ -53,21 +53,21 @@
                     <a class="nav-link @(currentAction == "HotelManagement" ? "active" : "")"
                        asp-controller="PlatformAdmin" asp-action="HotelManagement">
                         <i class="bi bi-building me-2"></i>Hotel Management
-                    </a> 
+                    </a>
                 }
 
                 @if (currentRole == "Hotel Manager")
                 {
                     <a class="nav-link @(currentController == "HotelManager" ? "active" : "")"
-                        asp-controller="HotelManager" asp-action="Dashboard">
+                       asp-controller="HotelManager" asp-action="Dashboard">
                         <i class="bi bi-speedometer2 me-2"></i>Dashboard
                     </a>
 
                     <a class="nav-link @(currentController == "Room" || currentController == "RoomType" ? "active" : "")"
-                        asp-controller="Room" asp-action="Index">
+                       asp-controller="Room" asp-action="Index">
                         <i class="bi bi-door-open me-2"></i>Room Management
                     </a>
-    }
+                }
 
             </nav>
 
