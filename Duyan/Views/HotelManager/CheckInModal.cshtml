@@ -1,0 +1,58 @@
+﻿@model Duyan.Models.ViewModels.CheckInViewModel
+
+<div class="modal fade fd-modal fd-in" id="CheckInModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Quick Check-In</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-controller="CheckIn" asp-action="Create" method="post" class="modal-body">
+                @Html.AntiForgeryToken()
+                <div class="row g-4">
+                    <div class="col-lg-7">
+                        <table class="table align-middle fd-table">
+                            <thead><tr><th>Room</th><th>Type</th><th>Rate</th><th>Availability</th></tr></thead>
+                            <tbody>
+                                @foreach (var r in Model.Rooms)
+                                {
+                                    var booked = Model.BookedFrom.TryGetValue(r.room_id, out var from);
+                                    var reservedToday = booked && from.Date <= DateTime.Today;
+                                    var free = r.status == "Ready" && !reservedToday;
+
+                                    <tr class="@(free ? "" : "fd-off")">
+                                        <td>
+                                            <input type="radio" class="fd-radio" id="room-@r.room_id" name="RoomId" value="@r.room_id" disabled="@(!free)" required />
+                                            <label class="fd-room" for="room-@r.room_id">@r.room_number</label>
+                                        </td>
+                                        <td>@r.RoomType?.type_name, up to @r.RoomType?.max_occupancy</td>
+                                        <td>₱@r.RoomType?.base_rate.ToString("N0") / night</td>
+                                        <td class="fw-semibold">@(r.status != "Ready" ? r.status : reservedToday ? "Reserved today" : booked ? "Free until " + from.ToString("MMM d") : "Available")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="col-lg-5">
+                        <div class="row g-2">
+                            <label class="col-6">First name <input name="FirstName" class="form-control" required /></label>
+                            <label class="col-6">Last name <input name="LastName" class="form-control" required /></label>
+                            <label class="col-6">Contact number <input name="ContactNumber" class="form-control" required /></label>
+                            <label class="col-6">Email <input name="Email" type="email" class="form-control" required /></label>
+                            <label class="col-12">Address <input name="Address" class="form-control" required /></label>
+                            <label class="col-6">Check-out date <input name="CheckOutDate" type="date" class="form-control" min="@DateTime.Today.AddDays(1).ToString("yyyy-MM-dd")" required /></label>
+                            <label class="col-6">Guests <input name="Guests" type="number" class="form-control" min="1" value="1" required /></label>
+                            <label class="col-6">
+                                Payment method
+                                <select name="PaymentMethod" class="form-select"><option>Cash</option><option>Card</option><option>Bank Transfer</option></select>
+                            </label>
+                            <label class="col-6">Amount paid (₱) <input name="AmountPaid" type="number" class="form-control" min="0" step="0.01" value="0" required /></label>
+                            <label class="col-12"><input type="checkbox" required /> I checked the guest's valid ID</label>
+                        </div>
+                        <button type="submit" class="fd-submit">Confirm check-in</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
