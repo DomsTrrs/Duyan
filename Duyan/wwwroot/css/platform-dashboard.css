@@ -103,12 +103,11 @@
 /* ---------- Main grid ---------- */
 
 .pd-grid {
-    --pd-offset: 24rem;
+    height: max(26rem, calc(100dvh - var(--pd-offset, 27rem)));
     display: grid;
     grid-template-columns: minmax(0, 1fr) 320px;
     grid-template-rows: minmax(0, 1fr);
     gap: 1.5rem;
-    height: max(26rem, calc(100vh - var(--pd-offset)));
 }
 
     .pd-grid > .card {
