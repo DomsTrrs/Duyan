@@ -1,24 +1,15 @@
-﻿@model Duyan.Models.ViewModels.RoomManagementViewModel
-
-@functions {
-    // "Under Maintenance" -> "under-maintenance" (used for the status badge colour)
-    static string StatusClass(string? s) =>
-        (s ?? "").Trim().ToLowerInvariant().Replace(" ", "-").Replace("_", "-");
-
-    static bool Is(string? status, string expected) =>
-        string.Equals((status ?? "").Replace(" ", "").Replace("_", ""), expected, StringComparison.OrdinalIgnoreCase);
-}
+﻿@model Duyan.Models.ViewModels.HotelManagerDashboardViewModel
 
 @{
     ViewData["Title"] = "Dashboard";
     Layout = "_Layout";
 
     var totalRooms = Model.Rooms.Count();
-    var occupiedRooms = Model.Rooms.Count(r => Is(r.status, "Occupied"));
+    var occupiedRooms = Model.Rooms.Count(r => r.status == "Occupied");
     var emptyRooms = totalRooms - occupiedRooms;
     var occupancyPct = totalRooms > 0 ? (int)Math.Round(occupiedRooms * 100.0 / totalRooms) : 0;
 
-    var readyRooms = Model.Rooms.Where(r => Is(r.status, "Ready")).ToList();
+    var readyRooms = Model.Rooms.Where(r => r.status == "Ready").ToList();
     var readyByType = readyRooms
         .GroupBy(r => r.RoomType?.type_name ?? "Other")
         .OrderBy(g => g.Key)
@@ -27,8 +18,10 @@
 
 <link rel="stylesheet" href="~/css/Pages.css" asp-append-version="true" />
 <link rel="stylesheet" href="~/css/hotelmanager-dashboard.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/frontdesk-modal.css" asp-append-version="true" />
 
-<div class="hd">
+<div class="duyan-panel">
+    <div class="hd">
 
     <!-- Header -->
     <div class="hd-header">
@@ -82,16 +75,16 @@
         </div>
     </div>
 
-    <!-- Scoreboard + Quick actions -->
-    <div class="hd-row hd-row--wide-left">
+        <!-- Scoreboard + Quick actions -->
+        <div class="hd-row hd-row--wide-left">
 
-        <div class="card">
-            <div class="card-header hd-card-head">
-                <h5><i class="bi bi-bar-chart-line"></i> The Daily Scoreboard</h5>
-                <a href="#" class="hd-link">View Details <i class="bi bi-arrow-right"></i></a>
-            </div>
-            <div class="card-body">
-                <div class="hd-score">
+            <div class="card">
+                <div class="card-header hd-card-head">
+                    <h5><i class="bi bi-bar-chart-line"></i> The Daily Scoreboard</h5>
+                    <a href="#" class="hd-link">View Details <i class="bi bi-arrow-right"></i></a>
+                </div>
+                <div class="card-body">
+                    <div class="hd-score">
 
                     <!-- Occupancy donut (live from rooms) -->
                     <div>
@@ -149,31 +142,31 @@
             </div>
         </div>
 
-        <div class="card">
-            <div class="card-header hd-card-head">
-                <h5><i class="bi bi-door-open"></i> Quick Check-In / Check-Out</h5>
-            </div>
-            <div class="card-body">
-                <div class="hd-quick-grid">
-                    <a href="#" class="hd-quick hd-quick--in">
-                        <i class="bi bi-person-plus"></i>
-                        <strong>Quick<br>Check-In</strong>
-                        <span>Assign Room • Scan ID • Pay</span>
-                        <em class="hd-go"><i class="bi bi-chevron-right"></i></em>
-                    </a>
-                    <a href="#" class="hd-quick hd-quick--out">
-                        <i class="bi bi-box-arrow-right"></i>
-                        <strong>Quick<br>Check-Out</strong>
-                        <span>Process Payment</span>
-                        <em class="hd-go"><i class="bi bi-chevron-right"></i></em>
-                    </a>
+            <div class="card">
+                <div class="card-header hd-card-head">
+                    <h5><i class="bi bi-door-open"></i> Quick Check-In / Check-Out</h5>
+                </div>
+                <div class="card-body">
+                    <div class="hd-quick-grid">
+                        <a href="#" class="hd-quick hd-quick--in" data-bs-toggle="modal" data-bs-target="#CheckInModal">
+                            <i class="bi bi-person-plus"></i>
+                            <strong>Quick<br>Check-In</strong>
+                            <span>Assign Room • Scan ID • Pay</span>
+                            <em class="hd-go"><i class="bi bi-chevron-right"></i></em>
+                        </a>
+                        <a href="#" class="hd-quick hd-quick--out" data-bs-toggle="modal" data-bs-target="#CheckOutModal">
+                            <i class="bi bi-box-arrow-right"></i>
+                            <strong>Quick<br>Check-Out</strong>
+                            <span>Process Payment</span>
+                            <em class="hd-go"><i class="bi bi-chevron-right"></i></em>
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
 
-    <!-- Walk-in + Rooms -->
-    <div class="hd-row hd-row--even">
+        <!-- Walk-in + Rooms -->
+        <div class="hd-row hd-row--even">
 
         <!-- Walk-in availability (live from rooms) -->
         <div class="card">
@@ -243,7 +236,7 @@
                                 <tr data-search="@search">
                                     <td class="fw-semibold">@r.room_number</td>
                                     <td>@(r.RoomType?.type_name ?? "-")</td>
-                                    <td><span class="hd-status @StatusClass(r.status)">@r.status</span></td>
+                                        <td><span class="hd-status">@r.status</span></td>
                                     <td>
                                         @if (r.RoomType != null)
                                         {
@@ -272,6 +265,9 @@
         </div>
     </div>
 </div>
+
+<partial name="CheckInModal" model="Model.CheckIn" />
+<partial name="CheckOutModal" model="Model.CheckOut" />
 
 <script>
     document.addEventListener('DOMContentLoaded', function () {

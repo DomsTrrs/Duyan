@@ -47,6 +47,47 @@ namespace Duyan.Controllers
                 return RedirectToAction("Login", "Account");
             var hid = hotelId.Value;
 
+            var model = new HotelManagerDashboardViewModel
+            {
+                Rooms = await _context.Room
+                    .Include(r => r.RoomType)
+                    .Where(r => r.hotel_id == hid)
+                    .OrderBy(r => r.room_number)
+                    .ToListAsync()
+            };
+
+            return View("HotelManagerDashboard", model);
+        }
+
+
+        // GET: HotelManager/StaffManagement
+        [HttpGet]
+        public async Task<IActionResult> StaffManagement()
+        {
+            var hotelId = await GetHotelIdAsync();
+            if (hotelId == null) return RedirectToAction("Login", "Account");
+            var hid = hotelId.Value;
+
+            var accounts = await _context.User
+                .Include(u => u.Hotel)
+                .Where(u => u.role == "Hotel Staff" && u.Hotel_id == hid)
+                .OrderBy(u => u.Last_name)
+                .ToListAsync();
+
+            return View(accounts);
+        }
+
+        // GET: HotelManager/RoomManagement
+        public async Task<IActionResult> RoomManagement()
+        {
+            if (!IsManager())
+                return RedirectToAction("Login", "Account");
+
+            var hotelId = await GetHotelIdAsync();
+            if (hotelId == null)
+                return RedirectToAction("Login", "Account");
+            var hid = hotelId.Value;
+
             var model = new RoomManagementViewModel
             {
                 RoomTypes = await _context.RoomType
@@ -60,7 +101,7 @@ namespace Duyan.Controllers
                     .ToListAsync()
             };
 
-            return View("HotelManagerDashboard", model);
+            return View(model);
         }
     }
 }

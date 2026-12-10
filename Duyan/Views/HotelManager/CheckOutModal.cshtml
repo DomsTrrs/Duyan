@@ -1,0 +1,68 @@
+﻿@model Duyan.Models.ViewModels.CheckOutViewModel
+
+<style>
+    @foreach (var s in Model.Stays)
+    {
+        <text>#CheckOutModal:has(#stay-@s.reservation_id:checked) .detail-@s.reservation_id { display: block; }</text>
+    }
+</style>
+
+<div class="modal fade fd-modal fd-out" id="CheckOutModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Quick Check-Out</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-controller="CheckOut" asp-action="Create" method="post" class="modal-body">
+                @Html.AntiForgeryToken()
+                <div class="row g-4">
+                    <div class="col-lg-7">
+                        <table class="table align-middle fd-table">
+                            <thead><tr><th>Room</th><th>Guest</th><th>Due out</th><th>Balance</th></tr></thead>
+                            <tbody>
+                            @foreach (var s in Model.Stays)
+                            {
+                                var balance = Model.Balances[s.reservation_id];
+                                <tr>
+                                    <td>
+                                        <input type="radio" class="fd-radio" id="stay-@s.reservation_id" name="ReservationId" value="@s.reservation_id" checked="@(s == Model.Stays[0])" required />
+                                        <label class="fd-room" for="stay-@s.reservation_id">@Model.RoomNumbers[s.room_id]</label>
+                                    </td>
+                                    <td>@Model.GuestNames.GetValueOrDefault(s.guest_id)</td>
+                                    <td>@s.check_out_date.ToString("MMM d")</td>
+                                    <td class="fw-semibold">@(balance > 0 ? "₱" + balance.ToString("N2") + " due" : "Fully paid")</td>
+                                </tr>
+                            }
+                            @if (!Model.Stays.Any())
+                            {
+                                <tr><td colspan="4" class="text-center text-muted">No checked-in guests yet</td></tr>
+                            }
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="col-lg-5">
+                        @foreach (var s in Model.Stays)
+                        {
+                            var balance = Model.Balances[s.reservation_id];
+                            <div class="fd-detail detail-@s.reservation_id">
+                                <h5>Room @Model.RoomNumbers[s.room_id], @Model.GuestNames.GetValueOrDefault(s.guest_id)</h5>
+                                <p class="mb-1">Total: ₱@s.total_cost.ToString("N2")</p>
+                                <p class="mb-1">Already paid: ₱@((s.total_cost - balance).ToString("N2"))</p>
+                                <p>Balance: ₱@balance.ToString("N2")</p>
+                                <p class="fd-note">@(balance > 0 ? "Collect the balance to check out." : "Balance settled.")</p>
+                            </div>
+                        }
+                        <div class="row g-2">
+                            <label class="col-6">Payment method
+                                <select name="Method" class="form-select"><option>Cash</option><option>Card</option><option>Bank Transfer</option></select>
+                            </label>
+                            <label class="col-6">Amount received (₱) <input name="Received" type="number" class="form-control" min="0" step="0.01" value="0" required /></label>
+                        </div>
+                        <button type="submit" class="fd-submit" disabled="@(!Model.Stays.Any())">Confirm check-out</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,200 @@
+﻿@model Duyan.Models.ViewModels.RoomManagementViewModel
+@using Duyan.Models
+
+@{
+    ViewData["Title"] = "Room Management";
+    Layout = "_Layout";
+}
+
+<link rel="stylesheet" href="~/css/Pages.css" asp-append-version="true" />
+
+<div class="duyan-panel">
+    <div class="mb-4">
+        <h1 class="h3 page-title mb-1">Room Management</h1>
+        <p class="text-muted mb-0">Add your room types first, then add the rooms that use them.</p>
+    </div>
+
+    @* ================= ROOM TYPES ================= *@
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white"><strong>Room Types</strong></div>
+
+        <div class="card-body">
+            <form asp-controller="RoomType" asp-action="Create" method="post">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-4">
+                        <label for="typeName" class="form-label">Type name</label>
+                        <input type="text" id="typeName" name="type_name" class="form-control"
+                               maxlength="100" placeholder="e.g. Deluxe Double" required />
+                    </div>
+                    <div class="col-md-3">
+                        <label for="typeRate" class="form-label">Base rate per night (₱)</label>
+                        <input type="number" id="typeRate" name="base_rate" class="form-control"
+                               min="0" step="0.01" required />
+                    </div>
+                    <div class="col-md-2">
+                        <label for="typeOccupancy" class="form-label">Max guests</label>
+                        <input type="number" id="typeOccupancy" name="max_occupancy" class="form-control"
+                               min="1" max="20" value="2" required />
+                    </div>
+                    <div class="col-md-3">
+                        <label for="typeAmenities" class="form-label">Amenities <span class="text-muted fw-normal">(optional)</span></label>
+                        <input type="text" id="typeAmenities" name="amenities" class="form-control"
+                               maxlength="500" placeholder="e.g. Air-conditioning, TV" />
+                    </div>
+                    <div class="col-md-9">
+                        <label for="typeDescription" class="form-label">Description <span class="text-muted fw-normal">(optional)</span></label>
+                        <input type="text" id="typeDescription" name="description" class="form-control" maxlength="500" />
+                    </div>
+                    <div class="col-md-3">
+                        <button type="submit" class="btn btn-primary btn-gradient w-100">
+                            <i class="bi bi-plus-lg me-1"></i>Add room type
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Type</th>
+                        <th>Description</th>
+                        <th>Rate / night</th>
+                        <th>Max guests</th>
+                        <th>Amenities</th>
+                        <th>Rooms</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.RoomTypes.Any())
+                    {
+                        <tr><td colspan="6" class="text-center text-muted py-4">No room types yet</td></tr>
+                    }
+                    else
+                    {
+                        foreach (var t in Model.RoomTypes)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@t.type_name</td>
+                                <td class="text-muted">@(string.IsNullOrWhiteSpace(t.description) ? "-" : t.description)</td>
+                                <td>₱@t.base_rate.ToString("N2")</td>
+                                <td>@t.max_occupancy</td>
+                                <td class="text-muted">@(string.IsNullOrWhiteSpace(t.amenities) ? "-" : t.amenities)</td>
+                                <td>@Model.Rooms.Count(r => r.room_type_id == t.room_type_id)</td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex gap-2">
+                                        <button type="button" class="icon-btn" title="Edit"
+                                                data-bs-toggle="modal" data-bs-target="#EditRoomTypeModal-@t.room_type_id">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                        <button type="button" class="icon-btn icon-btn-danger" title="Delete"
+                                                data-bs-toggle="modal" data-bs-target="#DeleteRoomTypeModal-@t.room_type_id">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    @* ================= ROOMS ================= *@
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white"><strong>Rooms</strong></div>
+
+        <div class="card-body">
+            @if (!Model.RoomTypes.Any())
+            {
+                <div class="text-muted">Add at least one room type above before adding rooms.</div>
+            }
+            else
+            {
+                <form asp-controller="Room" asp-action="Create" method="post">
+                    <div class="row g-3 align-items-end">
+                        <div class="col-md-3">
+                            <label for="roomNumber" class="form-label">Room number</label>
+                            <input type="text" id="roomNumber" name="room_number" class="form-control"
+                                   maxlength="20" placeholder="e.g. 101" required />
+                        </div>
+                        <div class="col-md-4">
+                            <label for="roomTypeId" class="form-label">Room type</label>
+                            <select id="roomTypeId" name="room_type_id" class="form-select" required>
+                                <option value="">Select a room type</option>
+                                @foreach (var t in Model.RoomTypes)
+                                {
+                                    <option value="@t.room_type_id">@t.type_name (₱@t.base_rate.ToString("N2"), up to @t.max_occupancy guests)</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label for="roomStatus" class="form-label">Status</label>
+                            <select id="roomStatus" name="status" class="form-select">
+                                @foreach (var s in RoomStatus.All)
+                                {
+                                    <option value="@s">@s</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <button type="submit" class="btn btn-primary btn-gradient w-100">
+                                <i class="bi bi-plus-lg me-1"></i>Add room
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            }
+        </div>
+
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Room no.</th>
+                        <th>Room type</th>
+                        <th>Capacity</th>
+                        <th>Rate / night</th>
+                        <th>Status</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Rooms.Any())
+                    {
+                        <tr><td colspan="6" class="text-center text-muted py-4">No rooms yet</td></tr>
+                    }
+                    else
+                    {
+                        foreach (var r in Model.Rooms)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@r.room_number</td>
+                                <td>@(r.RoomType?.type_name ?? "-")</td>
+                                <td>@(r.RoomType != null ? r.RoomType.max_occupancy + " guests" : "-")</td>
+                                <td>@(r.RoomType != null ? "₱" + r.RoomType.base_rate.ToString("N2") : "-")</td>
+                                <td><span class="badge text-bg-secondary">@r.status</span></td>  @* If for badge colors *@
+                                <td class="text-end">
+                                        <button type="button" class="icon-btn" title="Edit"
+                                                data-bs-toggle="modal" data-bs-target="#EditRoomModal-@r.room_id">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                        <button type="button" class="icon-btn icon-btn-danger" title="Delete"
+                                                data-bs-toggle="modal" data-bs-target="#DeleteRoomModal-@r.room_id">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<partial name="EditRoomTypeModal" model="Model" />
+<partial name="EditRoomModal" model="Model" />
+<partial name="DeleteRoomModal" model="Model" />
+<partial name="DeleteRoomTypeModal" model="Model" />
