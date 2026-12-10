@@ -13,7 +13,7 @@
 
         public required string email { get; set; }
 
-        public required int contact_number { get; set; }
+        public required string contact_number { get; set; }
 
         public required string address { get; set; }
 

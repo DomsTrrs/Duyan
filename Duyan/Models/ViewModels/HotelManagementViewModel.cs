@@ -2,6 +2,8 @@
 
 public class HotelManagementViewModel
 {
+    public IEnumerable<Duyan.Models.Room> Rooms { get; set; } = new List<Duyan.Models.Room>();
+
     [Required(ErrorMessage = "Hotel name is required.")]
     public string Hotel_name { get; set; } = string.Empty;
 

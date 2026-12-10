@@ -1,83 +1,48 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Duyan.Data;
+using Duyan.Models.ViewModels;
+using Duyan.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace Duyan.Controllers
 {
-    public class CheckInController : Controller
+    public class CheckInController : BaseController
     {
-        // GET: CheckInController
-        public ActionResult Index()
+        private readonly FrontDeskService _service;
+
+        public CheckInController(ApplicationDbContext context, FrontDeskService service) : base(context)
         {
-            return View();
+            _service = service;
         }
 
-        // GET: CheckInController/Details/5
-        public ActionResult Details(int id)
+        private async Task<int?> GetHotelIdAsync()
         {
-            return View();
+            var userId = HttpContext.Session.GetInt32("UserId");
+            var role = HttpContext.Session.GetString("Role");
+            if (userId == null || role != "Hotel Manager") return null;
+
+            return await _context.User
+                .Where(u => u.User_id == userId.Value)
+                .Select(u => (int?)u.Hotel_id)
+                .FirstOrDefaultAsync();
         }
 
-        // GET: CheckInController/Create
-        public ActionResult Create()
-        {
-            return View();
-        }
-
-        // POST: CheckInController/Create
+        // POST: CheckIn/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Create(IFormCollection collection)
+        public async Task<IActionResult> Create(CheckInViewModel model)
         {
-            try
-            {
-                return RedirectToAction(nameof(Index));
-            }
-            catch
-            {
-                return View();
-            }
-        }
+            var hotelId = await GetHotelIdAsync();
+            if (hotelId == null) return RedirectToAction("Login", "Account");
 
-        // GET: CheckInController/Edit/5
-        public ActionResult Edit(int id)
-        {
-            return View();
-        }
+            var error = ModelState.IsValid
+                ? await _service.CheckInAsync(hotelId.Value, model)
+                : ModelState.Values.SelectMany(v => v.Errors).First().ErrorMessage;
 
-        // POST: CheckInController/Edit/5
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public ActionResult Edit(int id, IFormCollection collection)
-        {
-            try
-            {
-                return RedirectToAction(nameof(Index));
-            }
-            catch
-            {
-                return View();
-            }
-        }
+            if (error != null) TempData["Error"] = error;
+            else TempData["Success"] = "Guest checked in successfully!";
 
-        // GET: CheckInController/Delete/5
-        public ActionResult Delete(int id)
-        {
-            return View();
-        }
-
-        // POST: CheckInController/Delete/5
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public ActionResult Delete(int id, IFormCollection collection)
-        {
-            try
-            {
-                return RedirectToAction(nameof(Index));
-            }
-            catch
-            {
-                return View();
-            }
+            return RedirectToAction("Dashboard", "HotelManager");
         }
     }
 }

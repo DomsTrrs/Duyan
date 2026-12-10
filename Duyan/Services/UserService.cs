@@ -4,7 +4,7 @@ using Duyan.Services.Interfaces;
 
 namespace Duyan.Services
 {
-    public class UserService : IUserService
+    public class UserService 
     {
 
     }

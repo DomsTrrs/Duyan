@@ -58,14 +58,19 @@ var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?
 
                 @if (currentRole == "Hotel Manager")
                 {
-                    <a class="nav-link @(currentController == "HotelManager" ? "active" : "")"
+                    <a class="nav-link @(currentAction == "Dashboard" ? "active" : "")"
                        asp-controller="HotelManager" asp-action="Dashboard">
                         <i class="bi bi-speedometer2 me-2"></i>Dashboard
                     </a>
 
-                    <a class="nav-link @(currentController == "Room" || currentController == "RoomType" ? "active" : "")"
-                       asp-controller="Room" asp-action="Index">
+                    <a class="nav-link @(currentAction == "RoomManagement" ? "active" : "")"
+                       asp-controller="Room" asp-action="RoomManagement">
                         <i class="bi bi-door-open me-2"></i>Room Management
+                    </a>
+
+                    <a class="nav-link @(currentAction == "StaffManagement" ? "active" : "")"
+                       asp-controller="HotelManager" asp-action="StaffManagement">
+                        <i class="bi bi-people me-2"></i>Staff Management
                     </a>
                 }
 

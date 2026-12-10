@@ -1,8 +1,10 @@
-﻿using Duyan.Data;
+﻿
+using Duyan.Data;
 using Duyan.Models;
 using Duyan.Models.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+
 
 namespace Duyan.Controllers
 {
@@ -48,6 +50,47 @@ namespace Duyan.Controllers
                 return RedirectToAction("Login", "Account");
             var hid = hotelId.Value;
 
+            var model = new HotelManagerDashboardViewModel
+            {
+                Rooms = await _context.Room
+                    .Include(r => r.RoomType)
+                    .Where(r => r.hotel_id == hid)
+                    .OrderBy(r => r.room_number)
+                    .ToListAsync()
+            };
+
+            return View("HotelManagerDashboard", model);
+        }
+
+
+        // GET: HotelManager/StaffManagement
+        [HttpGet]
+        public async Task<IActionResult> StaffManagement()
+        {
+            var hotelId = await GetHotelIdAsync();
+            if (hotelId == null) return RedirectToAction("Login", "Account");
+            var hid = hotelId.Value;
+
+            var accounts = await _context.User
+                .Include(u => u.Hotel)
+                .Where(u => u.role == "Hotel Staff" && u.Hotel_id == hid)
+                .OrderBy(u => u.Last_name)
+                .ToListAsync();
+
+            return View(accounts);
+        }
+
+        // GET: HotelManager/RoomManagement
+        public async Task<IActionResult> RoomManagement()
+        {
+            if (!IsManager())
+                return RedirectToAction("Login", "Account");
+
+            var hotelId = await GetHotelIdAsync();
+            if (hotelId == null)
+                return RedirectToAction("Login", "Account");
+            var hid = hotelId.Value;
+
             var today = DateTime.Today;
             var tomorrow = today.AddDays(1);
 
@@ -56,7 +99,7 @@ namespace Duyan.Controllers
             var payments = _context.Payment.Where(p =>
                 p.Reservation!.Room!.hotel_id == hid && p.payment_status == PaymentStatus.Paid);
 
-            var model = new HotelManagerDashboardViewModel
+            var model = new HotelManagerDashboardViewModel //check here for testing later
             {
                 RoomTypes = await _context.RoomType
                     .Where(t => t.hotel_id == hid)
@@ -71,16 +114,16 @@ namespace Duyan.Controllers
                 ArrivalsToday = await reservations.CountAsync(r =>
                     r.check_in_date >= today && r.check_in_date < tomorrow
                     && r.status != ReservationStatus.Cancelled),
+
                 DeparturesToday = await reservations.CountAsync(r =>
                     r.check_out_date >= today && r.check_out_date < tomorrow
                     && r.status != ReservationStatus.Cancelled),
 
                 CheckInsToday = await reservations.CountAsync(r =>
                     r.actual_check_in >= today && r.actual_check_in < tomorrow),
+
                 CheckOutsToday = await reservations.CountAsync(r =>
-                    r.actual_check_out >= today && r.actual_check_out < tomorrow),
-                CancellationsToday = await reservations.CountAsync(r =>
-                    r.cancelled_at >= today && r.cancelled_at < tomorrow)
+                    r.actual_check_out >= today && r.actual_check_out < tomorrow)
             };
 
             // Revenue for this week (Monday to Sunday)
@@ -105,7 +148,7 @@ namespace Duyan.Controllers
 
             model.RevenueToday = model.WeekRevenue[mondayOffset].Amount;
 
-            return View("HotelManagerDashboard", model);
+            return View(model);
         }
     }
 }

@@ -1,8 +1,11 @@
 ﻿using Duyan.Data;
 using Duyan.Models;
 using Duyan.Models.ViewModels;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+
 
 namespace Duyan.Controllers
 {
@@ -31,83 +34,154 @@ namespace Duyan.Controllers
                 .FirstOrDefaultAsync();
         }
 
+        private IActionResult BackToRoomManagement(string? error = null,string? success = null)
+        {
+            if (error != null)
+                TempData["Error"] = error;
+
+            if (success != null)
+                TempData["Success"] = success;
+
+            return RedirectToAction("RoomManagement", "HotelManager");
+        }
+
         // GET: Room  (the Room Management page)
         [HttpGet]
-        public async Task<IActionResult> Index()
+        public IActionResult RoomManagement()
         {
-            var hotelId = await GetHotelIdAsync();
-            if (hotelId == null) return RedirectToAction("Login", "Account");
-            var hid = hotelId.Value;
-
-            var vm = new RoomManagementViewModel
-            {
-                RoomTypes = await _context.RoomType
-                    .Where(t => t.hotel_id == hid)
-                    .OrderBy(t => t.type_name)
-                    .ToListAsync(),
-                Rooms = await _context.Room
-                    .Include(r => r.RoomType)
-                    .Where(r => r.hotel_id == hid)
-                    .OrderBy(r => r.room_number)
-                    .ToListAsync()
-            };
-
-            return View(vm);
+            return RedirectToAction("RoomManagement", "HotelManager");
         }
 
         // POST: Room/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(
-            [Bind("room_number,room_type_id,status")] Room model)
+        public async Task<IActionResult> Create(Room model)
         {
             var hotelId = await GetHotelIdAsync();
-            if (hotelId == null) return RedirectToAction("Login", "Account");
-            var hid = hotelId.Value;
 
-            if (!ModelState.IsValid || string.IsNullOrWhiteSpace(model.room_number))
-            {
-                TempData["Error"] = "Please fill in all required room details.";
-                return RedirectToAction(nameof(Index));
-            }
+            if (hotelId == null)
+                return RedirectToAction("Login", "Account");
 
+            if (!ModelState.IsValid)
+                return BackToRoomManagement(
+                    error: "Invalid room information. Please check your inputs.");
+
+            // Verify room type belongs to the logged-in hotel
+            var roomType = await _context.RoomType.FirstOrDefaultAsync(t =>
+                t.room_type_id == model.room_type_id &&
+                t.hotel_id == hotelId.Value);
+
+            if (roomType == null)
+                return BackToRoomManagement(
+                    error: "Please select a valid room type.");
+
+            var roomNumber = model.room_number.Trim();
+
+            // Check duplicate room number
+            bool exists = await _context.Room.AnyAsync(r =>
+                r.hotel_id == hotelId.Value &&
+                r.room_number.ToLower() == roomNumber.ToLower());
+
+            if (exists)
+                return BackToRoomManagement(
+                    error: "This room number already exists.");
+
+            // Validate room status
             if (!RoomStatus.All.Contains(model.status))
-            {
-                TempData["Error"] = "Invalid room status.";
-                return RedirectToAction(nameof(Index));
-            }
+                return BackToRoomManagement(
+                    error: "Please select a valid room status.");
 
-            var number = model.room_number.Trim();
+            model.hotel_id = hotelId.Value;
+            model.room_number = roomNumber;
 
-            // The room type must belong to this hotel
-            bool typeOk = await _context.RoomType
-                .AnyAsync(t => t.room_type_id == model.room_type_id && t.hotel_id == hid);
-            if (!typeOk)
-            {
-                TempData["Error"] = "Please choose a valid room type.";
-                return RedirectToAction(nameof(Index));
-            }
-
-            // Room number must be unique inside this hotel
-            bool numberTaken = await _context.Room
-                .AnyAsync(r => r.hotel_id == hid && r.room_number.ToLower() == number.ToLower());
-            if (numberTaken)
-            {
-                TempData["Error"] = $"Room {number} already exists.";
-                return RedirectToAction(nameof(Index));
-            }
-
-            _context.Room.Add(new Room
-            {
-                hotel_id = hid,
-                room_number = number,
-                room_type_id = model.room_type_id,
-                status = model.status
-            });
+            _context.Room.Add(model);
             await _context.SaveChangesAsync();
 
-            TempData["Success"] = $"Room {number} was added.";
-            return RedirectToAction(nameof(Index));
+            return BackToRoomManagement(success: "Room created successfully!");
+        }
+
+        // EDIT ROOM
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(Room model)
+        {
+            var hotelId = await GetHotelIdAsync();
+
+            if (hotelId == null)
+                return RedirectToAction("Login", "Account");
+
+            if (!ModelState.IsValid)
+                return BackToRoomManagement(
+                    error: "Invalid room information.");
+
+            var room = await _context.Room.FirstOrDefaultAsync(r =>
+                r.room_id == model.room_id &&
+                r.hotel_id == hotelId.Value);
+
+            if (room == null)
+                return BackToRoomManagement(
+                    error: "Room not found.");
+
+            // Verify selected room type belongs to this hotel
+            var roomType = await _context.RoomType.FirstOrDefaultAsync(t =>
+                t.room_type_id == model.room_type_id &&
+                t.hotel_id == hotelId.Value);
+
+            if (roomType == null)
+                return BackToRoomManagement(
+                    error: "Please select a valid room type.");
+
+            var roomNumber = model.room_number.Trim();
+
+            // Check duplicate room number
+            bool duplicate = await _context.Room.AnyAsync(r =>
+                r.hotel_id == hotelId.Value &&
+                r.room_id != model.room_id &&
+                r.room_number.ToLower() == roomNumber.ToLower());
+
+            if (duplicate)
+                return BackToRoomManagement(
+                    error: "Another room already uses this room number.");
+
+            if (!RoomStatus.All.Contains(model.status))
+                return BackToRoomManagement(
+                    error: "Please select a valid room status.");
+
+            room.room_number = roomNumber;
+            room.room_type_id = model.room_type_id;
+            room.status = model.status;
+
+            await _context.SaveChangesAsync();
+
+            return BackToRoomManagement(
+                success: "Room updated successfully!");
+        }
+
+        // DELETE ROOM
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var hotelId = await GetHotelIdAsync();
+
+            if (hotelId == null)
+                return RedirectToAction("Login", "Account");
+
+            var room = await _context.Room.FirstOrDefaultAsync(r =>
+                r.room_id == id &&
+                r.hotel_id == hotelId.Value);
+
+            if (room == null)
+                return BackToRoomManagement(
+                    error: "Room not found.");
+
+            var deletedRoomNumber = room.room_number;
+
+            _context.Room.Remove(room);
+            await _context.SaveChangesAsync();
+
+            return BackToRoomManagement(
+                success: "Room deleted successfully!");
         }
     }
 }
