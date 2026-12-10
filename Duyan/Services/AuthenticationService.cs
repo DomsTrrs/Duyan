@@ -40,3 +40,9 @@ namespace Duyan.Services
 
     }
 }
+
+
+/*if (password != user.Password_hash)
+{
+    return null;
+}*/

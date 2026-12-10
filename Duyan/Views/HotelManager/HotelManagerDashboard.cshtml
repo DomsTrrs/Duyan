@@ -3,6 +3,17 @@
 @{
     ViewData["Title"] = "Dashboard";
     Layout = "_Layout";
+
+    var totalRooms = Model.Rooms.Count();
+    var occupiedRooms = Model.Rooms.Count(r => r.status == "Occupied");
+    var emptyRooms = totalRooms - occupiedRooms;
+    var occupancyPct = totalRooms > 0 ? (int)Math.Round(occupiedRooms * 100.0 / totalRooms) : 0;
+
+    var readyRooms = Model.Rooms.Where(r => r.status == "Ready").ToList();
+    var readyByType = readyRooms
+        .GroupBy(r => r.RoomType?.type_name ?? "Other")
+        .OrderBy(g => g.Key)
+        .ToList();
 }
 
 <link rel="stylesheet" href="~/css/Pages.css" asp-append-version="true" />
@@ -12,59 +23,57 @@
 <div class="duyan-panel">
     <div class="hd">
 
-        <!-- Header -->
-        <div class="hd-header">
-            <div>
-                <h1 class="page-title mb-1">Welcome, Manager!</h1>
-                <p class="hd-sub">Here's what's happening at your hotel today.</p>
+    <!-- Header -->
+    <div class="hd-header">
+        <div>
+            <h1 class="page-title mb-1">Welcome, Manager!</h1>
+            <p class="hd-sub">Here's what's happening at your hotel today.</p>
+        </div>
+        <div class="hd-date"><i class="bi bi-calendar3"></i> @DateTime.Now.ToString("MMM d, yyyy")</div>
+    </div>
+
+    <!-- Summary cards -->
+    <div class="hd-stats">
+        <div class="card hd-stat">
+            <span class="stat-icon"><i class="bi bi-building"></i></span>
+            <div class="hd-stat-body">
+                <div class="hd-label">Occupancy Rate</div>
+                <div class="stat-value">@occupancyPct%</div>
+                <div class="hd-meta">@occupiedRooms / @totalRooms Rooms</div>
             </div>
-            <div class="hd-date"><i class="bi bi-calendar3"></i> Dec 8, 2026</div>
         </div>
 
-        <!-- Summary cards -->
-        <div class="hd-stats">
-            <div class="card hd-stat">
-                <span class="stat-icon"><i class="bi bi-building"></i></span>
-                <div class="hd-stat-body">
-                    <div class="hd-label">Occupancy Rate</div>
-                    <div class="stat-value">78%</div>
-                    <div class="hd-meta">78 / 100 Rooms <span class="hd-trend up"><i class="bi bi-caret-up-fill"></i> +5%</span></div>
-                </div>
+        <div class="card hd-stat">
+            <span class="stat-icon"><i class="bi bi-cash-coin"></i></span>
+            <div class="hd-stat-body">
+                <div class="hd-label">Today's Revenue</div>
+                <div class="stat-value">₱0.00</div>
             </div>
+        </div>
 
-            <div class="card hd-stat">
-                <span class="stat-icon"><i class="bi bi-cash-coin"></i></span>
-                <div class="hd-stat-body">
-                    <div class="hd-label">Today's Revenue</div>
-                    <div class="stat-value">₱125,500</div>
-                    <div class="hd-meta"><span class="hd-trend up"><i class="bi bi-caret-up-fill"></i> +12%</span> vs yesterday</div>
+        <div class="card hd-stat">
+            <span class="stat-icon"><i class="bi bi-people"></i></span>
+            <div class="hd-stat-body hd-split">
+                <div>
+                    <div class="hd-label">Arrivals</div>
+                    <div class="stat-value">0</div>
                 </div>
-            </div>
-
-            <div class="card hd-stat">
-                <span class="stat-icon"><i class="bi bi-people"></i></span>
-                <div class="hd-stat-body hd-split">
-                    <div>
-                        <div class="hd-label">Arrivals</div>
-                        <div class="stat-value">24</div>
-                    </div>
-                    <div class="hd-divider"></div>
-                    <div>
-                        <div class="hd-label">Departures</div>
-                        <div class="stat-value">20</div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="card hd-stat">
-                <span class="stat-icon hd-icon-danger"><i class="bi bi-x-circle"></i></span>
-                <div class="hd-stat-body">
-                    <div class="hd-label">Cancellations</div>
-                    <div class="stat-value">2</div>
-                    <div class="hd-meta"><span class="hd-trend down"><i class="bi bi-caret-down-fill"></i> -1%</span> vs yesterday</div>
+                <div class="hd-divider"></div>
+                <div>
+                    <div class="hd-label">Departures</div>
+                    <div class="stat-value">0</div>
                 </div>
             </div>
         </div>
+
+        <div class="card hd-stat">
+            <span class="stat-icon hd-icon-danger"><i class="bi bi-x-circle"></i></span>
+            <div class="hd-stat-body">
+                <div class="hd-label">Cancellations</div>
+                <div class="stat-value">0</div>
+            </div>
+        </div>
+    </div>
 
         <!-- Scoreboard + Quick actions -->
         <div class="hd-row hd-row--wide-left">
@@ -77,81 +86,61 @@
                 <div class="card-body">
                     <div class="hd-score">
 
-                        <!-- Occupancy donut -->
-                        <div>
-                            <div class="hd-subtitle">Hotel Occupancy</div>
-                            <div class="hd-occupancy">
-                                <div class="hd-donut" style="--p:78">
-                                    <div class="hd-donut-text"><strong>78%</strong><span>Occupied</span></div>
-                                </div>
-                                <ul class="hd-legend">
-                                    <li><i class="dot dot-occ"></i> Occupied <strong>78</strong></li>
-                                    <li><i class="dot dot-empty"></i> Empty <strong>22</strong></li>
-                                </ul>
+                    <!-- Occupancy donut (live from rooms) -->
+                    <div>
+                        <div class="hd-subtitle">Hotel Occupancy</div>
+                        <div class="hd-occupancy">
+                            <div class="hd-donut" style="--p:@occupancyPct">
+                                <div class="hd-donut-text"><strong>@occupancyPct%</strong><span>Occupied</span></div>
                             </div>
-                        </div>
-
-                        <!-- Revenue chart -->
-                        <div>
-                            <div class="hd-subtitle">
-                                Revenue Overview
-                                <span class="hd-badge hd-badge--ok">On Track <i class="bi bi-check2"></i></span>
-                            </div>
-                            <svg class="hd-chart" viewBox="0 0 380 152" role="img" aria-label="Revenue this week">
-                                <defs>
-                                    <linearGradient id="hdArea" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="0" stop-color="#2E8F85" stop-opacity=".35" />
-                                        <stop offset="1" stop-color="#2E8F85" stop-opacity="0" />
-                                    </linearGradient>
-                                </defs>
-                                <g class="hd-grid-lines">
-                                    <line x1="44" y1="10" x2="372" y2="10" />
-                                    <line x1="44" y1="50" x2="372" y2="50" />
-                                    <line x1="44" y1="90" x2="372" y2="90" />
-                                    <line x1="44" y1="130" x2="372" y2="130" />
-                                </g>
-                                <g class="hd-axis">
-                                    <text x="38" y="14" text-anchor="end">₱150k</text>
-                                    <text x="38" y="54" text-anchor="end">₱100k</text>
-                                    <text x="38" y="94" text-anchor="end">₱50k</text>
-                                    <text x="38" y="134" text-anchor="end">₱0</text>
-                                    <text x="56" y="148" text-anchor="middle">Mon</text>
-                                    <text x="106" y="148" text-anchor="middle">Tue</text>
-                                    <text x="156" y="148" text-anchor="middle">Wed</text>
-                                    <text x="206" y="148" text-anchor="middle">Thu</text>
-                                    <text x="256" y="148" text-anchor="middle">Fri</text>
-                                    <text x="306" y="148" text-anchor="middle">Sat</text>
-                                    <text x="356" y="148" text-anchor="middle">Sun</text>
-                                </g>
-                                <path d="M56,90 L106,74 L156,70 L206,54 L256,50 L306,46 L356,30 L356,130 L56,130 Z" fill="url(#hdArea)" />
-                                <polyline points="56,90 106,74 156,70 206,54 256,50 306,46 356,30" class="hd-line" />
-                                <g class="hd-points">
-                                    <circle cx="56" cy="90" r="4" /><circle cx="106" cy="74" r="4" />
-                                    <circle cx="156" cy="70" r="4" /><circle cx="206" cy="54" r="4" />
-                                    <circle cx="256" cy="50" r="4" /><circle cx="306" cy="46" r="4" />
-                                    <circle cx="356" cy="30" r="4" />
-                                </g>
-                            </svg>
+                            <ul class="hd-legend">
+                                <li><i class="dot dot-occ"></i> Occupied <strong>@occupiedRooms</strong></li>
+                                <li><i class="dot dot-empty"></i> Empty <strong>@emptyRooms</strong></li>
+                            </ul>
                         </div>
                     </div>
 
-                    <!-- Mini stats -->
-                    <div class="hd-mini">
-                        <div class="hd-mini-item">
-                            <span class="hd-mini-icon in"><i class="bi bi-arrow-right"></i></span>
-                            <div><div class="hd-label">Check-ins</div><div class="hd-mini-value">24</div></div>
-                        </div>
-                        <div class="hd-mini-item">
-                            <span class="hd-mini-icon out"><i class="bi bi-arrow-right"></i></span>
-                            <div><div class="hd-label">Check-outs</div><div class="hd-mini-value">20</div></div>
-                        </div>
-                        <div class="hd-mini-item">
-                            <span class="hd-mini-icon cancel"><i class="bi bi-x-lg"></i></span>
-                            <div><div class="hd-label">Cancellations</div><div class="hd-mini-value">2</div></div>
-                        </div>
+                    <!-- Revenue chart (empty until payments exist) -->
+                    <div>
+                        <div class="hd-subtitle">Revenue Overview</div>
+                        <svg class="hd-chart" viewBox="0 0 380 152" role="img" aria-label="Revenue this week (no data yet)">
+                            <g class="hd-grid-lines">
+                                <line x1="20" y1="10" x2="372" y2="10" />
+                                <line x1="20" y1="50" x2="372" y2="50" />
+                                <line x1="20" y1="90" x2="372" y2="90" />
+                                <line x1="20" y1="130" x2="372" y2="130" />
+                            </g>
+                            <g class="hd-axis">
+                                <text x="40" y="148" text-anchor="middle">Mon</text>
+                                <text x="92" y="148" text-anchor="middle">Tue</text>
+                                <text x="144" y="148" text-anchor="middle">Wed</text>
+                                <text x="196" y="148" text-anchor="middle">Thu</text>
+                                <text x="248" y="148" text-anchor="middle">Fri</text>
+                                <text x="300" y="148" text-anchor="middle">Sat</text>
+                                <text x="352" y="148" text-anchor="middle">Sun</text>
+                                <text x="196" y="74" text-anchor="middle" class="hd-chart-empty">No revenue data yet</text>
+                            </g>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Mini stats -->
+                <div class="hd-mini">
+                    <div class="hd-mini-item">
+                        <span class="hd-mini-icon in"><i class="bi bi-arrow-right"></i></span>
+                        <div><div class="hd-label">Check-ins</div><div class="hd-mini-value">0</div></div>
+                    </div>
+                    <div class="hd-mini-item">
+                        <span class="hd-mini-icon out"><i class="bi bi-arrow-right"></i></span>
+                        <div><div class="hd-label">Check-outs</div><div class="hd-mini-value">0</div></div>
+                    </div>
+                    <div class="hd-mini-item">
+                        <span class="hd-mini-icon cancel"><i class="bi bi-x-lg"></i></span>
+                        <div><div class="hd-label">Cancellations</div><div class="hd-mini-value">0</div></div>
                     </div>
                 </div>
             </div>
+        </div>
 
             <div class="card">
                 <div class="card-header hd-card-head">
@@ -179,96 +168,123 @@
         <!-- Walk-in + Rooms -->
         <div class="hd-row hd-row--even">
 
-            <div class="card">
-                <div class="card-header hd-card-head">
-                    <h5><i class="bi bi-person-walking"></i> Walk-In Availability</h5>
-                    <a href="#" class="hd-link">View Rooms <i class="bi bi-arrow-right"></i></a>
+        <!-- Walk-in availability (live from rooms) -->
+        <div class="card">
+            <div class="card-header hd-card-head">
+                <h5><i class="bi bi-person-walking"></i> Walk-In Availability</h5>
+                <a asp-controller="Room" asp-action="Index" class="hd-link">View Rooms <i class="bi bi-arrow-right"></i></a>
+            </div>
+            <div class="card-body">
+                <div class="hd-walkin">
+                    <span class="hd-check @(readyRooms.Count == 0 ? "hd-check--none" : "")">
+                        <i class="bi @(readyRooms.Count == 0 ? "bi-dash-lg" : "bi-check-lg")"></i>
+                    </span>
+                    <div>
+                        <div class="hd-walkin-count @(readyRooms.Count == 0 ? "hd-walkin-count--none" : "")"><strong>@readyRooms.Count</strong> Room@(readyRooms.Count == 1 ? "" : "s") Available</div>
+                        <div class="hd-sub-dark">Ready for walk-in guests</div>
+                    </div>
                 </div>
-                <div class="card-body">
-                    <div class="hd-walkin">
-                        <span class="hd-check"><i class="bi bi-check-lg"></i></span>
-                        <div>
-                            <div class="hd-walkin-count"><strong>6</strong> Rooms Available</div>
-                            <div class="hd-sub-dark">Ready for walk-in guests</div>
-                        </div>
-                    </div>
+
+                @if (readyByType.Any())
+                {
                     <div class="hd-types">
-                        <div class="hd-type"><i class="bi bi-door-closed"></i><strong>Deluxe</strong><span>(2)</span></div>
-                        <div class="hd-type"><i class="bi bi-door-closed"></i><strong>Suite</strong><span>(1)</span></div>
-                        <div class="hd-type"><i class="bi bi-door-closed"></i><strong>Standard</strong><span>(3)</span></div>
+                        @foreach (var g in readyByType)
+                        {
+                            <div class="hd-type"><i class="bi bi-door-closed"></i><strong>@g.Key</strong><span>(@g.Count())</span></div>
+                        }
                     </div>
+                }
+            </div>
+        </div>
+
+        <!-- Rooms list (live from Room Management) -->
+        <div class="card">
+            <div class="card-header hd-card-head">
+                <h5><i class="bi bi-door-closed"></i> Rooms <span class="hd-count">@totalRooms</span></h5>
+                <div class="hd-search">
+                    <i class="bi bi-search"></i>
+                    <input type="text" id="roomSearch" class="form-control" placeholder="Search rooms..." />
                 </div>
             </div>
-
-            <div class="card">
-                <div class="card-header hd-card-head">
-                    <h5><i class="bi bi-door-closed"></i> Rooms</h5>
-                    <div class="hd-search">
-                        <i class="bi bi-search"></i>
-                        <input type="text" class="form-control" placeholder="Search rooms..." />
-                    </div>
-                </div>
-                <div class="hd-table-scroll">
-                    <table class="table hd-table align-middle mb-0">
-                        <thead>
+            <div class="hd-table-scroll">
+                <table class="table hd-table align-middle mb-0" id="roomsTable">
+                    <thead>
+                        <tr>
+                            <th>Room #</th>
+                            <th>Room Type</th>
+                            <th>Status</th>
+                            <th>Max Guests</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Rooms.Any())
+                        {
                             <tr>
-                                <th>Room #</th>
-                                <th>Room Type</th>
-                                <th>Status</th>
-                                <th>Guest</th>
-                                <th class="text-end">Actions</th>
+                                <td colspan="5" class="hd-empty">
+                                    <i class="bi bi-door-closed"></i>
+                                    <strong>No rooms yet</strong>
+                                    <span>Rooms you add in Room Management will show up here.</span>
+                                </td>
                             </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td>101</td>
-                                <td>Deluxe</td>
-                                <td><span class="hd-status arriving">Arriving</span></td>
-                                <td>Garcia, Miguel</td>
-                                <td class="text-end"><a href="#" class="hd-view">View</a></td>
+                        }
+                        else
+                        {
+                            foreach (var r in Model.Rooms)
+                            {
+                                var search = $"{r.room_number} {r.RoomType?.type_name} {r.status}".ToLowerInvariant();
+                                <tr data-search="@search">
+                                    <td class="fw-semibold">@r.room_number</td>
+                                    <td>@(r.RoomType?.type_name ?? "-")</td>
+                                        <td><span class="hd-status">@r.status</span></td>
+                                    <td>
+                                        @if (r.RoomType != null)
+                                        {
+                                            <i class="bi bi-people hd-guest-icon"></i>
+                                            @r.RoomType.max_occupancy
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">-</span>
+                                        }
+                                    </td>
+                                    <td class="text-end"><a asp-controller="Room" asp-action="Index" class="hd-view">View</a></td>
+                                </tr>
+                            }
+                            <tr id="roomsNoMatch" style="display:none">
+                                <td colspan="5" class="hd-empty">
+                                    <i class="bi bi-search"></i>
+                                    <strong>No matching rooms</strong>
+                                    <span>Try a different room number, type or status.</span>
+                                </td>
                             </tr>
-                            <tr>
-                                <td>102</td>
-                                <td>Deluxe</td>
-                                <td><span class="hd-status occupied">Occupied</span></td>
-                                <td>Santos, Ana</td>
-                                <td class="text-end"><a href="#" class="hd-view">View</a></td>
-                            </tr>
-                            <tr>
-                                <td>103</td>
-                                <td>Standard</td>
-                                <td><span class="hd-status arriving">Arriving</span></td>
-                                <td>Dela Cruz, Paolo</td>
-                                <td class="text-end"><a href="#" class="hd-view">View</a></td>
-                            </tr>
-                            <tr>
-                                <td>104</td>
-                                <td>Standard</td>
-                                <td><span class="hd-status clean">Clean</span></td>
-                                <td>—</td>
-                                <td class="text-end"><a href="#" class="hd-view">View</a></td>
-                            </tr>
-                            <tr>
-                                <td>105</td>
-                                <td>Suite</td>
-                                <td><span class="hd-status occupied">Occupied</span></td>
-                                <td>Reyes, Maria</td>
-                                <td class="text-end"><a href="#" class="hd-view">View</a></td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
+                        }
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>
 </div>
 
-<!-- Quick Check-In / Check-Out modal -->
-<div class="modal fade" id="frontDeskModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-        <div class="modal-content"></div>
-    </div>
-</div>
-
 <partial name="CheckInModal" model="Model.CheckIn" />
 <partial name="CheckOutModal" model="Model.CheckOut" />
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var input = document.getElementById('roomSearch');
+        var rows = document.querySelectorAll('#roomsTable tbody tr[data-search]');
+        var none = document.getElementById('roomsNoMatch');
+        if (!input) return;
+
+        input.addEventListener('input', function () {
+            var q = input.value.trim().toLowerCase();
+            var shown = 0;
+            rows.forEach(function (r) {
+                var match = r.dataset.search.indexOf(q) !== -1;
+                r.style.display = match ? '' : 'none';
+                if (match) shown++;
+            });
+            if (none) none.style.display = shown ? 'none' : '';
+        });
+    });
+</script>

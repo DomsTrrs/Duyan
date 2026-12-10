@@ -1,30 +1,183 @@
-﻿/* Platform Admin dashboard only. Load after Pages.css. */
+﻿/* =========================================================
+   DUYAN - PLATFORM ADMIN DASHBOARD (design 2)
+   Visual styling only. Load after Pages.css.
+   ========================================================= */
 
-/* ---------- Layout ---------- */
+/* ---------- Summary tiles: compact, icon beside the number ---------- */
+
+.stat-card {
+    --tile: #2E8F85;
+    --tile-bg: #DDF1EE;
+    transition: transform .25s ease, box-shadow .25s ease !important;
+}
+
+    /* colored edge on the left */
+    .stat-card::before {
+        content: "";
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 6px;
+        background: var(--tile);
+    }
+
+    .stat-card .card-body {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        grid-template-rows: 1fr 1fr;
+        column-gap: 1rem;
+        align-items: center;
+        padding: 1rem 1.25rem 1rem 1.6rem;
+    }
+
+    .stat-card .stat-icon {
+        grid-row: 1 / 3;
+        width: 54px;
+        height: 54px;
+        margin: 0;
+        border-radius: 50%;
+        font-size: 1.4rem;
+        background: var(--tile-bg);
+        color: var(--tile);
+    }
+
+    .stat-card .text-muted {
+        align-self: end;
+        font-size: .82rem !important;
+        font-weight: 700;
+        letter-spacing: .02em;
+    }
+
+    .stat-card .stat-value {
+        align-self: start;
+        font-size: 2.1rem;
+        letter-spacing: -.03em;
+    }
+
+.card.stat-card:hover {
+    transform: translateY(-4px) !important;
+    box-shadow: 0 18px 38px rgba(0, 0, 0, .3) !important;
+}
+
+.row > .col:nth-child(2) .stat-card {
+    --tile: #2F9E5F;
+    --tile-bg: #D9F1E3;
+}
+
+.row > .col:nth-child(3) .stat-card {
+    --tile: #D9772B;
+    --tile-bg: #FBE6D5;
+}
+
+.row > .col:nth-child(4) .stat-card {
+    --tile: #3F73CF;
+    --tile-bg: #DDE8FA;
+}
+
+.row > .col:nth-child(5) .stat-card {
+    --tile: #7C57C9;
+    --tile-bg: #E8DFF8;
+}
+
+/* first tile: dark teal with white text */
+.card.stat-card.stat-card-accent {
+    background: linear-gradient(135deg, #0F5A55 0%, #23988C 100%) !important;
+}
+
+.stat-card-accent::before {
+    background: #9BE3DA;
+}
+
+.card.stat-card-accent .text-muted {
+    color: rgba(255, 255, 255, .85) !important;
+}
+
+.stat-card-accent .stat-value {
+    color: #FFFFFF;
+}
+
+.stat-card-accent .stat-icon {
+    background: rgba(255, 255, 255, .18);
+    color: #FFFFFF;
+}
+
+/* ---------- Main grid ---------- */
+
 .pd-grid {
-    --pd-offset: 27rem; /* lower = taller cards */
+    height: max(26rem, calc(100dvh - var(--pd-offset, 27rem)));
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 300px;
+    grid-template-columns: minmax(0, 1fr) 320px;
     grid-template-rows: minmax(0, 1fr);
     gap: 1.5rem;
-    height: max(26rem, calc(100vh - var(--pd-offset)));
 }
 
     .pd-grid > .card {
         min-width: 0;
         min-height: 0;
+        display: flex;
+        flex-direction: column;
+    }
+
+        /* dark header band */
+        .pd-grid > .card > .card-header {
+            flex: 0 0 auto;
+            display: flex;
+            align-items: center !important;
+            gap: .75rem;
+            padding: 1rem 1.5rem;
+            background: linear-gradient(135deg, #0E3B3A 0%, #17625C 100%) !important;
+            border-bottom: 0 !important;
+        }
+
+            .pd-grid > .card > .card-header::before {
+                font-family: "bootstrap-icons";
+                flex: 0 0 auto;
+                font-size: 1.15rem;
+                line-height: 1;
+                color: #9BE3DA;
+            }
+
+    .pd-grid > .accounts-card > .card-header::before {
+        content: "\f4d0";
+    }
+
+    .pd-grid > .pd-activity > .card-header::before {
+        content: "\f292";
+    }
+
+    .pd-grid .card-header h5,
+    .pd-grid .card-header strong {
+        font-size: 1.05rem;
+        font-weight: 800;
+        color: #FFFFFF;
+    }
+
+    .pd-grid .accounts-card .count {
+        padding: .12rem .6rem;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, .16);
+        color: #E6FAF7;
+        font-size: .8rem;
+        font-weight: 700;
     }
 
 /* ---------- Accounts table ---------- */
+
 .pd-table-scroll {
-    flex: 1;
+    flex: 1 1 auto;
     min-height: 0;
-    overflow: hidden auto;
+    overflow-y: auto;
+    overflow-x: hidden;
     scrollbar-width: thin;
+    scrollbar-color: #B7D3D0 transparent;
 }
 
 .pd-accounts-table {
+    width: 100%;
     table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin-bottom: 0;
+    font-size: .93rem;
 }
 
     .pd-accounts-table th:nth-child(1) {
@@ -49,41 +202,166 @@
 
     .pd-accounts-table thead th,
     .pd-accounts-table tbody td {
-        padding-inline: 1.5rem;
+        padding: 1rem 1.5rem;
         overflow-wrap: anywhere;
     }
 
-.role-pill {
-    display: inline-flex;
-    gap: .45rem;
-    padding: .35rem .9rem;
-    background: #FFF;
-    border: 1px solid #C0D2D4;
-    border-radius: 999px;
-    font-size: .9rem;
-    white-space: nowrap;
+    .pd-accounts-table thead th {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background: #FFFFFF !important;
+        color: #6B817E !important;
+        font-size: .72rem;
+        font-weight: 800;
+        letter-spacing: .1em;
+        border-bottom: 2px solid #D6EAE7 !important;
+    }
+
+    .pd-accounts-table tbody td {
+        background: transparent !important;
+        border-bottom: 1px solid #E7F0EF !important;
+        vertical-align: middle;
+        transition: background .2s ease;
+    }
+
+    /* zebra rows */
+    .pd-accounts-table tbody tr:nth-child(even) td {
+        background: #F6FAFA !important;
+    }
+
+    .pd-accounts-table tbody tr:hover td {
+        background: #E6F4F2 !important;
+    }
+
+    /* avatar circle beside the name */
+    .pd-accounts-table tbody td:first-child {
+        position: relative;
+        padding-left: 4.7rem;
+    }
+
+        .pd-accounts-table tbody td:first-child::before {
+            content: "\f4da";
+            font-family: "bootstrap-icons";
+            position: absolute;
+            left: 1.5rem;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #5FC4B8, #2E8F85);
+            color: #FFFFFF;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 10px rgba(46, 143, 133, .35);
+        }
+
+.acct-name {
+    font-weight: 800;
+    color: #0F2F2C;
 }
+
+.acct-email {
+    color: #5C7673;
+}
+
+.role-pill {
+    padding: .35rem .9rem;
+    border-radius: 999px;
+    background: #FFFFFF;
+    color: #17625C;
+    border: 1.5px solid #5FC4B8;
+    font-size: .84rem;
+    font-weight: 700;
+}
+
+    .role-pill i {
+        color: #2E8F85;
+    }
+
+.hotel-cell {
+    font-weight: 700;
+    color: #0F2F2C;
+}
+
+    .hotel-cell i {
+        color: #2E8F85;
+    }
 
 .hotel-status {
     margin-left: 1.6rem;
-    font-size: .8rem;
-    color: var(--muted);
+    font-size: .78rem;
+    color: #6B817E;
 }
 
-/* ---------- Recent activity ---------- */
+.pd-accounts-table .badge {
+    padding: .42rem .8rem;
+    border-radius: 999px;
+    font-size: .72rem;
+    font-weight: 800;
+}
+
+/* ---------- Recent activity: separate tinted blocks ---------- */
+
 .pd-activity .list-group {
-    flex: 1;
+    flex: 1 1 auto;
     min-height: 0;
+    margin: 0;
+    padding: .9rem;
+    display: flex;
+    flex-direction: column;
+    gap: .6rem;
     overflow-y: auto;
     scrollbar-width: thin;
+    scrollbar-color: #B7D3D0 transparent;
 }
 
 .pd-activity .list-group-item {
-    padding: .6rem 1rem;
+    flex: 0 0 auto;
+    padding: .8rem 1rem;
+    border: 0 !important;
+    border-left: 4px solid #5FC4B8 !important;
+    border-radius: 12px !important;
+    background: #F1F8F7 !important;
     font-size: .9rem;
+    transition: transform .2s ease, background .2s ease;
 }
 
+    .pd-activity .list-group-item:hover {
+        background: #E3F2F0 !important;
+        transform: translateX(3px);
+    }
+
+    .pd-activity .list-group-item .small {
+        font-weight: 700;
+        color: #17413D;
+        line-height: 1.35;
+    }
+
+    .pd-activity .list-group-item .text-muted {
+        margin-top: .2rem;
+    }
+
+.pd-activity > .text-center {
+    padding: 2.5rem 1rem !important;
+}
+
+/* ---------- Buttons ---------- */
+
+.btn-primary {
+    transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
+}
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 22px rgba(58, 168, 155, .4);
+    }
+
 /* ---------- Responsive ---------- */
+
 @media (max-width: 1199.98px) {
     .pd-grid {
         grid-template-columns: 1fr;
@@ -97,8 +375,176 @@
 }
 
 @media (max-width: 767.98px) {
+    .pd-grid {
+        gap: 1rem;
+    }
+
     .pd-accounts-table thead th,
     .pd-accounts-table tbody td {
-        padding-inline: 1rem;
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+
+        .pd-accounts-table tbody td:first-child {
+            padding-left: 4rem;
+        }
+
+            .pd-accounts-table tbody td:first-child::before {
+                left: 1rem;
+                width: 36px;
+                height: 36px;
+            }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .stat-card,
+    .btn-primary,
+    .pd-activity .list-group-item {
+        transition: none !important;
+    }
+}
+
+
+
+/* ---------- Main Dashboard Cards ---------- */
+
+.pd-grid > .card {
+    background: #ffffff !important;
+    border: 1px solid #e3eceb !important;
+    border-radius: 17px !important;
+    box-shadow: 0 5px 20px rgba(15, 47, 44, .09) !important;
+    overflow: hidden;
+}
+
+    /* ---------- White Card Headers ---------- */
+
+    .pd-grid > .card > .card-header {
+        background: #ffffff !important;
+        border-bottom: 1px solid #e8efee !important;
+        padding: 1.2rem 1.5rem !important;
+    }
+
+/* Header titles */
+
+.pd-grid .card-header h5,
+.pd-grid .card-header strong {
+    color: #153f3b !important;
+    font-size: 1rem;
+    font-weight: 750;
+}
+
+/* Header icons */
+
+.pd-grid > .card > .card-header::before {
+    color: #2e9b8e !important;
+    font-size: 1.2rem;
+}
+
+/* Accounts count */
+
+.pd-grid .accounts-card .count {
+    background: #e5f4f1 !important;
+    color: #237b70 !important;
+    border: 1px solid #d1eae5;
+}
+
+/* ---------- Accounts Table ---------- */
+
+.pd-accounts-table thead th {
+    background: #f5f9f8 !important;
+    color: #637b77 !important;
+    border-bottom: 1px solid #e2ece9 !important;
+    padding-top: 1.05rem;
+    padding-bottom: 1.05rem;
+}
+
+.pd-accounts-table tbody td {
+    background: #ffffff !important;
+    border-bottom: 1px solid #edf2f1 !important;
+}
+
+.pd-accounts-table tbody tr:nth-child(even) td {
+    background: #fafcfb !important;
+}
+
+.pd-accounts-table tbody tr:hover td {
+    background: #eff8f6 !important;
+}
+
+/* Account information */
+
+.acct-name {
+    color: #173d39 !important;
+    font-size: .95rem;
+}
+
+.acct-email {
+    color: #718782 !important;
+}
+
+/* Role badges */
+
+.role-pill {
+    background: #f3faf8 !important;
+    border-color: #c4e4dc !important;
+    color: #287c70 !important;
+}
+
+/* ---------- Recent Activity ---------- */
+
+.pd-activity .list-group {
+    background: #ffffff !important;
+    padding: 1rem !important;
+    gap: .75rem;
+}
+
+.pd-activity .list-group-item {
+    background: #f7faf9 !important;
+    border: 1px solid #e8efed !important;
+    border-left: 4px solid #55b9aa !important;
+    border-radius: 10px !important;
+    padding: 1rem 1.1rem !important;
+}
+
+    .pd-activity .list-group-item:hover {
+        background: #edf7f4 !important;
+        border-color: #cde6df !important;
+        transform: translateX(3px);
+    }
+
+    .pd-activity .list-group-item .small {
+        color: #244b45 !important;
+        font-weight: 700;
+    }
+
+    .pd-activity .list-group-item .text-muted {
+        color: #83958f !important;
+    }
+
+/* ---------- Summary Cards Polish ---------- */
+
+.stat-card {
+    border-radius: 17px !important;
+    border: 1px solid #e6edeb !important;
+    box-shadow: 0 4px 14px rgba(15, 47, 44, .07) !important;
+}
+
+    .stat-card:hover {
+        box-shadow: 0 10px 24px rgba(15, 47, 44, .13) !important;
+    }
+
+    .stat-card .stat-value {
+        color: #173d39;
+    }
+
+/* ---------- Responsive Refinements ---------- */
+
+@media (max-width: 767.98px) {
+    .pd-grid > .card > .card-header {
+        padding: 1rem !important;
+    }
+
+    .pd-activity .list-group {
+        padding: .75rem !important;
     }
 }
