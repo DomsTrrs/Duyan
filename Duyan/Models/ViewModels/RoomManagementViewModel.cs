@@ -7,5 +7,6 @@ namespace Duyan.Models.ViewModels
         public List<RoomType> RoomTypes { get; set; } = new();
 
         public List<Room> Rooms { get; set; } = new();
+
     }
 }

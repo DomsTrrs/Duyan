@@ -37,6 +37,24 @@ namespace Duyan.Data
                 .HasIndex(t => new { t.hotel_id, t.type_name })
                 .IsUnique();
 
+            // A reservation belongs to one room (rooms with history can't be deleted)
+            modelBuilder.Entity<Reservation>()
+                .HasOne(r => r.Room)
+                .WithMany()
+                .HasForeignKey(r => r.room_id)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Fast date-overlap checks and daily dashboard counts
+            modelBuilder.Entity<Reservation>()
+                .HasIndex(r => new { r.room_id, r.check_in_date, r.check_out_date });
+
+            // Payments belong to one reservation
+            modelBuilder.Entity<Payment>()
+                .HasOne(p => p.Reservation)
+                .WithMany(r => r.Payments)
+                .HasForeignKey(p => p.reservation_id)
+                .OnDelete(DeleteBehavior.Restrict);
+
             modelBuilder.Entity<Guest>()
                 .HasKey(g => g.Guest_Id);
 

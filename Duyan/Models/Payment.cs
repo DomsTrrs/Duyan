@@ -1,19 +1,31 @@
-﻿namespace Duyan.Models
+﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
+namespace Duyan.Models
 {
     public class Payment
     {
-        public required int payment_id { get; set; }
+        [Key]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public int payment_id { get; set; }
 
-        public required int reservation_id { get; set; }
+        public int reservation_id { get; set; }
 
-        public required decimal amount { get; set; }
+        [ForeignKey(nameof(reservation_id))]
+        public Reservation? Reservation { get; set; }
 
-        public required string payment_method { get; set; }
+        [Column(TypeName = "decimal(10,2)")]
+        public decimal amount { get; set; }
 
-        public required DateTime payment_date { get; set; }
+        public string payment_method { get; set; } = "Cash";
 
-        public required string payment_status { get; set; }
+        public DateTime payment_date { get; set; } = DateTime.Now;
 
+        public string payment_status { get; set; } = PaymentStatus.Paid;
+    }
 
+    public static class PaymentStatus
+    {
+        public const string Paid = "Paid";
     }
 }

@@ -909,3 +909,49 @@
     }
 }
 
+/* ---------- Scoreboard layout (normal flow, no overlap) ---------- */
+.hd-score {
+    height: auto;
+    min-height: 0;
+    align-items: start;
+}
+
+    .hd-score > div {
+        display: block;
+        min-height: 0;
+    }
+
+.hd-occupancy {
+    flex: none;
+    min-height: 0;
+}
+
+.hd-donut {
+    width: 150px;
+    height: 150px;
+}
+
+.hd-chart {
+    flex: none;
+    width: 100%;
+    height: auto;
+}
+
+.hd .card-body {
+    overflow: visible;
+}
+
+.hd-subtitle-note {
+    padding: .15rem .65rem;
+    border-radius: 999px;
+    background: rgba(46, 143, 133, .14);
+    color: var(--accent-deep);
+    font-size: .75rem;
+    font-weight: 700;
+}
+
+.hd-guest-icon {
+    margin-right: .45rem;
+    color: var(--accent-deep);
+}
+

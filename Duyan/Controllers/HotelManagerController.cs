@@ -1,7 +1,10 @@
-﻿using Duyan.Data;
+﻿
+using Duyan.Data;
+using Duyan.Models;
 using Duyan.Models.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+
 
 namespace Duyan.Controllers
 {
@@ -88,7 +91,15 @@ namespace Duyan.Controllers
                 return RedirectToAction("Login", "Account");
             var hid = hotelId.Value;
 
-            var model = new RoomManagementViewModel
+            var today = DateTime.Today;
+            var tomorrow = today.AddDays(1);
+
+            // Everything below is limited to THIS hotel (reservations and payments go through the room)
+            var reservations = _context.Reservation.Where(r => r.Room!.hotel_id == hid);
+            var payments = _context.Payment.Where(p =>
+                p.Reservation!.Room!.hotel_id == hid && p.payment_status == PaymentStatus.Paid);
+
+            var model = new HotelManagerDashboardViewModel //check here for testing later
             {
                 RoomTypes = await _context.RoomType
                     .Where(t => t.hotel_id == hid)
@@ -98,8 +109,44 @@ namespace Duyan.Controllers
                     .Include(r => r.RoomType)
                     .Where(r => r.hotel_id == hid)
                     .OrderBy(r => r.room_number)
-                    .ToListAsync()
+                    .ToListAsync(),
+
+                ArrivalsToday = await reservations.CountAsync(r =>
+                    r.check_in_date >= today && r.check_in_date < tomorrow
+                    && r.status != ReservationStatus.Cancelled),
+
+                DeparturesToday = await reservations.CountAsync(r =>
+                    r.check_out_date >= today && r.check_out_date < tomorrow
+                    && r.status != ReservationStatus.Cancelled),
+
+                CheckInsToday = await reservations.CountAsync(r =>
+                    r.actual_check_in >= today && r.actual_check_in < tomorrow),
+
+                CheckOutsToday = await reservations.CountAsync(r =>
+                    r.actual_check_out >= today && r.actual_check_out < tomorrow)
             };
+
+            // Revenue for this week (Monday to Sunday)
+            int mondayOffset = ((int)today.DayOfWeek + 6) % 7;
+            var weekStart = today.AddDays(-mondayOffset);
+            var weekEnd = weekStart.AddDays(7);
+
+            var weekPayments = await payments
+                .Where(p => p.payment_date >= weekStart && p.payment_date < weekEnd)
+                .Select(p => new { p.payment_date, p.amount })
+                .ToListAsync();
+
+            model.WeekRevenue = Enumerable.Range(0, 7).Select(i =>
+            {
+                var day = weekStart.AddDays(i);
+                return new DailyRevenue
+                {
+                    Label = day.ToString("ddd"),
+                    Amount = weekPayments.Where(p => p.payment_date.Date == day).Sum(p => p.amount)
+                };
+            }).ToList();
+
+            model.RevenueToday = model.WeekRevenue[mondayOffset].Amount;
 
             return View(model);
         }
