@@ -1,0 +1,62 @@
+﻿@model Duyan.Models.ViewModels.RoomManagementViewModel
+@using Duyan.Models
+
+@foreach (var r in Model.Rooms)
+{
+    <div class="modal fade"
+         id="DeleteRoomModal-@r.room_id"
+         tabindex="-1"
+         aria-hidden="true">
+
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+
+                <form asp-controller="Room"
+                      asp-action="Delete"
+                      method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <div class="modal-header">
+                        <h5 class="modal-title">Delete Room</h5>
+                        <button type="button" class="btn-close"
+                                data-bs-dismiss="modal"></button>
+                    </div>
+
+                    <div class="modal-body">
+
+                        <input type="hidden"
+                               name="id"
+                               value="@r.room_id" />
+
+                        <p>
+                            Are you sure you want to delete room
+                            <strong>@r.room_number</strong>?
+                        </p>
+
+                        <p class="text-danger small mb-0">
+                            This action cannot be undone.
+                        </p>
+
+                    </div>
+
+                    <div class="modal-footer">
+
+                        <button type="button"
+                                class="btn btn-secondary"
+                                data-bs-dismiss="modal">
+                            Cancel
+                        </button>
+
+                        <button type="submit" class="btn btn-danger">
+                            Delete Room
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+    </div>
+}

@@ -5,17 +5,16 @@ namespace Duyan.Data
 {
     public class ApplicationDbContext : DbContext
     {
-        public ApplicationDbContext(
-            DbContextOptions<ApplicationDbContext> options)
-            : base(options)
-        {
-        }
+        public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options): base(options) { }
 
         public DbSet<User> User { get; set; }
         public DbSet<Hotel> Hotel { get; internal set; }
         public DbSet<RoomType> RoomType { get; set; }
         public DbSet<Room> Room { get; set; }
         public DbSet<ActivityLog> ActivityLog { get; set; }
+        public DbSet<Guest> Guest { get; set; }
+        public DbSet<Reservation> Reservation { get; set; }
+        public DbSet<Payment> Payment { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -37,6 +36,23 @@ namespace Duyan.Data
             modelBuilder.Entity<RoomType>()
                 .HasIndex(t => new { t.hotel_id, t.type_name })
                 .IsUnique();
+
+            modelBuilder.Entity<Guest>()
+                .HasKey(g => g.Guest_Id);
+
+            modelBuilder.Entity<Reservation>()
+                .HasKey(r => r.reservation_id);
+
+            modelBuilder.Entity<Reservation>()
+                .Property(r => r.total_cost)
+                .HasPrecision(10, 2);
+
+            modelBuilder.Entity<Payment>()
+                .HasKey(p => p.payment_id);
+
+            modelBuilder.Entity<Payment>()
+                .Property(p => p.amount)
+                .HasPrecision(10, 2);
         }
     }
 }

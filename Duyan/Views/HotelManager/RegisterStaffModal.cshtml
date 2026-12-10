@@ -1,0 +1,49 @@
+﻿@using Duyan.Models.ViewModels
+@model SignUpViewModel
+
+<div class="modal fade" id="registerStaffModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form asp-controller="User" asp-action="Create" method="post" class="modal-content glass-panel">
+            <div class="modal-header border-0">
+                <h5 class="modal-title">Register Hotel Staff</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-2 mb-3">
+                    <div class="col">
+                        <label asp-for="First_name" class="form-label"></label>
+                        <input asp-for="First_name" class="form-control" required maxlength="50">
+                    </div>
+                    <div class="col">
+                        <label asp-for="Last_name" class="form-label"></label>
+                        <input asp-for="Last_name" class="form-control" required maxlength="50">
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Username" class="form-label"></label>
+                    <input asp-for="Username" class="form-control" required maxlength="50">
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" type="email" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Password" class="form-label"></label>
+                    <input asp-for="Password" class="form-control" required minlength="6" maxlength="100">
+                </div>
+                <div class="mb-3">
+                    <label asp-for="ConfirmPassword" class="form-label"></label>
+                    <input asp-for="ConfirmPassword" class="form-control" required minlength="6" maxlength="100">
+                </div>
+
+                <!-- Role is automatic. Hotel_id is NOT in the form; the controller sets it from the session. -->
+                <input type="hidden" name="Role" value="Hotel Staff">
+                <div class="form-text text-light opacity-75">Role: Hotel Staff (automatic)</div>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-primary">Register</button>
+            </div>
+        </form>
+    </div>
+</div>
