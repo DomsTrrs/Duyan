@@ -1,4 +1,5 @@
-﻿@model Duyan.Models.ViewModels.RoomManagementViewModel
+﻿@model Duyan.Models.ViewModels.HotelManagerDashboardViewModel
+@using System.Globalization
 
 @functions {
     // "Under Maintenance" -> "under-maintenance" (used for the status badge colour)
@@ -7,12 +8,30 @@
 
     static bool Is(string? status, string expected) =>
         string.Equals((status ?? "").Replace(" ", "").Replace("_", ""), expected, StringComparison.OrdinalIgnoreCase);
+
+    // Rounds the chart's top value up to 1, 2, 5 or 10 x a power of ten
+    static decimal NiceMax(decimal v)
+    {
+        if (v <= 0) return 1000m;
+        var mag = (decimal)Math.Pow(10, Math.Floor(Math.Log10((double)v)));
+        var f = v / mag;
+        var m = f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10;
+        return m * mag;
+    }
+
+    static string Compact(decimal v) =>
+        v >= 1000
+            ? "₱" + (v / 1000).ToString("0.#", CultureInfo.InvariantCulture) + "k"
+            : "₱" + v.ToString("0", CultureInfo.InvariantCulture);
+
+    static string N(double v) => v.ToString("0.##", CultureInfo.InvariantCulture);
 }
 
 @{
     ViewData["Title"] = "Dashboard";
     Layout = "_Layout";
 
+    // Rooms (live)
     var totalRooms = Model.Rooms.Count();
     var occupiedRooms = Model.Rooms.Count(r => Is(r.status, "Occupied"));
     var emptyRooms = totalRooms - occupiedRooms;
@@ -23,6 +42,20 @@
         .GroupBy(r => r.RoomType?.type_name ?? "Other")
         .OrderBy(g => g.Key)
         .ToList();
+
+    // Revenue chart (live)
+    var week = Model.WeekRevenue;
+    var weekMax = NiceMax(week.Any() ? week.Max(w => w.Amount) : 0m);
+    var hasRevenue = week.Any(w => w.Amount > 0);
+    var pts = week.Select((w, i) => new
+    {
+        x = 56 + i * 50,
+        y = 130 - (double)(w.Amount / weekMax) * 120,
+        label = w.Label,
+        amount = w.Amount
+    }).ToList();
+    var polyline = string.Join(" ", pts.Select(p => $"{p.x},{N(p.y)}"));
+    var areaPath = "M" + string.Join(" L", pts.Select(p => $"{p.x},{N(p.y)}")) + " L356,130 L56,130 Z";
 }
 
 <link rel="stylesheet" href="~/css/Pages.css" asp-append-version="true" />
@@ -54,7 +87,7 @@
             <span class="stat-icon"><i class="bi bi-cash-coin"></i></span>
             <div class="hd-stat-body">
                 <div class="hd-label">Today's Revenue</div>
-                <div class="stat-value">₱0.00</div>
+                <div class="stat-value">₱@Model.RevenueToday.ToString("N2")</div>
             </div>
         </div>
 
@@ -63,12 +96,12 @@
             <div class="hd-stat-body hd-split">
                 <div>
                     <div class="hd-label">Arrivals</div>
-                    <div class="stat-value">0</div>
+                    <div class="stat-value">@Model.ArrivalsToday</div>
                 </div>
                 <div class="hd-divider"></div>
                 <div>
                     <div class="hd-label">Departures</div>
-                    <div class="stat-value">0</div>
+                    <div class="stat-value">@Model.DeparturesToday</div>
                 </div>
             </div>
         </div>
@@ -77,7 +110,7 @@
             <span class="stat-icon hd-icon-danger"><i class="bi bi-x-circle"></i></span>
             <div class="hd-stat-body">
                 <div class="hd-label">Cancellations</div>
-                <div class="stat-value">0</div>
+                <div class="stat-value">@Model.CancellationsToday</div>
             </div>
         </div>
     </div>
@@ -107,43 +140,62 @@
                         </div>
                     </div>
 
-                    <!-- Revenue chart (empty until payments exist) -->
+                    <!-- Revenue chart (live from payments, this week) -->
                     <div>
-                        <div class="hd-subtitle">Revenue Overview</div>
-                        <svg class="hd-chart" viewBox="0 0 380 152" role="img" aria-label="Revenue this week (no data yet)">
+                        <div class="hd-subtitle">Revenue Overview <span class="hd-subtitle-note">This week</span></div>
+                        <svg class="hd-chart" viewBox="0 0 380 152" role="img" aria-label="Revenue this week">
+                            <defs>
+                                <linearGradient id="hdArea" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0" stop-color="#2E8F85" stop-opacity=".35" />
+                                    <stop offset="1" stop-color="#2E8F85" stop-opacity="0" />
+                                </linearGradient>
+                            </defs>
                             <g class="hd-grid-lines">
-                                <line x1="20" y1="10" x2="372" y2="10" />
-                                <line x1="20" y1="50" x2="372" y2="50" />
-                                <line x1="20" y1="90" x2="372" y2="90" />
-                                <line x1="20" y1="130" x2="372" y2="130" />
+                                <line x1="44" y1="10" x2="372" y2="10" />
+                                <line x1="44" y1="70" x2="372" y2="70" />
+                                <line x1="44" y1="130" x2="372" y2="130" />
                             </g>
                             <g class="hd-axis">
-                                <text x="40" y="148" text-anchor="middle">Mon</text>
-                                <text x="92" y="148" text-anchor="middle">Tue</text>
-                                <text x="144" y="148" text-anchor="middle">Wed</text>
-                                <text x="196" y="148" text-anchor="middle">Thu</text>
-                                <text x="248" y="148" text-anchor="middle">Fri</text>
-                                <text x="300" y="148" text-anchor="middle">Sat</text>
-                                <text x="352" y="148" text-anchor="middle">Sun</text>
-                                <text x="196" y="74" text-anchor="middle" class="hd-chart-empty">No revenue data yet</text>
+                                <text x="38" y="14" text-anchor="end">@Compact(weekMax)</text>
+                                <text x="38" y="74" text-anchor="end">@Compact(weekMax / 2)</text>
+                                <text x="38" y="134" text-anchor="end">₱0</text>
+                                @for (int i = 0; i < week.Count; i++)
+                                {
+                                    @:<text x="@(56 + i * 50)" y="148" text-anchor="middle">@week[i].Label</text>
+                                }
+                                @if (!hasRevenue)
+                                {
+                                    @:<text x="208" y="74" text-anchor="middle" class="hd-chart-empty">No revenue data yet</text>
+                                }
                             </g>
+                            @if (hasRevenue)
+                            {
+                                <path d="@areaPath" fill="url(#hdArea)" />
+                                <polyline points="@polyline" class="hd-line" />
+                                <g class="hd-points">
+                                    @foreach (var p in pts)
+                                    {
+                                        <circle cx="@p.x" cy="@N(p.y)" r="4"><title>@p.label: ₱@p.amount.ToString("N2")</title></circle>
+                                    }
+                                </g>
+                            }
                         </svg>
                     </div>
                 </div>
 
-                <!-- Mini stats -->
+                <!-- Mini stats (done today) -->
                 <div class="hd-mini">
                     <div class="hd-mini-item">
                         <span class="hd-mini-icon in"><i class="bi bi-arrow-right"></i></span>
-                        <div><div class="hd-label">Check-ins</div><div class="hd-mini-value">0</div></div>
+                        <div><div class="hd-label">Check-ins</div><div class="hd-mini-value">@Model.CheckInsToday</div></div>
                     </div>
                     <div class="hd-mini-item">
                         <span class="hd-mini-icon out"><i class="bi bi-arrow-right"></i></span>
-                        <div><div class="hd-label">Check-outs</div><div class="hd-mini-value">0</div></div>
+                        <div><div class="hd-label">Check-outs</div><div class="hd-mini-value">@Model.CheckOutsToday</div></div>
                     </div>
                     <div class="hd-mini-item">
                         <span class="hd-mini-icon cancel"><i class="bi bi-x-lg"></i></span>
-                        <div><div class="hd-label">Cancellations</div><div class="hd-mini-value">0</div></div>
+                        <div><div class="hd-label">Cancellations</div><div class="hd-mini-value">@Model.CancellationsToday</div></div>
                     </div>
                 </div>
             </div>
@@ -275,20 +327,20 @@
 
 <script>
     document.addEventListener('DOMContentLoaded', function () {
-        var input = document.getElementById('roomSearch');
-        var rows = document.querySelectorAll('#roomsTable tbody tr[data-search]');
-        var none = document.getElementById('roomsNoMatch');
-        if (!input) return;
+        const input = document.querySelector('#roomSearch');
+        const rows = document.querySelectorAll('#roomsTable tbody tr[data-search]');
+        const none = document.querySelector('#roomsNoMatch');
+        if (!(input instanceof HTMLInputElement)) return;
 
         input.addEventListener('input', function () {
-            var q = input.value.trim().toLowerCase();
-            var shown = 0;
+            const q = input.value.trim().toLowerCase();
+            let shown = 0;
             rows.forEach(function (r) {
-                var match = r.dataset.search.indexOf(q) !== -1;
-                r.style.display = match ? '' : 'none';
+                const match = ((r instanceof HTMLElement && r.dataset.search) || '').indexOf(q) !== -1;
+                if (r instanceof HTMLElement) r.style.display = match ? '' : 'none';
                 if (match) shown++;
             });
-            if (none) none.style.display = shown ? 'none' : '';
+            if (none instanceof HTMLElement) none.style.display = shown ? 'none' : '';
         });
     });
 </script>
