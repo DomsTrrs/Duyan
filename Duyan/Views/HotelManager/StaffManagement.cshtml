@@ -71,19 +71,11 @@
                         </td>
                         <td class="text-end">
                             <button type="button" class="btn btn-sm btn-outline-light"
-                                    data-bs-toggle="modal" data-bs-target="#editStaffModal"
-                                    data-id="@s.User_id"
-                                    data-first="@s.First_name"
-                                    data-last="@s.Last_name"
-                                    data-username="@s.Username"
-                                    data-email="@s.Email"
-                                    data-active="@s.is_active.ToString().ToLower()">
+                                    data-bs-toggle="modal" data-bs-target="#editStaffModal-@s.User_id">
                                 Edit
                             </button>
                             <button type="button" class="btn btn-sm btn-outline-danger"
-                                    data-bs-toggle="modal" data-bs-target="#deleteStaffModal"
-                                    data-id="@s.User_id"
-                                    data-name="@s.First_name @s.Last_name">
+                                    data-bs-toggle="modal" data-bs-target="#deleteStaffModal-@s.User_id">
                                 Delete
                             </button>
                         </td>

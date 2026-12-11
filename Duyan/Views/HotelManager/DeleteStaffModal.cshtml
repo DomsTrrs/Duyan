@@ -1,19 +1,24 @@
-﻿<div class="modal fade" id="deleteStaffModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <form asp-controller="User" asp-action="Delete" method="post" class="modal-content glass-panel">
-            <input type="hidden" name="id" id="deleteStaffId">
+﻿@model IEnumerable<Duyan.Models.User>
 
-            <div class="modal-header border-0">
-                <h5 class="modal-title">Delete Hotel Staff</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body">
-                Delete the account of <strong id="deleteStaffName"></strong>? This cannot be undone.
-            </div>
-            <div class="modal-footer border-0">
-                <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Cancel</button>
-                <button type="submit" class="btn btn-danger">Delete</button>
-            </div>
-        </form>
+@foreach (var s in Model)
+{
+    <div class="modal fade" id="deleteStaffModal-@s.User_id" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form asp-controller="User" asp-action="Delete" method="post" class="modal-content glass-panel">
+                <input type="hidden" name="id" value="@s.User_id" />
+
+                <div class="modal-header border-0">
+                    <h5 class="modal-title">Delete Hotel Staff</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    Delete the account of <strong>@s.First_name @s.Last_name</strong>? This cannot be undone.
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                </div>
+            </form>
+        </div>
     </div>
-</div>
+}
