@@ -132,12 +132,14 @@
                                         <div class="rm-actions">
 
                                             <button type="button" class="icon-btn" title="Edit"
-                                                    data-bs-toggle="modal" data-bs-target="#EditRoomTypeModal-@t.type_name">
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#EditRoomTypeModal-@t.room_type_id">
                                                 <i class="bi bi-pencil"></i>
                                             </button>
 
                                             <button type="button" class="rm-icon-btn rm-icon-btn--delete" title="Delete"
-                                                    data-bs-toggle="modal" data-bs-target="#DeleteRoomTypeModal-@t.type_name">
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#DeleteRoomTypeModal-@t.room_type_id">
                                                 <i class="bi bi-trash"></i>
                                             </button>
 
@@ -255,6 +257,19 @@
                                 </div>
                                 <div class="rm-item-meta">
                                     <span class="badge rounded-pill @StatusBadge(r.status)">@r.status</span>
+
+                                    <button type="button" class="icon-btn" title="Edit"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#EditRoomModal-@r.room_id">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+
+                                    <button type="button" class="rm-icon-btn rm-icon-btn--delete" title="Delete"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#DeleteRoomModal-@r.room_id">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+
                                 </div>
                             </li>
                         }
