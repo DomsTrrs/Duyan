@@ -2,9 +2,16 @@
 @using Duyan.Models
 
 @functions {
-    // "Under Maintenance" -> "under-maintenance" (used for the status badge colour)
-    static string StatusClass(string? s) =>
-        (s ?? "").Trim().ToLowerInvariant().Replace(" ", "-").Replace("_", "-");
+    // Bootstrap badge colour per room status
+    static string StatusBadge(string? s) =>
+        (s ?? "").Trim().ToLowerInvariant().Replace("_", " ").Replace("-", " ") switch
+        {
+            "ready" => "bg-success",          // green
+            "occupied" => "bg-danger",           // red
+            "cleaning" => "bg-violet",           // violet (custom, see CSS)
+            "under maintenance" or "maintenance" => "bg-info text-dark", // sky blue
+            _ => "bg-secondary"
+        };
 }
 
 @{
@@ -18,7 +25,7 @@
 <link rel="stylesheet" href="~/css/Pages.css" asp-append-version="true" />
 <link rel="stylesheet" href="~/css/room-management.css" asp-append-version="true" />
 
-<div class="duyan-panel">
+<div class="duyan-panel rm-fixed">
     <div class="rm">
 
         <div class="rm-header">
@@ -26,7 +33,6 @@
             <p class="text-muted mb-0">Add your room types first, then add the rooms that use them.</p>
         </div>
 
-        @* ================= ROOM TYPES + ROOMS (side by side) ================= *@
         <div class="rm-split">
 
             @* ---------- ROOM TYPES ---------- *@
@@ -121,7 +127,22 @@
                                     }
                                 </div>
                                 <div class="rm-item-meta">
-                                    <span class="rm-price">₱@t.base_rate.ToString("N2")<small> / night</small></span>
+                                    <div class="rm-price-row">
+                                        <span class="rm-price">₱@t.base_rate.ToString("N2")<small> / night</small></span>
+                                        <div class="rm-actions">
+
+                                            <button type="button" class="icon-btn" title="Edit"
+                                                    data-bs-toggle="modal" data-bs-target="#EditRoomTypeModal-@t.type_name">
+                                                <i class="bi bi-pencil"></i>
+                                            </button>
+
+                                            <button type="button" class="rm-icon-btn rm-icon-btn--delete" title="Delete"
+                                                    data-bs-toggle="modal" data-bs-target="#DeleteRoomTypeModal-@t.type_name">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+
+                                        </div>
+                                    </div>
                                     <span class="rm-meta-line"><i class="bi bi-people"></i>@t.max_occupancy guests</span>
                                     <span class="rm-pill">@Model.Rooms.Count(r => r.room_type_id == t.room_type_id) rooms</span>
                                 </div>
@@ -233,7 +254,7 @@
                                     </div>
                                 </div>
                                 <div class="rm-item-meta">
-                                    <span class="rm-status rm-status--@StatusClass(r.status)">@r.status</span>
+                                    <span class="badge rounded-pill @StatusBadge(r.status)">@r.status</span>
                                 </div>
                             </li>
                         }
@@ -243,3 +264,8 @@
         </div>
     </div>
 </div>
+
+<partial name="_DeleteRoomModal" />
+<partial name="_DeleteRoomTypeModal" />
+<partial name="_EditRoomModal" />
+<partial name="_EditRoomTypeModal" />
