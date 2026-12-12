@@ -10,6 +10,9 @@ namespace Duyan.Models.ViewModels
         [Range(0, 10000000)]
         public decimal Received { get; set; }
 
+        [Range(0, 10000000)]
+        public decimal AdditionalCharges { get; set; }
+
         [Required]
         public string Method { get; set; } = "Cash";
 

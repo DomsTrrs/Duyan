@@ -1,30 +1,20 @@
 ﻿@model Duyan.Models.ViewModels.HotelManagerDashboardViewModel
-@using System.Globalization
 
 @functions {
-    // "Under Maintenance" -> "under-maintenance" (used for the status badge colour)
-    static string StatusClass(string? s) =>
-        (s ?? "").Trim().ToLowerInvariant().Replace(" ", "-").Replace("_", "-");
-
-    static bool Is(string? status, string expected) =>
-        string.Equals((status ?? "").Replace(" ", "").Replace("_", ""), expected, StringComparison.OrdinalIgnoreCase);
-
-    // Rounds the chart's top value up to 1, 2, 5 or 10 x a power of ten
-    static decimal NiceMax(decimal v)
+    // Room status -> Bootstrap badge colour
+    // Ready = green, Occupied = red, Cleaning = violet, Under Maintenance = sky blue
+    static string StatusBadge(string? status)
     {
-        if (v <= 0) return 1000m;
-        var mag = (decimal)Math.Pow(10, Math.Floor(Math.Log10((double)v)));
-        var f = v / mag;
-        var m = f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10;
-        return m * mag;
+        var key = (status ?? "").Replace(" ", "").Replace("_", "").ToLowerInvariant();
+        return key switch
+        {
+            "ready" => "text-bg-success",
+            "occupied" => "text-bg-danger",
+            "cleaning" => "badge-violet",     // Bootstrap has no violet utility; defined in the CSS
+            "undermaintenance" => "text-bg-info",
+            _ => "text-bg-secondary"
+        };
     }
-
-    static string Compact(decimal v) =>
-        v >= 1000
-            ? "₱" + (v / 1000).ToString("0.#", CultureInfo.InvariantCulture) + "k"
-            : "₱" + v.ToString("0", CultureInfo.InvariantCulture);
-
-    static string N(double v) => v.ToString("0.##", CultureInfo.InvariantCulture);
 }
 
 @{
@@ -42,166 +32,98 @@
         .GroupBy(r => r.RoomType?.type_name ?? "Other")
         .OrderBy(g => g.Key)
         .ToList();
-
-    // Revenue chart (live)
-    var week = Model.WeekRevenue;
-    var weekMax = NiceMax(week.Any() ? week.Max(w => w.Amount) : 0m);
-    var hasRevenue = week.Any(w => w.Amount > 0);
-    var pts = week.Select((w, i) => new
-    {
-        x = 56 + i * 50,
-        y = 130 - (double)(w.Amount / weekMax) * 120,
-        label = w.Label,
-        amount = w.Amount
-    }).ToList();
-    var polyline = string.Join(" ", pts.Select(p => $"{p.x},{N(p.y)}"));
-    var areaPath = "M" + string.Join(" L", pts.Select(p => $"{p.x},{N(p.y)}")) + " L356,130 L56,130 Z";
 }
 
 <link rel="stylesheet" href="~/css/Pages.css" asp-append-version="true" />
 <link rel="stylesheet" href="~/css/hotelmanager-dashboard.css" asp-append-version="true" />
 <link rel="stylesheet" href="~/css/frontdesk-modal.css" asp-append-version="true" />
 
-<div class="duyan-panel">
+<div class="duyan-panel rm-fixed">
     <div class="hd">
 
-    <!-- Header -->
-    <div class="hd-header">
-        <div>
-            <h1 class="page-title mb-1">Welcome, Manager!</h1>
-            <p class="hd-sub">Here's what's happening at your hotel today.</p>
-        </div>
-        <div class="hd-date"><i class="bi bi-calendar3"></i> @DateTime.Now.ToString("MMM d, yyyy")</div>
-    </div>
-
-    <!-- Summary cards -->
-    <div class="hd-stats">
-        <div class="card hd-stat">
-            <span class="stat-icon"><i class="bi bi-building"></i></span>
-            <div class="hd-stat-body">
-                <div class="hd-label">Occupancy Rate</div>
-                <div class="stat-value">@occupancyPct%</div>
-                <div class="hd-meta">@occupiedRooms / @totalRooms Rooms</div>
+        <!-- Header -->
+        <div class="hd-header">
+            <div>
+                <h1 class="page-title mb-1">Welcome, Manager!</h1>
+                <p class="hd-sub">Here's what's happening at your hotel today.</p>
             </div>
+            <div class="hd-date"><i class="bi bi-calendar3"></i> @DateTime.Now.ToString("MMM d, yyyy")</div>
         </div>
 
-        <div class="card hd-stat">
-            <span class="stat-icon"><i class="bi bi-cash-coin"></i></span>
-            <div class="hd-stat-body">
-                <div class="hd-label">Today's Revenue</div>
-                <div class="stat-value">₱@Model.RevenueToday.ToString("N2")</div>
+        <!-- Summary cards -->
+        <div class="hd-stats">
+            <div class="card hd-stat">
+                <span class="stat-icon"><i class="bi bi-building"></i></span>
+                <div class="hd-stat-body">
+                    <div class="hd-label">Occupancy Rate</div>
+                    <div class="stat-value">@occupancyPct%</div>
+                    <div class="hd-meta">@occupiedRooms / @totalRooms Rooms</div>
+                </div>
             </div>
-        </div>
 
-        <div class="card hd-stat">
-            <span class="stat-icon"><i class="bi bi-people"></i></span>
-            <div class="hd-stat-body hd-split">
-                <div>
+            <div class="card hd-stat">
+                <span class="stat-icon"><i class="bi bi-cash-coin"></i></span>
+                <div class="hd-stat-body">
+                    <div class="hd-label">Today's Revenue</div>
+                    <div class="stat-value">₱@Model.RevenueToday.ToString("N2")</div>
+                </div>
+            </div>
+
+            <div class="card hd-stat">
+                <span class="stat-icon"><i class="bi bi-box-arrow-in-right"></i></span>
+                <div class="hd-stat-body">
                     <div class="hd-label">Arrivals</div>
                     <div class="stat-value">@Model.ArrivalsToday</div>
                 </div>
-                <div class="hd-divider"></div>
-                <div>
+            </div>
+
+            <div class="card hd-stat">
+                <span class="stat-icon"><i class="bi bi-box-arrow-right"></i></span>
+                <div class="hd-stat-body">
                     <div class="hd-label">Departures</div>
                     <div class="stat-value">@Model.DeparturesToday</div>
                 </div>
             </div>
         </div>
 
-        <div class="card hd-stat">
-            <span class="stat-icon hd-icon-danger"><i class="bi bi-x-circle"></i></span>
-            <div class="hd-stat-body">
-                <div class="hd-label">Cancellations</div>
-                <div class="stat-value">@Model.CancellationsToday</div>
-            </div>
-        </div>
-    </div>
-
-        <!-- Scoreboard + Quick actions -->
-        <div class="hd-row hd-row--wide-left">
+        <!-- Scoreboard + Quick actions (50 / 50) -->
+        <div class="hd-row hd-row--even">
 
             <div class="card">
                 <div class="card-header hd-card-head">
                     <h5><i class="bi bi-bar-chart-line"></i> The Daily Scoreboard</h5>
-                    <a href="#" class="hd-link">View Details <i class="bi bi-arrow-right"></i></a>
                 </div>
-                <div class="card-body">
+                <div class="card-body hd-score-body">
+
+                    <!-- Occupancy donut (centered) -->
                     <div class="hd-score">
-
-                    <!-- Occupancy donut (live from rooms) -->
-                    <div>
                         <div class="hd-subtitle">Hotel Occupancy</div>
-                        <div class="hd-occupancy">
-                            <div class="hd-donut" style="--p:@occupancyPct">
-                                <div class="hd-donut-text"><strong>@occupancyPct%</strong><span>Occupied</span></div>
-                            </div>
-                            <ul class="hd-legend">
-                                <li><i class="dot dot-occ"></i> Occupied <strong>@occupiedRooms</strong></li>
-                                <li><i class="dot dot-empty"></i> Empty <strong>@emptyRooms</strong></li>
-                            </ul>
+                        <div class="hd-donut" style="--p:@occupancyPct">
+                            <div class="hd-donut-text"><strong>@occupancyPct%</strong><span>Occupied</span></div>
                         </div>
+                        <ul class="hd-legend">
+                            <li><i class="dot dot-occ"></i> Occupied <strong>@occupiedRooms</strong></li>
+                            <li><i class="dot dot-empty"></i> Empty <strong>@emptyRooms</strong></li>
+                        </ul>
                     </div>
 
-                    <!-- Revenue chart (live from payments, this week) -->
-                    <div>
-                        <div class="hd-subtitle">Revenue Overview <span class="hd-subtitle-note">This week</span></div>
-                        <svg class="hd-chart" viewBox="0 0 380 152" role="img" aria-label="Revenue this week">
-                            <defs>
-                                <linearGradient id="hdArea" x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="0" stop-color="#2E8F85" stop-opacity=".35" />
-                                    <stop offset="1" stop-color="#2E8F85" stop-opacity="0" />
-                                </linearGradient>
-                            </defs>
-                            <g class="hd-grid-lines">
-                                <line x1="44" y1="10" x2="372" y2="10" />
-                                <line x1="44" y1="70" x2="372" y2="70" />
-                                <line x1="44" y1="130" x2="372" y2="130" />
-                            </g>
-                            <g class="hd-axis">
-                                <text x="38" y="14" text-anchor="end">@Compact(weekMax)</text>
-                                <text x="38" y="74" text-anchor="end">@Compact(weekMax / 2)</text>
-                                <text x="38" y="134" text-anchor="end">₱0</text>
-                                @for (int i = 0; i < week.Count; i++)
-                                {
-                                    @:<text x="@(56 + i * 50)" y="148" text-anchor="middle">@week[i].Label</text>
-                                }
-                                @if (!hasRevenue)
-                                {
-                                    @:<text x="208" y="74" text-anchor="middle" class="hd-chart-empty">No revenue data yet</text>
-                                }
-                            </g>
-                            @if (hasRevenue)
-                            {
-                                <path d="@areaPath" fill="url(#hdArea)" />
-                                <polyline points="@polyline" class="hd-line" />
-                                <g class="hd-points">
-                                    @foreach (var p in pts)
-                                    {
-                                        <circle cx="@p.x" cy="@N(p.y)" r="4"><title>@p.label: ₱@p.amount.ToString("N2")</title></circle>
-                                    }
-                                </g>
-                            }
-                        </svg>
-                    </div>
-                </div>
-
-                <!-- Mini stats (done today) -->
-                <div class="hd-mini">
-                    <div class="hd-mini-item">
-                        <span class="hd-mini-icon in"><i class="bi bi-arrow-right"></i></span>
-                        <div><div class="hd-label">Check-ins</div><div class="hd-mini-value">@Model.CheckInsToday</div></div>
-                    </div>
-                    <div class="hd-mini-item">
-                        <span class="hd-mini-icon out"><i class="bi bi-arrow-right"></i></span>
-                        <div><div class="hd-label">Check-outs</div><div class="hd-mini-value">@Model.CheckOutsToday</div></div>
-                    </div>
-                    <div class="hd-mini-item">
-                        <span class="hd-mini-icon cancel"><i class="bi bi-x-lg"></i></span>
-                        <div><div class="hd-label">Cancellations</div><div class="hd-mini-value">@Model.CancellationsToday</div></div>
+                    <!-- Mini stats (done today) -->
+                    <div class="hd-mini">
+                        <div class="hd-mini-item">
+                            <span class="hd-mini-icon in"><i class="bi bi-arrow-right"></i></span>
+                            <div><div class="hd-label">Check-ins</div><div class="hd-mini-value">@Model.CheckInsToday</div></div>
+                        </div>
+                        <div class="hd-mini-item">
+                            <span class="hd-mini-icon out"><i class="bi bi-arrow-right"></i></span>
+                            <div><div class="hd-label">Check-outs</div><div class="hd-mini-value">@Model.CheckOutsToday</div></div>
+                        </div>
+                        <div class="hd-mini-item">
+                            <span class="hd-mini-icon cancel"><i class="bi bi-x-lg"></i></span>
+                            <div><div class="hd-label">Cancellations</div><div class="hd-mini-value">@Model.CancellationsToday</div></div>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
 
             <div class="card">
                 <div class="card-header hd-card-head">
@@ -229,106 +151,107 @@
         <!-- Walk-in + Rooms -->
         <div class="hd-row hd-row--even">
 
-        <!-- Walk-in availability (live from rooms) -->
-        <div class="card">
-            <div class="card-header hd-card-head">
-                <h5><i class="bi bi-person-walking"></i> Walk-In Availability</h5>
-                <a asp-controller="Room" asp-action="Index" class="hd-link">View Rooms <i class="bi bi-arrow-right"></i></a>
-            </div>
-            <div class="card-body">
-                <div class="hd-walkin">
-                    <span class="hd-check @(readyRooms.Count == 0 ? "hd-check--none" : "")">
-                        <i class="bi @(readyRooms.Count == 0 ? "bi-dash-lg" : "bi-check-lg")"></i>
-                    </span>
-                    <div>
-                        <div class="hd-walkin-count @(readyRooms.Count == 0 ? "hd-walkin-count--none" : "")"><strong>@readyRooms.Count</strong> Room@(readyRooms.Count == 1 ? "" : "s") Available</div>
-                        <div class="hd-sub-dark">Ready for walk-in guests</div>
-                    </div>
+            <!-- Walk-in availability (live from rooms) -->
+            <div class="card">
+                <div class="card-header hd-card-head">
+                    <h5><i class="bi bi-person-walking"></i> Walk-In Availability</h5>
                 </div>
-
-                @if (readyByType.Any())
-                {
-                    <div class="hd-types">
-                        @foreach (var g in readyByType)
-                        {
-                            <div class="hd-type"><i class="bi bi-door-closed"></i><strong>@g.Key</strong><span>(@g.Count())</span></div>
-                        }
+                <div class="card-body">
+                    <div class="hd-walkin">
+                        <span class="hd-check @(readyRooms.Count == 0 ? "hd-check--none" : "")">
+                            <i class="bi @(readyRooms.Count == 0 ? "bi-dash-lg" : "bi-check-lg")"></i>
+                        </span>
+                        <div>
+                            <div class="hd-walkin-count @(readyRooms.Count == 0 ? "hd-walkin-count--none" : "")"><strong>@readyRooms.Count</strong> Room@(readyRooms.Count == 1 ? "" : "s") Available</div>
+                            <div class="hd-sub-dark">Ready for walk-in guests</div>
+                        </div>
                     </div>
-                }
-            </div>
-        </div>
 
-        <!-- Rooms list (live from Room Management) -->
-        <div class="card">
-            <div class="card-header hd-card-head">
-                <h5><i class="bi bi-door-closed"></i> Rooms <span class="hd-count">@totalRooms</span></h5>
-                <div class="hd-search">
-                    <i class="bi bi-search"></i>
-                    <input type="text" id="roomSearch" class="form-control" placeholder="Search rooms..." />
-                </div>
-            </div>
-            <div class="hd-table-scroll">
-                <table class="table hd-table align-middle mb-0" id="roomsTable">
-                    <thead>
-                        <tr>
-                            <th>Room #</th>
-                            <th>Room Type</th>
-                            <th>Status</th>
-                            <th>Max Guests</th>
-                            <th class="text-end">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @if (!Model.Rooms.Any())
-                        {
-                            <tr>
-                                <td colspan="5" class="hd-empty">
-                                    <i class="bi bi-door-closed"></i>
-                                    <strong>No rooms yet</strong>
-                                    <span>Rooms you add in Room Management will show up here.</span>
-                                </td>
-                            </tr>
-                        }
-                        else
-                        {
-                            foreach (var r in Model.Rooms)
+                    @if (readyByType.Any())
+                    {
+                        <div class="hd-types">
+                            @foreach (var g in readyByType)
                             {
-                                var search = $"{r.room_number} {r.RoomType?.type_name} {r.status}".ToLowerInvariant();
-                                <tr data-search="@search">
-                                    <td class="fw-semibold">@r.room_number</td>
-                                    <td>@(r.RoomType?.type_name ?? "-")</td>
-                                        <td><span class="hd-status">@r.status</span></td>
-                                    <td>
-                                        @if (r.RoomType != null)
-                                        {
-                                            <i class="bi bi-people hd-guest-icon"></i>
-                                            @r.RoomType.max_occupancy
-                                        }
-                                        else
-                                        {
-                                            <span class="text-muted">-</span>
-                                        }
+                                <div class="hd-type"><i class="bi bi-door-closed"></i><strong>@g.Key</strong><span>(@g.Count())</span></div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Rooms list (live from Room Management) -->
+            <div class="card">
+                <div class="card-header hd-card-head">
+                    <h5><i class="bi bi-door-closed"></i> Rooms <span class="badge text-bg-secondary">@totalRooms</span></h5>
+                    <div class="hd-search">
+                        <i class="bi bi-search"></i>
+                        <input type="text" id="roomSearch" class="form-control" placeholder="Search rooms..." />
+                    </div>
+                </div>
+                <div class="hd-table-scroll">
+                    <table class="table hd-table align-middle mb-0" id="roomsTable">
+                        <thead>
+                            <tr>
+                                <th>Room #</th>
+                                <th>Room Type</th>
+                                <th>Status</th>
+                                <th>Max Guests</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (!Model.Rooms.Any())
+                            {
+                                <tr>
+                                    <td colspan="5" class="hd-empty">
+                                        <i class="bi bi-door-closed"></i>
+                                        <strong>No rooms yet</strong>
+                                        <span>Rooms you add in Room Management will show up here.</span>
                                     </td>
-                                    <td class="text-end"><a asp-controller="Room" asp-action="Index" class="hd-view">View</a></td>
                                 </tr>
                             }
-                            <tr id="roomsNoMatch" style="display:none">
-                                <td colspan="5" class="hd-empty">
-                                    <i class="bi bi-search"></i>
-                                    <strong>No matching rooms</strong>
-                                    <span>Try a different room number, type or status.</span>
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
+                            else
+                            {
+                                foreach (var r in Model.Rooms)
+                                {
+                                    var search = $"{r.room_number} {r.RoomType?.type_name} {r.status}".ToLowerInvariant();
+                                    <tr data-search="@search">
+                                        <td class="fw-semibold">@r.room_number</td>
+                                        <td>@(r.RoomType?.type_name ?? "-")</td>
+                                        <td><span class="badge @StatusBadge(r.status)">@r.status</span></td>
+                                        <td>
+                                            @if (r.RoomType != null)
+                                            {
+                                                <i class="bi bi-people hd-guest-icon"></i>
+                                                @r.RoomType.max_occupancy
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">-</span>
+                                            }
+                                        </td>
+                                        <td class="text-end"><a asp-controller="Room" asp-action="Index" class="hd-view">View</a></td>
+                                    </tr>
+                                }
+                                <tr id="roomsNoMatch" style="display:none">
+                                    <td colspan="5" class="hd-empty">
+                                        <i class="bi bi-search"></i>
+                                        <strong>No matching rooms</strong>
+                                        <span>Try a different room number, type or status.</span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
+
     </div>
 </div>
 
-<partial name="CheckInModal" model="Model.CheckIn" />
-<partial name="CheckOutModal" model="Model.CheckOut" />
+<partial name="_CheckInModal" model="Model.CheckIn" />
+<partial name="_CheckOutModal" model="Model.CheckOut" />
 
 <script>
     document.addEventListener('DOMContentLoaded', function () {

@@ -53,10 +53,6 @@
         letter-spacing: -.03em;
     }
 
-.card.stat-card:hover {
-    transform: translateY(-4px) !important;
-    box-shadow: 0 18px 38px rgba(0, 0, 0, .3) !important;
-}
 
 .row > .col:nth-child(2) .stat-card {
     --tile: #2F9E5F;
@@ -530,7 +526,8 @@
 }
 
     .stat-card:hover {
-        box-shadow: 0 10px 24px rgba(15, 47, 44, .13) !important;
+        transform: none !important;
+        box-shadow: 0 4px 14px rgba(15, 47, 44, .07) !important;
     }
 
     .stat-card .stat-value {

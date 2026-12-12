@@ -38,15 +38,9 @@
                             <label class="col-6">First name <input name="FirstName" class="form-control" required /></label>
                             <label class="col-6">Last name <input name="LastName" class="form-control" required /></label>
                             <label class="col-6">Contact number <input name="ContactNumber" class="form-control" required /></label>
-                            <label class="col-6">Email <input name="Email" type="email" class="form-control" required /></label>
+                            <label class="col-6">Email <input name="Email" type="email" class="form-control"/></label>
                             <label class="col-12">Address <input name="Address" class="form-control" required /></label>
-                            <label class="col-6">Check-out date <input name="CheckOutDate" type="date" class="form-control" min="@DateTime.Today.AddDays(1).ToString("yyyy-MM-dd")" required /></label>
-                            <label class="col-6">Guests <input name="Guests" type="number" class="form-control" min="1" value="1" required /></label>
-                            <label class="col-6">
-                                Payment method
-                                <select name="PaymentMethod" class="form-select"><option>Cash</option><option>Card</option><option>Bank Transfer</option></select>
-                            </label>
-                            <label class="col-6">Amount paid (₱) <input name="AmountPaid" type="number" class="form-control" min="0" step="0.01" value="0" required /></label>
+                            <label class="col-12">Check-out date <input name="CheckOutDate" type="date" class="form-control" min="@DateTime.Today.AddDays(1).ToString("yyyy-MM-dd")" required /></label>
                             <label class="col-12"><input type="checkbox" required /> I checked the guest's valid ID</label>
                         </div>
                         <button type="submit" class="fd-submit">Confirm check-in</button>
@@ -56,3 +50,4 @@
         </div>
     </div>
 </div>
+

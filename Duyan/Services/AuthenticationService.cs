@@ -45,4 +45,6 @@ namespace Duyan.Services
 /*if (password != user.Password_hash)
 {
     return null;
+
+if (!BCrypt.Net.BCrypt.Verify(password, user.Password_hash))
 }*/

@@ -24,14 +24,7 @@ namespace Duyan.Models.ViewModels
 
         public DateTime CheckOutDate { get; set; }
 
-        [Range(1, 20)]
-        public int Guests { get; set; } = 1;
-
-        [Range(0, 10000000)]
-        public decimal AmountPaid { get; set; }
-
-        [Required]
-        public string PaymentMethod { get; set; } = "Cash";
+     
 
         // Display only, filled by the Dashboard action (not posted back)
         public List<Room> Rooms { get; set; } = new();

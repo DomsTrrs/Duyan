@@ -15,6 +15,8 @@ namespace Duyan.Services
             _context = context;
         }
 
+        public decimal Change { get; private set; } //for calculating change 
+
         // Returns an error message, or null on success
         public async Task<string?> CheckInAsync(int hotelId, CheckInViewModel vm)
         {
@@ -29,15 +31,11 @@ namespace Duyan.Services
                 .FirstOrDefaultAsync(r => r.room_id == vm.RoomId && r.hotel_id == hotelId);
             if (room?.RoomType == null) return "Room not found.";
             if (room.status != RoomStatus.Ready) return $"Room is {room.status}.";
-            if (vm.Guests > room.RoomType.max_occupancy) return "Too many guests for this room.";
 
             bool reserved = await _context.Reservation.AnyAsync(x => x.room_id == room.room_id
                 && x.status != "Cancelled" && x.status != "Checked-Out"
                 && x.check_in_date < checkOut && x.check_out_date > today);
             if (reserved) return "Room is reserved during those dates.";
-
-            var total = room.RoomType.base_rate * (checkOut - today).Days;
-            if (vm.AmountPaid > total) return "Payment is more than the total.";
 
             // Reuse the guest if this email already exists in this hotel
             var email = vm.Email.Trim();
@@ -68,8 +66,8 @@ namespace Duyan.Services
                 room_id = room.room_id,
                 check_in_date = today,
                 check_out_date = checkOut,
-                number_of_guests = vm.Guests,
-                total_cost = total,
+                number_of_guests = 1, // field removed from the form
+                total_cost = room.RoomType.base_rate * (checkOut - today).Days,
                 status = "Checked-In",
                 actual_check_in = DateTime.Now,
                 actual_check_out = new DateTime(1970, 1, 1), // placeholder until check-out
@@ -77,19 +75,13 @@ namespace Duyan.Services
             };
             _context.Reservation.Add(reservation);
             room.status = RoomStatus.Occupied;
-            await _context.SaveChangesAsync(); // generates reservation_id
 
-            if (vm.AmountPaid > 0)
-            {
-                AddPayment(reservation.reservation_id, vm.AmountPaid, vm.PaymentMethod);
-                await _context.SaveChangesAsync();
-            }
-
+            await _context.SaveChangesAsync();
             await tx.CommitAsync();
             return null;
         }
 
-        public async Task<string?> CheckOutAsync(int hotelId, int reservationId, decimal received, string method)
+        public async Task<string?> CheckOutAsync(int hotelId, int reservationId, decimal received, string method, decimal additionalCharges)
         {
             await using var tx = await _context.Database.BeginTransactionAsync(IsolationLevel.Serializable);
 
@@ -102,12 +94,15 @@ namespace Duyan.Services
             if (room == null) return "Room not found.";
 
             var paid = await _context.Payment
-                .Where(p => p.reservation_id == reservationId && p.payment_status == "Verified")
+                .Where(p => p.reservation_id == reservationId && p.payment_status == PaymentStatus.Paid)
                 .SumAsync(p => (decimal?)p.amount) ?? 0;
 
+            stay.total_cost += additionalCharges;
             var balance = stay.total_cost - paid;
-            if (received < balance) return $"₱{balance - received:N2} is still unpaid.";
+            if (received < balance)
+                return $"Total due is ₱{balance:N2}. Still unpaid: ₱{balance - received:N2}.";
             if (balance > 0) AddPayment(reservationId, balance, method);
+            Change = received - balance;
 
             stay.status = "Checked-Out";
             stay.actual_check_out = DateTime.Now;
@@ -127,7 +122,7 @@ namespace Duyan.Services
                 amount = amount,
                 payment_method = method,
                 payment_date = DateTime.Now,
-                payment_status = "Verified"
+                payment_status = PaymentStatus.Paid
             });
         }
     }

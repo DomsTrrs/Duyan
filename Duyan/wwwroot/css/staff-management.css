@@ -1,0 +1,279 @@
+﻿/* =========================================================
+   staff-management.css
+   Staff Management page only. Load AFTER Pages.css.
+   Mirrors the Platform Admin accounts table.
+   ========================================================= */
+
+.staff-card {
+    display: flex;
+    flex-direction: column;
+}
+
+    /* ---------- Card header ---------- */
+    .staff-card .card-header {
+        display: flex;
+        align-items: center;
+        gap: .6rem;
+        padding: 1.2rem 1.75rem;
+        border-bottom: 1px solid var(--card-divider) !important;
+    }
+
+        .staff-card .card-header h5 {
+            margin: 0;
+            font-size: 1.15rem;
+            font-weight: 800;
+            letter-spacing: -.01em;
+            color: var(--ink);
+        }
+
+            .staff-card .card-header h5 i {
+                color: var(--accent-deep);
+            }
+
+    .staff-card .count {
+        padding: .1rem .6rem;
+        border-radius: 999px;
+        background: rgba(46, 143, 133, .14);
+        color: var(--accent-deep);
+        font-size: .8rem;
+        font-weight: 700;
+    }
+
+/* ---------- Search + filter ---------- */
+.staff-toolbar {
+    display: flex;
+    gap: .75rem;
+    padding: 1rem 1.75rem;
+    border-bottom: 1px solid var(--card-divider);
+}
+
+.staff-search {
+    position: relative;
+    flex: 1 1 auto;
+}
+
+    .staff-search i {
+        position: absolute;
+        left: .95rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--accent-deep);
+        pointer-events: none;
+    }
+
+    .staff-search .form-control {
+        padding-left: 2.5rem;
+        border-radius: 999px;
+    }
+
+.staff-filter {
+    flex: 0 0 11rem;
+    border-radius: 999px;
+}
+
+/* ---------- Table ---------- */
+.staff-table-scroll {
+    max-height: calc(100vh - 24rem);
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(46, 143, 133, .45) transparent;
+}
+
+.staff-accounts-table {
+    table-layout: fixed;
+    margin-bottom: 0;
+}
+
+    .staff-accounts-table th:nth-child(1) {
+        width: 34%;
+    }
+
+    .staff-accounts-table th:nth-child(2) {
+        width: 18%;
+    }
+
+    .staff-accounts-table th:nth-child(3) {
+        width: 20%;
+    }
+
+    .staff-accounts-table th:nth-child(4) {
+        width: 13%;
+    }
+
+    .staff-accounts-table th:nth-child(5) {
+        width: 15%;
+    }
+
+    .staff-accounts-table thead th,
+    .staff-accounts-table tbody td {
+        padding-inline: 1.75rem;
+        overflow-wrap: anywhere;
+    }
+
+/* Header: soft teal band, stays visible while rows scroll */
+.staff-card .staff-accounts-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #EAF5F3 !important;
+    background-color: #EAF5F3 !important;
+    color: var(--ink-muted) !important;
+    font-size: .72rem;
+    font-weight: 800;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    border-bottom: 1px solid rgba(46, 143, 133, .22) !important;
+}
+
+/* Rows */
+.staff-accounts-table tbody td {
+    padding-block: 1.05rem;
+    transition: background .2s ease, box-shadow .2s ease;
+}
+
+.staff-card .staff-accounts-table tbody tr:hover > * {
+    background: transparent !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+}
+
+.staff-card .staff-accounts-table tbody tr:hover td:first-child {
+    box-shadow: inset 3px 0 0 var(--accent-deep) !important;
+}
+
+/* Person cell: avatar + name + email */
+.acct-person {
+    display: flex;
+    align-items: center;
+    gap: .9rem;
+}
+
+.acct-avatar {
+    flex: 0 0 auto;
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #67CFC2, #2E8F85);
+    box-shadow: 0 4px 10px rgba(46, 143, 133, .35);
+    color: #fff;
+    font-size: 1.3rem;
+}
+
+.acct-text {
+    min-width: 0;
+}
+
+.acct-name {
+    font-size: 1.02rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--ink);
+}
+
+.acct-email {
+    font-size: .86rem;
+    color: var(--ink-muted);
+}
+
+.acct-username {
+    font-weight: 500;
+    color: var(--ink);
+}
+
+/* Role pill */
+.staff-accounts-table .role-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    padding: .35rem .9rem;
+    background: rgba(95, 196, 184, .16);
+    border: 1px solid rgba(46, 143, 133, .35);
+    border-radius: 999px;
+    color: #1f6f66;
+    font-size: .88rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* Status badge: soft pill with a dot */
+.staff-accounts-table .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .35rem .8rem;
+    border-radius: 999px;
+    font-size: .78rem;
+    font-weight: 700;
+}
+
+    .staff-accounts-table .badge::before {
+        content: "";
+        width: .5rem;
+        height: .5rem;
+        border-radius: 50%;
+        background: currentColor;
+    }
+
+    .staff-accounts-table .badge.bg-success {
+        background: rgba(26, 138, 90, .16) !important;
+        color: #14724a !important;
+    }
+
+    .staff-accounts-table .badge.bg-secondary {
+        background: rgba(15, 47, 44, .10) !important;
+        color: #4a5a58 !important;
+    }
+
+/* Edit / delete icon buttons (look comes from Pages.css .icon-btn) */
+.staff-accounts-table .icon-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    margin-left: .25rem;
+}
+
+/* Empty state */
+.staff-accounts-table tbody td.staff-empty {
+    padding: 2.25rem 1rem;
+    text-align: center;
+    color: var(--ink-muted);
+}
+
+    .staff-accounts-table tbody td.staff-empty i {
+        display: block;
+        margin-bottom: .35rem;
+        font-size: 1.9rem;
+        color: var(--accent-deep);
+        opacity: .65;
+    }
+
+    .staff-accounts-table tbody td.staff-empty strong {
+        display: block;
+        color: var(--ink);
+    }
+
+    .staff-accounts-table tbody td.staff-empty span {
+        font-size: .85rem;
+    }
+
+/* ---------- Small screens ---------- */
+@media (max-width: 767.98px) {
+    .staff-toolbar {
+        flex-direction: column;
+        padding-inline: 1rem;
+    }
+
+    .staff-filter {
+        flex-basis: auto;
+    }
+
+    .staff-card .card-header,
+    .staff-accounts-table thead th,
+    .staff-accounts-table tbody td {
+        padding-inline: 1rem;
+    }
+}

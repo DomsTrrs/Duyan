@@ -36,46 +36,53 @@
     white-space: nowrap;
 }
 
-/* ---------- Summary cards ---------- */
+/* ---------- Summary cards (icon left, label + value right) ---------- */
 .hd-stats {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 1.25rem;
 }
 
-.hd-stat {
+.hd .hd-stat {
     flex-direction: row;
     align-items: center;
+    justify-content: flex-start;
     gap: 1rem;
     padding: 1.1rem 1.25rem;
+    text-align: left;
 }
 
-    .hd-stat .stat-icon {
+    .hd .hd-stat .stat-icon {
         flex: 0 0 auto;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
         width: 56px;
         height: 56px;
         margin: 0;
-        border-radius: 18px;
+        border-radius: 50%;
         font-size: 1.5rem;
+        background: rgba(26, 138, 90, .16);
+        color: #1a8a5a;
     }
-
-.hd-icon-danger {
-    background: rgba(220, 53, 69, .18) !important;
-    color: #c0303d !important;
-}
 
 .hd-stat-body {
     min-width: 0;
+    text-align: left;
 }
 
 .hd-label {
     color: var(--ink-muted);
     font-size: .85rem;
-    font-weight: 600;
+    font-weight: 700;
 }
 
-.hd-stat .stat-value {
+.hd .hd-stat .stat-value {
     font-size: 1.7rem;
+    font-weight: 800;
+    line-height: 1.15;
+    color: var(--ink);
+    white-space: nowrap;
 }
 
 .hd-meta {
@@ -83,27 +90,11 @@
     font-size: .8rem;
 }
 
-.hd-split {
-    display: flex;
-    align-items: center;
-    gap: 1.25rem;
-}
-
-.hd-divider {
-    width: 1px;
-    align-self: stretch;
-    background: var(--card-divider);
-}
-
 /* ---------- Rows ---------- */
 .hd-row {
     display: grid;
     gap: 1.25rem;
     align-items: stretch;
-}
-
-.hd-row--wide-left {
-    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
 }
 
 .hd-row--even {
@@ -137,52 +128,31 @@
             color: var(--accent-deep);
         }
 
-.hd-count {
-    padding: .05rem .65rem;
-    border-radius: 999px;
-    background: rgba(46, 143, 133, .14);
-    color: var(--accent-deep);
-    font-size: .8rem;
-    font-weight: 800;
-}
-
-.hd-link {
-    color: var(--accent-deep);
-    font-weight: 700;
-    font-size: .9rem;
-    text-decoration: none;
-    white-space: nowrap;
-}
-
-    .hd-link:hover {
-        text-decoration: underline;
-    }
-
 .hd .card-body {
     padding: 1.25rem 1.5rem;
 }
 
-.hd-subtitle {
+/* ---------- Scoreboard ---------- */
+.hd-score-body {
     display: flex;
+    flex-direction: column;
+}
+
+/* Donut block sits in the centre of the card */
+.hd-score {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: space-between;
+    justify-content: center;
     gap: .75rem;
-    margin-bottom: .75rem;
+    min-height: 0;
+}
+
+.hd-subtitle {
     font-weight: 800;
     color: var(--ink);
-}
-
-/* ---------- Scoreboard ---------- */
-.hd-score {
-    display: grid;
-    grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
-    gap: 1.5rem;
-}
-
-.hd-occupancy {
-    display: flex;
-    align-items: center;
-    gap: 1.25rem;
+    text-align: center;
 }
 
 .hd-donut {
@@ -227,15 +197,14 @@
     margin: 0;
     padding: 0;
     display: flex;
-    flex-direction: column;
-    gap: .6rem;
+    justify-content: center;
+    gap: 1.75rem;
     font-size: .85rem;
     color: var(--ink-muted);
 }
 
     .hd-legend strong {
-        display: block;
-        margin-left: 1.1rem;
+        margin-left: .35rem;
         font-size: 1rem;
         color: var(--ink);
     }
@@ -256,34 +225,12 @@
     background: rgba(15, 47, 44, .22);
 }
 
-/* Chart (empty state) */
-.hd-chart {
-    width: 100%;
-    height: auto;
-    display: block;
-}
-
-.hd-grid-lines line {
-    stroke: rgba(15, 47, 44, .14);
-    stroke-dasharray: 3 4;
-}
-
-.hd-axis text {
-    fill: var(--ink-muted);
-    font-size: 10px;
-    font-family: inherit;
-}
-
-.hd-axis .hd-chart-empty {
-    font-size: 12px;
-    font-weight: 600;
-}
-
 /* Mini stats */
 .hd-mini {
+    flex: 0 0 auto;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    margin-top: 1.25rem;
+    margin-top: 1rem;
     padding-top: 1rem;
     border-top: 1px solid var(--card-divider);
 }
@@ -526,40 +473,19 @@
     font-weight: 500;
 }
 
-/* Status badges: neutral by default, coloured by room status */
-.hd-status {
-    display: inline-block;
-    min-width: 5.5rem;
-    padding: .2rem .8rem;
-    border-radius: 999px;
-    background: rgba(15, 47, 44, .10);
-    color: #4a5a58;
-    text-align: center;
-    font-size: .8rem;
-    font-weight: 700;
+/* Room status badges use Bootstrap defaults (text-bg-success / -danger / -info).
+   Bootstrap has no violet badge, so "Cleaning" uses Bootstrap's own purple. */
+.badge-violet {
+    background-color: var(--bs-purple, #6f42c1);
+    color: #fff;
 }
 
-    .hd-status.ready {
-        background: rgba(26, 138, 90, .2);
-        color: #14724a;
-    }
+.hd-guest-icon {
+    margin-right: .45rem;
+    color: var(--accent-deep);
+}
 
-    .hd-status.occupied {
-        background: rgba(74, 90, 168, .2);
-        color: #3a4890;
-    }
-
-    .hd-status.cleaning {
-        background: rgba(224, 161, 0, .22);
-        color: #8a6100;
-    }
-
-    .hd-status.under-maintenance,
-    .hd-status.undermaintenance {
-        background: rgba(220, 53, 69, .16);
-        color: #b02a37;
-    }
-
+/* View pill (kept from the original design) */
 .hd-view {
     display: inline-block;
     padding: .2rem .9rem;
@@ -609,7 +535,6 @@
 }
 
 @media (max-width: 1199.98px) {
-    .hd-row--wide-left,
     .hd-row--even {
         grid-template-columns: 1fr;
     }
@@ -621,7 +546,6 @@
     }
 
     .hd-stats,
-    .hd-score,
     .hd-quick-grid {
         grid-template-columns: 1fr;
     }
@@ -633,11 +557,6 @@
 
     .hd-mini-item + .hd-mini-item {
         border-left: 0;
-    }
-
-    .hd-occupancy {
-        flex-direction: column;
-        align-items: flex-start;
     }
 }
 
@@ -683,19 +602,18 @@
         gap: clamp(.6rem, 1.6vh, 1.25rem);
     }
 
-    .hd-stat {
-        padding: clamp(.5rem, 1.4vh, 1.1rem) 1rem;
-        gap: .75rem;
+    .hd .hd-stat {
+        padding: clamp(.5rem, 1.4vh, 1.1rem) 1.25rem;
+        gap: .9rem;
     }
 
-        .hd-stat .stat-icon {
-            width: clamp(36px, 5.2vh, 52px);
-            height: clamp(36px, 5.2vh, 52px);
-            font-size: clamp(1rem, 2.4vh, 1.4rem);
-            border-radius: 14px;
+        .hd .hd-stat .stat-icon {
+            width: clamp(40px, 6vh, 56px);
+            height: clamp(40px, 6vh, 56px);
+            font-size: clamp(1.1rem, 2.6vh, 1.5rem);
         }
 
-        .hd-stat .stat-value {
+        .hd .hd-stat .stat-value {
             font-size: clamp(1.2rem, 3.2vh, 1.7rem);
         }
 
@@ -731,30 +649,20 @@
         flex: 1 1 auto;
         min-height: 0;
         padding: clamp(.5rem, 1.4vh, 1.25rem) 1.25rem;
-        overflow: hidden;
     }
 
     /* Scoreboard */
     .hd-score {
-        height: 100%;
-        min-height: 0;
-        gap: 1.25rem;
+        gap: clamp(.3rem, 1vh, .75rem);
     }
 
-        .hd-score > div {
-            display: flex;
-            flex-direction: column;
-            min-height: 0;
-        }
-
     .hd-subtitle {
-        margin-bottom: .4rem;
         font-size: clamp(.8rem, 1.7vh, 1rem);
     }
 
     .hd-donut {
-        width: clamp(90px, 17vh, 150px);
-        height: clamp(90px, 17vh, 150px);
+        width: clamp(90px, 16vh, 150px);
+        height: clamp(90px, 16vh, 150px);
     }
 
         .hd-donut::before {
@@ -765,16 +673,8 @@
         font-size: clamp(1.1rem, 2.8vh, 1.6rem);
     }
 
-    .hd-occupancy {
-        flex: 1;
-        min-height: 0;
-    }
-
-    .hd-chart {
-        flex: 1 1 auto;
-        min-height: 0;
-        width: 100%;
-        height: 100%;
+    .hd-legend {
+        font-size: clamp(.72rem, 1.5vh, .85rem);
     }
 
     .hd-mini {
@@ -790,15 +690,6 @@
 
     .hd-mini-value {
         font-size: clamp(1rem, 2.4vh, 1.4rem);
-    }
-
-    .hd-row--wide-left > .card:first-child .card-body {
-        display: flex;
-        flex-direction: column;
-    }
-
-    .hd-row--wide-left > .card:first-child .hd-score {
-        flex: 1 1 auto;
     }
 
     /* Quick check-in / out */
@@ -894,64 +785,7 @@
         font-size: clamp(.75rem, 1.6vh, .92rem);
     }
 
-    .hd-status {
-        padding: .1rem .7rem;
-        font-size: clamp(.68rem, 1.4vh, .8rem);
-    }
-
     .hd-view {
         padding: .1rem .8rem;
     }
-
-    .hd-guest-icon {
-        margin-right: .45rem;
-        color: var(--accent-deep);
-    }
 }
-
-/* ---------- Scoreboard layout (normal flow, no overlap) ---------- */
-.hd-score {
-    height: auto;
-    min-height: 0;
-    align-items: start;
-}
-
-    .hd-score > div {
-        display: block;
-        min-height: 0;
-    }
-
-.hd-occupancy {
-    flex: none;
-    min-height: 0;
-}
-
-.hd-donut {
-    width: 150px;
-    height: 150px;
-}
-
-.hd-chart {
-    flex: none;
-    width: 100%;
-    height: auto;
-}
-
-.hd .card-body {
-    overflow: visible;
-}
-
-.hd-subtitle-note {
-    padding: .15rem .65rem;
-    border-radius: 999px;
-    background: rgba(46, 143, 133, .14);
-    color: var(--accent-deep);
-    font-size: .75rem;
-    font-weight: 700;
-}
-
-.hd-guest-icon {
-    margin-right: .45rem;
-    color: var(--accent-deep);
-}
-

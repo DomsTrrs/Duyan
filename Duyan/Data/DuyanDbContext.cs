@@ -13,6 +13,7 @@ namespace Duyan.Data
         public DbSet<Room> Room { get; set; }
         public DbSet<ActivityLog> ActivityLog { get; set; }
         public DbSet<Guest> Guest { get; set; }
+        public DbSet<GuestPreference> GuestPreference { get; set; }
         public DbSet<Reservation> Reservation { get; set; }
         public DbSet<Payment> Payment { get; set; }
 

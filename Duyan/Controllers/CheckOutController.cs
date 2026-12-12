@@ -36,11 +36,11 @@ namespace Duyan.Controllers
             if (hotelId == null) return RedirectToAction("Login", "Account");
 
             var error = ModelState.IsValid
-                ? await _service.CheckOutAsync(hotelId.Value, model.ReservationId, model.Received, model.Method)
+                ? await _service.CheckOutAsync(hotelId.Value, model.ReservationId, model.Received, model.Method, model.AdditionalCharges)
                 : ModelState.Values.SelectMany(v => v.Errors).First().ErrorMessage;
 
             if (error != null) TempData["Error"] = error;
-            else TempData["Success"] = "Guest checked out successfully!";
+            else TempData["Success"] = $"Guest checked out successfully! Change: ₱{_service.Change:N2}";
 
             return RedirectToAction("Dashboard", "HotelManager");
         }

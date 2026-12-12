@@ -27,7 +27,7 @@ body {
     position: fixed;
     inset: 0;
     z-index: -2;
-    background: #12303C;
+    background: url('/images/duyan-bg1.png') center / cover no-repeat;
 }
 
 .bg-shade {
@@ -53,7 +53,7 @@ body {
     grid-template-columns: 1fr 1fr;
     overflow: hidden;
     border-radius: 1.25rem;
-    background: linear-gradient(135deg, rgba(11, 46, 43, .6), rgba(46, 143, 133, .4)), rgba(255, 255, 255, .08);
+    background: linear-gradient(rgba(8, 16, 28, .5), rgba(8, 16, 28, .5)), url('/images/duyan-bg.jpg') center / cover no-repeat;
     border: 1px solid rgba(255, 255, 255, .22);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
