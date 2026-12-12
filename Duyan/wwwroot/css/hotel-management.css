@@ -1,0 +1,348 @@
+﻿
+/* =========================================================
+   HOTEL MANAGEMENT
+   Adapted from Staff Management design
+   Load AFTER Pages.css
+   ========================================================= */
+
+/* ---------- Main Card ---------- */
+
+.hm-card {
+    display: flex;
+    flex-direction: column;
+    border-radius: 1.4rem;
+    overflow: hidden;
+}
+
+/* ---------- Card Header ---------- */
+
+.hm-card-header {
+    display: flex;
+    align-items: center;
+    gap: .7rem;
+    padding: 1.2rem 1.75rem;
+    border-bottom: 1px solid var(--card-divider);
+}
+
+    .hm-card-header h5 {
+        margin: 0;
+        font-size: 1.15rem;
+        font-weight: 800;
+        letter-spacing: -.01em;
+        color: var(--ink);
+    }
+
+        .hm-card-header h5 i {
+            color: var(--accent-deep);
+        }
+
+.hm-count {
+    padding: .1rem .6rem;
+    border-radius: 999px;
+    background: rgba(46, 143, 133, .14);
+    color: var(--accent-deep);
+    font-size: .8rem;
+    font-weight: 700;
+}
+
+/* ---------- Search and Filter ---------- */
+
+.hm-toolbar {
+    display: flex;
+    gap: .75rem;
+    padding: 1rem 1.75rem;
+    border-bottom: 1px solid var(--card-divider);
+}
+
+.hm-search {
+    position: relative;
+    flex: 1 1 auto;
+}
+
+    .hm-search i {
+        position: absolute;
+        left: .95rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--accent-deep);
+        pointer-events: none;
+    }
+
+    .hm-search .form-control {
+        padding-left: 2.5rem;
+        border-radius: 999px;
+        min-height: 44px;
+    }
+
+.hm-filter {
+    flex: 0 0 11rem;
+    border-radius: 999px;
+    min-height: 44px;
+}
+
+/* ---------- Table Scroll ---------- */
+
+.hm-table-scroll {
+    max-height: calc(100vh - 24rem);
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(46, 143, 133, .45) transparent;
+}
+
+/* ---------- Table Layout ---------- */
+
+.hm-accounts-table {
+    table-layout: fixed;
+    width: 100%;
+    margin-bottom: 0;
+}
+
+    .hm-accounts-table th:nth-child(1) {
+        width: 24%;
+    }
+
+    .hm-accounts-table th:nth-child(2) {
+        width: 21%;
+    }
+
+    .hm-accounts-table th:nth-child(3) {
+        width: 19%;
+    }
+
+    .hm-accounts-table th:nth-child(4) {
+        width: 15%;
+    }
+
+    .hm-accounts-table th:nth-child(5) {
+        width: 10%;
+    }
+
+    .hm-accounts-table th:nth-child(6) {
+        width: 11%;
+    }
+
+    .hm-accounts-table thead th,
+    .hm-accounts-table tbody td {
+        padding-inline: 1.2rem;
+        overflow-wrap: anywhere;
+    }
+
+    /* ---------- Table Header ---------- */
+
+    .hm-accounts-table thead th {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background: #EAF5F3 !important;
+        color: var(--ink-muted) !important;
+        font-size: .72rem;
+        font-weight: 800;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+        border-bottom: 1px solid rgba(46, 143, 133, .22) !important;
+        padding-block: .9rem;
+        white-space: nowrap;
+    }
+
+    /* ---------- Table Rows ---------- */
+
+    .hm-accounts-table tbody td {
+        padding-block: 1.05rem;
+        border-bottom: 1px solid var(--card-divider);
+        color: var(--ink);
+        vertical-align: middle;
+    }
+
+    .hm-accounts-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .hm-accounts-table tbody tr:hover > * {
+        background: rgba(46, 143, 133, .035);
+    }
+
+/* ---------- Hotel Icon and Name ---------- */
+
+.hm-hotel-person {
+    display: flex;
+    align-items: center;
+    gap: .8rem;
+    min-width: 0;
+}
+
+.hm-hotel-avatar {
+    flex: 0 0 auto;
+    width: 42px;
+    height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #67CFC2, #2E8F85);
+    box-shadow: 0 4px 10px rgba(46, 143, 133, .25);
+    color: #fff;
+    font-size: 1.15rem;
+}
+
+.hm-hotel-text {
+    min-width: 0;
+}
+
+.hm-hotel-name {
+    font-size: .98rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--ink);
+}
+
+/* ---------- Address and Contact ---------- */
+
+.hm-address {
+    color: var(--ink);
+    font-size: .9rem;
+    line-height: 1.5;
+}
+
+.hm-contact {
+    font-size: .94rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--ink);
+}
+
+.hm-email {
+    font-size: .82rem;
+    color: var(--ink-muted);
+    overflow-wrap: anywhere;
+}
+
+/* ---------- Hotel Manager ---------- */
+
+.hm-manager {
+    font-size: .9rem;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.hm-unassigned {
+    font-size: .88rem;
+    color: var(--ink-muted);
+    font-weight: 500;
+}
+
+/* ---------- Status Badges ---------- */
+
+.hm-accounts-table .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .35rem .8rem;
+    border-radius: 999px;
+    font-size: .78rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+    .hm-accounts-table .badge::before {
+        content: "";
+        width: .48rem;
+        height: .48rem;
+        border-radius: 50%;
+        background: currentColor;
+    }
+
+    .hm-accounts-table .badge.bg-success {
+        background: rgba(26, 138, 90, .16) !important;
+        color: #14724a !important;
+    }
+
+    .hm-accounts-table .badge.bg-secondary {
+        background: rgba(15, 47, 44, .10) !important;
+        color: #4a5a58 !important;
+    }
+
+/* ---------- Action Buttons ---------- */
+
+.hm-accounts-table .icon-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+}
+
+/* ---------- Empty State ---------- */
+
+.hm-empty {
+    padding: 2.5rem 1rem !important;
+    text-align: center;
+    color: var(--ink-muted) !important;
+}
+
+    .hm-empty i {
+        display: block;
+        margin-bottom: .5rem;
+        font-size: 2rem;
+        color: var(--accent-deep);
+        opacity: .65;
+    }
+
+    .hm-empty strong {
+        display: block;
+        color: var(--ink);
+    }
+
+    .hm-empty span {
+        font-size: .85rem;
+    }
+
+/* ---------- Summary Cards ---------- */
+
+@media (min-width: 1200px) {
+    .hm-card,
+    .hm-side {
+        height: max(28rem, calc(100dvh - 17rem));
+    }
+
+    .hm-table-scroll {
+        flex: 1 1 auto;
+        min-height: 0;
+        max-height: none;
+    }
+
+    .hm-side > .card {
+        flex: 1 1 0 !important;
+        min-height: 0;
+    }
+}
+
+/* ---------- Responsive Layout ---------- */
+
+@media (max-width: 767.98px) {
+    .hm-toolbar {
+        flex-direction: column;
+        padding-inline: 1rem;
+    }
+
+    .hm-filter {
+        flex-basis: auto;
+        width: 100%;
+    }
+
+    .hm-card-header,
+    .hm-accounts-table thead th,
+    .hm-accounts-table tbody td {
+        padding-inline: 1rem;
+    }
+
+    .hm-table-scroll {
+        max-height: 60vh;
+    }
+
+    .hm-accounts-table {
+        min-width: 850px;
+    }
+
+    .hm-table-scroll {
+        overflow-x: auto;
+    }
+}

@@ -132,13 +132,11 @@
     transition: background .2s ease, box-shadow .2s ease;
 }
 
+/* no hover highlight on rows */
 .staff-card .staff-accounts-table tbody tr:hover > * {
-    background: rgba(95, 196, 184, .14) !important;
-    background-color: rgba(95, 196, 184, .14) !important;
-}
-
-.staff-card .staff-accounts-table tbody tr:hover td:first-child {
-    box-shadow: inset 3px 0 0 var(--accent-deep) !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
 }
 
 /* Person cell: avatar + name + email */
