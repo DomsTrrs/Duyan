@@ -67,15 +67,13 @@ namespace Duyan.Controllers
             // Check-in modal: earliest booking that still holds each room
             var bookings = await reservations
                 .Where(r => r.status != ReservationStatus.Cancelled
-                         && r.actual_check_out == null
+                         && r.status != ReservationStatus.CheckedOut
                          && r.check_out_date > today)
                 .ToListAsync();
 
             // Check-out modal: guests currently checked in
             var stays = await reservations
-                .Where(r => r.status != ReservationStatus.Cancelled
-                         && r.actual_check_in != null
-                         && r.actual_check_out == null)
+                .Where(r => r.status == ReservationStatus.CheckedIn)
                 .ToListAsync();
 
             var stayIds = stays.Select(s => s.reservation_id).ToList();

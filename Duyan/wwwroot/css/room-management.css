@@ -330,13 +330,6 @@ body:has(.rm-fixed) {
     text-align: right;
 }
 
-/* price + edit/delete on one row */
-.rm-price-row {
-    display: flex;
-    align-items: center;
-    gap: .75rem;
-}
-
 .rm-price {
     font-size: 1.05rem;
     font-weight: 800;
@@ -382,10 +375,16 @@ body:has(.rm-fixed) {
 }
 
 /* ---------- Edit / Delete icon buttons ---------- */
+/* own column at the right edge, centred against the whole row */
 .rm-actions {
+    flex: 0 0 auto;
+    align-self: center;
     display: inline-flex;
     align-items: center;
     gap: .4rem;
+    margin-left: .25rem;
+    padding-left: 1rem;
+    border-left: 1px solid rgba(15, 47, 44, .12);
 }
 
 .rm-icon-btn {
@@ -489,9 +488,15 @@ body:has(.rm-fixed) {
         flex-direction: row;
         flex-wrap: wrap;
         align-items: center;
-        width: 100%;
+        flex: 1 1 auto;
         gap: .6rem;
         text-align: left;
+    }
+
+    .rm-actions {
+        margin-left: auto;
+        padding-left: 0;
+        border-left: 0;
     }
 }
 

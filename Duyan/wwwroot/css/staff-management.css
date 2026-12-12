@@ -133,8 +133,9 @@
 }
 
 .staff-card .staff-accounts-table tbody tr:hover > * {
-    background: rgba(95, 196, 184, .14) !important;
-    background-color: rgba(95, 196, 184, .14) !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
 }
 
 .staff-card .staff-accounts-table tbody tr:hover td:first-child {

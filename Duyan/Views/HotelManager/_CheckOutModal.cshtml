@@ -53,12 +53,21 @@
                                     <p class="fd-note">@(balance > 0 ? "Collect the balance to check out." : "Balance settled.")</p>
                                 </div>
                             }
+
+                        <div class="mb-2">
+                            <label class="form-label" for="AdditionalCharges">Additional charges (₱)</label>
+                            <input type="number" class="form-control" id="AdditionalCharges" name="AdditionalCharges" min="0" step="0.01" value="0" />
+                        </div>
+
                             <div class="row g-2">
                                 <label class="col-6">Payment method
                                     <select name="Method" class="form-select"><option>Cash</option><option>Card</option><option>Bank Transfer</option></select>
                                 </label>
                                 <label class="col-6">Amount received (₱) <input name="Received" type="number" class="form-control" min="0" step="0.01" value="0" required /></label>
                             </div>
+
+                        <div class="mb-2">Total due: <strong id="totalDue">₱0.00</strong></div>
+                        <div class="mb-2">Change: <strong id="change">₱0.00</strong></div>
                             <button type="submit" class="fd-submit" disabled="@(!Model.Stays.Any())">Confirm check-out</button>
                         </div>
                     </div>
@@ -66,3 +75,21 @@
             </div>
         </div>
     </div>
+
+<script>
+    const balances = @Json.Serialize(Model.Balances);
+    const receivedBox = document.querySelector('[name="Received"]');
+    const form = receivedBox.closest('form');
+
+    form.addEventListener('input', function () {
+        const room = form.querySelector('[name="ReservationId"]:checked');
+        if (!room) return;
+
+        const extra = Number(form.querySelector('[name="AdditionalCharges"]').value);
+        const total = balances[room.value] + extra;
+        const change = Number(receivedBox.value) - total;
+
+        document.getElementById('totalDue').textContent = '₱' + total.toFixed(2);
+        document.getElementById('change').textContent = '₱' + Math.max(change, 0).toFixed(2);
+    });
+</script>

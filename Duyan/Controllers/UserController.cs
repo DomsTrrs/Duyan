@@ -54,7 +54,7 @@ namespace Duyan.Controllers
 
             return IsAdmin
                 ? RedirectToAction(adminAction, "PlatformAdmin", route)
-                : RedirectToAction("StaffManagement", "HotelManager", route); // change to your manager page
+                : RedirectToAction("HotelManagerDashboard", "HotelManager", route); // change to your manager page
         }
 
         // Dropdown of ACTIVE hotels (placeholder -1 is hidden). A manager only gets their own.
@@ -147,16 +147,7 @@ namespace Duyan.Controllers
             return BackToPage(success: $"{user.role} account \"{user.Username}\" was created.");
         }
 
-        // GET: UserController/Edit/5
-        public async Task<IActionResult> Edit(int id)
-        {
-            var user = await _context.User.FindAsync(id);
 
-            if (user == null || !CanManage(user))
-                return NotFound();
-
-            return BackToPage(editId: user.User_id);
-        }
 
         // POST: UserController/Edit/5
         [HttpPost]

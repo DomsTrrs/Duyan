@@ -72,10 +72,13 @@ var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?
                        asp-controller="HotelManager" asp-action="StaffManagement">
                         <i class="bi bi-people me-2"></i>Staff Management
                     </a>
+
+                    <a class="nav-link @(currentAction == "ReservationManagement" ? "active" : "")"
+                       asp-controller="HotelManager" asp-action="ReservationManagement">
+                        <i class="bi bi-people me-2"></i>Reservation Management
+                    </a>
                 }
-
             </nav>
-
         </aside>
 
 
@@ -86,51 +89,31 @@ var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?
 
             <!-- Top Navbar -->
             <header class="top-navbar">
-
                 <div class="d-flex align-items-center gap-3">
-
-                    <!-- Logged-in User -->
-                    <span class="text-muted small">
-                        <i class="bi bi-person"></i>
-                        @User.Identity?.Name
-                    </span>
 
                     <!-- Logout Button -->
                     <form asp-controller="Account" asp-action="Logout" method="post">
-
                         <button type="submit"
                                 class="btn btn-outline-secondary btn-sm">
                             <i class="bi bi-box-arrow-right"></i>
                             Log out
                         </button>
-
                     </form>
-
                 </div>
-
             </header>
 
 
             <!-- Page Content -->
             <main class="main-content">
-
                 @RenderBody()
-
             </main>
-
         </div>
-
     </div>
-
-
-   
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
-
-
-    
+   
 </body>
 </html>

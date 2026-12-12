@@ -6,10 +6,10 @@
     static string StatusBadge(string? s) =>
         (s ?? "").Trim().ToLowerInvariant().Replace("_", " ").Replace("-", " ") switch
         {
-            "ready" => "bg-success",          // green
-            "occupied" => "bg-danger",           // red
-            "cleaning" => "bg-violet",           // violet (custom, see CSS)
-            "under maintenance" or "maintenance" => "bg-info text-dark", // sky blue
+            "ready" => "bg-success",                                      // green
+            "occupied" => "bg-danger",                                    // red
+            "cleaning" => "bg-violet",                                    // violet (custom, see CSS)
+            "under maintenance" or "maintenance" => "bg-info text-dark",  // sky blue
             _ => "bg-secondary"
         };
 }
@@ -127,26 +127,22 @@
                                     }
                                 </div>
                                 <div class="rm-item-meta">
-                                    <div class="rm-price-row">
-                                        <span class="rm-price">₱@t.base_rate.ToString("N2")<small> / night</small></span>
-                                        <div class="rm-actions">
-
-                                            <button type="button" class="icon-btn" title="Edit"
-                                                    data-bs-toggle="modal"
-                                                    data-bs-target="#EditRoomTypeModal-@t.room_type_id">
-                                                <i class="bi bi-pencil"></i>
-                                            </button>
-
-                                            <button type="button" class="rm-icon-btn rm-icon-btn--delete" title="Delete"
-                                                    data-bs-toggle="modal"
-                                                    data-bs-target="#DeleteRoomTypeModal-@t.room_type_id">
-                                                <i class="bi bi-trash"></i>
-                                            </button>
-
-                                        </div>
-                                    </div>
+                                    <span class="rm-price">₱@t.base_rate.ToString("N2")<small> / night</small></span>
                                     <span class="rm-meta-line"><i class="bi bi-people"></i>@t.max_occupancy guests</span>
                                     <span class="rm-pill">@Model.Rooms.Count(r => r.room_type_id == t.room_type_id) rooms</span>
+                                </div>
+                                <div class="rm-actions">
+                                    <button type="button" class="rm-icon-btn rm-icon-btn--edit" title="Edit"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#EditRoomTypeModal-@t.room_type_id">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+
+                                    <button type="button" class="rm-icon-btn rm-icon-btn--delete" title="Delete"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#DeleteRoomTypeModal-@t.room_type_id">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
                                 </div>
                             </li>
                         }
@@ -257,8 +253,9 @@
                                 </div>
                                 <div class="rm-item-meta">
                                     <span class="badge rounded-pill @StatusBadge(r.status)">@r.status</span>
-
-                                    <button type="button" class="icon-btn" title="Edit"
+                                </div>
+                                <div class="rm-actions">
+                                    <button type="button" class="rm-icon-btn rm-icon-btn--edit" title="Edit"
                                             data-bs-toggle="modal"
                                             data-bs-target="#EditRoomModal-@r.room_id">
                                         <i class="bi bi-pencil"></i>
@@ -269,7 +266,6 @@
                                             data-bs-target="#DeleteRoomModal-@r.room_id">
                                         <i class="bi bi-trash"></i>
                                     </button>
-
                                 </div>
                             </li>
                         }
