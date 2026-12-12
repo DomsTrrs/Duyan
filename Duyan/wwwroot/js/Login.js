@@ -7,8 +7,10 @@
     var panes = Array.prototype.slice.call(card.querySelectorAll('.pane'));
     var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var state = null, flashTimer, noteTimer, focusTimer;
+    var rooms = [];
 
     function el(id) { return document.getElementById(id); }
+    function selectedText(id) { var s = el(id); return s.options[s.selectedIndex].text; }
 
     // ---------- states: teaser | form | login ----------
     function go(next) {
@@ -36,12 +38,62 @@
     }
     heroInner.addEventListener('animationend', function () { heroInner.classList.remove('is-swapping'); });
 
-    // Fills the State 2 summary from whatever is in State 1 (no checks)
-    function renderSummary() {
-        var h = el('HotelId');
-        el('sumHotel').textContent = h.selectedIndex > 0 ? h.options[h.selectedIndex].text : '';
-        el('sumStay').textContent = [el('CheckInDate').value, el('CheckOutDate').value].filter(Boolean).join(' to ') +
-            (el('NumberOfGuests').value ? ', ' + el('NumberOfGuests').value + ' guest(s)' : '');
+    // ---------- room type and room dropdowns ----------
+    function resetSelect(id, text) { el(id).replaceChildren(new Option(text, '')); }
+
+    function loadRooms() {
+        var hotelId = el('HotelId').value;
+        rooms = [];
+        resetSelect('RoomTypeId', 'Select a room type');
+        resetSelect('RoomId', 'Select a room');
+        if (!hotelId) return;
+
+        fetch('/Reservation/RoomOptions?hotelId=' + encodeURIComponent(hotelId))
+            .then(function (res) {
+                if (!res.ok) throw new Error(res.status);
+                return res.json();
+            })
+            .then(function (data) {
+                if (hotelId !== el('HotelId').value) return; // hotel changed meanwhile
+                rooms = data;
+                var types = new Map(rooms.map(function (r) { return [r.typeId, r]; }));
+                types.forEach(function (t) {
+                    el('RoomTypeId').add(new Option(t.typeName + ' · up to ' + t.capacity + ' person(s)', t.typeId));
+                });
+            })
+            .catch(function () { note('bookingMsg', 'Could not load rooms.'); });
+    }
+
+    function filterRooms() {
+        resetSelect('RoomId', 'Select a room');
+        rooms.filter(function (r) { return String(r.typeId) === el('RoomTypeId').value; })
+            .forEach(function (r) {
+                el('RoomId').add(new Option('Room ' + r.roomNumber + ' · ₱' + r.rate + '/night', r.roomId));
+            });
+    }
+
+    // Checks State 1, fills the summary, then opens State 2
+    function proceed() {
+        var checkIn = el('CheckInDate'), checkOut = el('CheckOutDate');
+        checkOut.setCustomValidity(
+            checkIn.value && checkOut.value && checkOut.value <= checkIn.value
+                ? 'Check-out must be after check-in.' : '');
+
+        var fields = ['HotelId', 'CheckInDate', 'CheckOutDate', 'RoomTypeId', 'RoomId'].map(el);
+        if (!fields.every(function (f) { return f.reportValidity(); })) return;
+
+        var nights = (new Date(checkOut.value) - new Date(checkIn.value)) / 86400000;
+        var room = rooms.find(function (r) { return String(r.roomId) === el('RoomId').value; });
+
+        el('sumHotel').textContent = selectedText('HotelId');
+        el('sumStay').textContent = [
+            selectedText('RoomTypeId'),
+            selectedText('RoomId'),
+            checkIn.value + ' to ' + checkOut.value,
+            nights + ' night(s)',
+            'Total ₱' + (room.rate * nights)
+        ].join(', ');
+        go('form');
     }
 
     function note(id, text) { var n = el(id); n.textContent = text || ''; n.classList.toggle('is-shown', !!text); }
@@ -55,17 +107,22 @@
         flashTimer = setTimeout(function () { card.classList.remove(cls); }, ms);
     }
 
-    // Hooks for your backend wiring
+    function bookingNote(msg) {
+        note('bookingMsg', msg);
+        clearTimeout(noteTimer);
+        noteTimer = setTimeout(function () { note('bookingMsg', ''); }, 4000);
+    }
+
     window.DuyanLogin = {
         go: go,
         flash: flash,
         reserved: function (msg) {
-            form.reset();
-            note('bookingMsg', msg || 'Reservation placed');
-            clearTimeout(noteTimer);
-            noteTimer = setTimeout(function () { note('bookingMsg', ''); }, 2000);
+            bookingNote(msg || 'Reservation placed');
             flash('login-card--success', 2000);
-            go('teaser');
+        },
+        bookingFailed: function (msg) {
+            bookingNote(msg || 'Reservation failed');
+            flash('login-card--error', 1400);
         },
         failed: function (msg) {
             note('formError', msg || '');
@@ -74,23 +131,27 @@
     };
 
     // ---------- events ----------
+    el('HotelId').addEventListener('change', loadRooms);
+    el('RoomTypeId').addEventListener('change', filterRooms);
+
     document.addEventListener('click', function (e) {
         var g = e.target.closest('[data-go]');
         if (g) { go(g.getAttribute('data-go')); return; }
-        if (e.target.closest('[data-action="proceed"]')) { renderSummary(); go('form'); }
+        if (e.target.closest('[data-action="proceed"]')) { e.preventDefault(); proceed(); }
     });
-    form.addEventListener('submit', function (e) {
-        e.preventDefault();
-        if (state === 'teaser') { renderSummary(); go('form'); return; }
-        // TEST ONLY: pretend the reservation succeeded. Replace with your real post.
-        window.DuyanLogin.reserved('Reservation placed');
+    // Enter on State 1 proceeds; on State 2 the form posts normally
+    form.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && state === 'teaser' && e.target.matches('input, select')) {
+            e.preventDefault();
+            proceed();
+        }
     });
 
     // ---------- start ----------
     if (card.classList.contains('login-card--error')) {
         setTimeout(function () { card.classList.remove('login-card--error'); }, 1500);
     }
-    // The server already marked the starting pane active, so nothing animates on load or after a failed login
     state = body.dataset.state;
     panes.forEach(function (p) { p.inert = !p.classList.contains('is-active'); });
+    loadRooms(); // in case the browser kept a selected hotel
 })();

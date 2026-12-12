@@ -67,9 +67,15 @@
                         </div>
 
                         <div class="field">
-                            <label for="NumberOfGuests" class="form-label">Guests</label>
-                            <input id="NumberOfGuests" name="NumberOfGuests" type="number" min="1" step="1" value="1" class="form-control" />
-                            <div class="field-error" data-error-for="NumberOfGuests"></div>
+                            <label for="roomType">Room type</label>
+                            <select id="roomType" required>
+                                <option value="">Select a room type</option>
+                            </select>
+
+                            <label for="room">Room</label>
+                            <select id="room" name="RoomId" required>
+                                <option value="">Select a room</option>
+                            </select>
                         </div>
 
                         <div class="d-grid">

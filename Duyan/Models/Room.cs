@@ -15,10 +15,10 @@ namespace Duyan.Models
         public required string room_number { get; set; }
 
         // The connection to the room type
-        public int room_type_id { get; set; }
+        public required int room_type_id { get; set; }
 
         [ForeignKey(nameof(room_type_id))]
-        public RoomType? RoomType { get; set; }
+        public required RoomType RoomType { get; set; }
 
         public string status { get; set; } = RoomStatus.Ready;
     }

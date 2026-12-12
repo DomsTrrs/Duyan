@@ -3,7 +3,7 @@
     public class Guest
     {
 
-        public required int Guest_Id { get; set; }
+        public int Guest_Id { get; set; }
 
         public required int hotel_id { get; set; }
 
