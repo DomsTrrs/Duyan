@@ -1,0 +1,245 @@
+﻿/* staff-room-management.css : complete styles for the staff Room Management page */
+
+/* ---------- Layout ---------- */
+.duyan-panel.rm-fixed {
+    box-sizing: border-box;
+    height: calc(100dvh - 5rem);
+    overflow: hidden;
+}
+
+.hs-rooms {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+    .hs-rooms .hs-card {
+        flex: 1 1 0;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        background: #fff;
+        color: #0f2a26;
+        border-radius: 20px;
+    }
+
+    /* ---------- Card header ---------- */
+    .hs-rooms .rm-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 1.1rem 1.5rem;
+    }
+
+    .hs-rooms .rm-head-title {
+        display: flex;
+        align-items: center;
+        gap: .85rem;
+    }
+
+        .hs-rooms .rm-head-title strong {
+            font-size: 1.15rem;
+            font-weight: 800;
+        }
+
+    .hs-rooms .rm-head-sub {
+        font-size: .85rem;
+        color: #4d6363;
+    }
+
+    .hs-rooms .rm-head-icon {
+        width: 42px;
+        height: 42px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        background: #d6eeea;
+        color: #1f6f66;
+        font-size: 1.1rem;
+    }
+
+    .hs-rooms .rm-count {
+        min-width: 2.2rem;
+        padding: .2rem .8rem;
+        border-radius: 999px;
+        text-align: center;
+        background: #e3f2f0;
+        color: #1f6f66;
+        font-weight: 800;
+    }
+
+    .hs-rooms .card-body {
+        flex: 0 0 auto;
+        padding: 1rem 1.5rem;
+    }
+
+/* ---------- Filter pills ---------- */
+.hs-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+    .hs-filters label {
+        padding: .4rem 1rem;
+        border-radius: 999px;
+        cursor: pointer;
+        font-weight: 700;
+        border: 1px solid #9accc5;
+        background: #fff;
+        color: #1f6f66;
+    }
+
+        .hs-filters label:has(:checked) {
+            background: #1f6f66;
+            color: #fff;
+        }
+
+        .hs-filters label:has(:focus-visible) {
+            outline: 2px solid #0f2a26;
+            outline-offset: 2px;
+        }
+
+    .hs-filters input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+/* ---------- Room list ---------- */
+.hs-rooms .rm-list {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
+    list-style: none;
+    margin: 0;
+    padding: 1rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: .65rem;
+    border-top: 1px solid #e3ebea;
+}
+
+.hs-rooms .rm-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+    padding: .85rem 1.1rem;
+    border-radius: 14px;
+    border: 1px solid #dfe8e6;
+    background: #fbfdfd;
+}
+
+.hs-rooms .rm-room-no {
+    min-width: 3.6rem;
+    padding: .5rem .8rem;
+    border-radius: 12px;
+    text-align: center;
+    background: #e3f2f0;
+    border: 1px solid #b9dcd6;
+    color: #1f6f66;
+    font-size: 1.1rem;
+    font-weight: 800;
+}
+
+.hs-rooms .rm-item-main {
+    flex: 1 1 180px;
+    min-width: 0;
+}
+
+.hs-rooms .rm-item-title {
+    font-size: 1.05rem;
+    font-weight: 800;
+}
+
+.hs-rooms .rm-item-sub {
+    font-size: .85rem;
+    color: #4d6363;
+}
+
+    .hs-rooms .rm-item-sub i {
+        margin-right: .35rem;
+        color: #2e8f85;
+    }
+
+.hs-rooms .rm-empty {
+    text-align: center;
+    color: #4d6363;
+    padding: 2rem;
+}
+
+/* ---------- Status badges and buttons ---------- */
+.hs-rooms .badge {
+    padding: .5em .9em;
+    font-size: .8rem;
+    min-width: 7.5rem;
+}
+
+.hs-rooms .hs-status-1 {
+    background: #198754;
+    color: #fff;
+}
+
+.hs-rooms .hs-status-2 {
+    background: #dc3545;
+    color: #fff;
+}
+
+.hs-rooms .hs-status-3 {
+    background: #7b4fd6;
+    color: #fff;
+}
+
+.hs-rooms .hs-status-4 {
+    background: #0dcaf0;
+    color: #06232a;
+}
+
+.hs-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+    margin: 0;
+}
+
+    .hs-buttons button {
+        padding: .35rem .8rem;
+        border-radius: 10px;
+        font-size: .85rem;
+        font-weight: 600;
+        border: 1px solid #9accc5;
+        background: #fff;
+        color: #1f6f66;
+    }
+
+        .hs-buttons button:hover:enabled {
+            background: #EAF5F3;
+        }
+
+        .hs-buttons button:disabled {
+            background: #e3ebea;
+            border-color: #e3ebea;
+            color: #6b7f7f;
+        }
+
+/* ---------- Filtering ---------- */
+.hs-rooms:has(.hs-filters input[value="1"]:checked) .rm-item:not(.hs-s1) {
+    display: none;
+}
+
+.hs-rooms:has(.hs-filters input[value="2"]:checked) .rm-item:not(.hs-s2) {
+    display: none;
+}
+
+.hs-rooms:has(.hs-filters input[value="3"]:checked) .rm-item:not(.hs-s3) {
+    display: none;
+}
+
+.hs-rooms:has(.hs-filters input[value="4"]:checked) .rm-item:not(.hs-s4) {
+    display: none;
+}

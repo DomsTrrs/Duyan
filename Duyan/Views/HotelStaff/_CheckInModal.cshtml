@@ -1,0 +1,78 @@
+﻿@model Duyan.Models.ViewModels.CheckInViewModel
+
+@{
+    var selectedId = Model.TodaysReservations
+        .FirstOrDefault(r => r.Room?.RoomStatus?.status_name == "Ready")?.reservation_id;
+}
+
+<style>
+    #CheckInModal .ci-panel { display: none; }
+    #CheckInModal:has(input[name="reservation_id"]:checked) .ci-empty { display: none; }
+    @foreach (var r in Model.TodaysReservations)
+    {
+        <text>#CheckInModal:has(#res-@r.reservation_id:checked) #ci-panel-@r.reservation_id { display: block; }</text>
+    }
+</style>
+
+<div class="modal fade fd-modal fd-in" id="CheckInModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Quick Check-In</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-controller="CheckIn" asp-action="Create" method="post" class="modal-body">
+                <div class="row g-4">
+                    <div class="col-lg-7">
+                        <table class="table align-middle fd-table">
+                            <thead>
+                                <tr><th>Room</th><th>Guest</th><th>Check-out</th><th>Room status</th></tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var r in Model.TodaysReservations)
+                                {
+                                    var ready = r.Room?.RoomStatus?.status_name == "Ready";
+
+                                    <tr class="@(ready ? "" : "fd-off")">
+                                        <td>
+                                            <input type="radio" class="fd-radio" id="res-@r.reservation_id" name="reservation_id" value="@r.reservation_id"
+                                                   checked="@(r.reservation_id == selectedId)" disabled="@(!ready)" required />
+                                            <label class="fd-room" for="res-@r.reservation_id">@r.Room?.room_number</label>
+                                        </td>
+                                        <td>@r.Guest?.first_name @r.Guest?.last_name</td>
+                                        <td>@r.check_out_date.ToString("MMM d")</td>
+                                        <td class="fw-semibold">@r.Room?.RoomStatus?.status_name</td>
+                                    </tr>
+                                }
+                                @if (!Model.TodaysReservations.Any())
+                                {
+                                    <tr><td colspan="4" class="text-center">No reservations to check in today.</td></tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="col-lg-5">
+                        <p class="ci-empty">Select a reservation to check in.</p>
+
+                        @foreach (var r in Model.TodaysReservations)
+                        {
+                            <div class="ci-panel" id="ci-panel-@r.reservation_id">
+                                <h5>Room @r.Room?.room_number, @r.Guest?.first_name @r.Guest?.last_name</h5>
+                                <p class="mb-1">Room type: @r.Room?.RoomType?.type_name</p>
+                                <p class="mb-1">Check-in: @r.check_in_date.ToString("MMM d")</p>
+                                <p class="mb-1">Check-out: @r.check_out_date.ToString("MMM d")</p>
+                                <p class="mb-1">Guests: @r.number_of_guests</p>
+                                <p class="mb-1">Contact: @r.Guest?.contact_number</p>
+                                <p class="mb-3">Total: ₱@r.total_cost.ToString("N2")</p>
+                            </div>
+                        }
+
+                        <label class="d-block mb-3"><input type="checkbox" required /> I checked the guest's valid ID</label>
+                        <button type="submit" class="fd-submit">Confirm check-in</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
