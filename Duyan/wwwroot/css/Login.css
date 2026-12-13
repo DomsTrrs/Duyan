@@ -1,11 +1,11 @@
 ﻿/* One large card. A solid white slab carries the forms; the rest of the card is glass and holds "Duyan".
-   The slab slides left <-> right for staff login and sweeps across the whole card for the reservation form. */
+   The slab slides left <-> right for staff login and sweeps across the whole card for the reservation form.
+   Only the card animates: text appears normally. */
 :root {
     --ink: #f4f7fa;
     --ink-soft: rgba(244, 247, 250, .72);
     --sea: #5fc4b8;
     --night: 8, 16, 28;
-    --ease: cubic-bezier(.22, 1, .36, 1);
     --ease-io: cubic-bezier(.76, 0, .24, 1);
     --slab-time: 1.1s;
 }
@@ -104,7 +104,7 @@ body[data-state="form"] .white-slab {
     justify-content: center;
     padding: 2rem 3rem;
     text-align: center;
-    transition: transform var(--slab-time) var(--ease-io), opacity .5s ease;
+    transition: transform var(--slab-time) var(--ease-io); /* slides, no fade */
     will-change: transform;
 }
 
@@ -167,7 +167,7 @@ body[data-state="form"] .side--hero {
     padding-inline: 3rem;
 }
 
-/* ---------- Panes: stacked in one cell, crossfade ---------- */
+/* ---------- Panes: stacked in one cell, shown without a fade ---------- */
 .pane {
     grid-area: 1 / 1;
     align-self: center;
@@ -178,15 +178,14 @@ body[data-state="form"] .side--hero {
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    transition: opacity .35s ease, visibility 0s .35s;
 }
 
-    /* The incoming pane waits until the slab has mostly landed */
+    /* The incoming pane waits until the slab has mostly landed, then appears at once */
     .pane.is-active {
         opacity: 1;
         visibility: visible;
         pointer-events: auto;
-        transition: opacity .6s ease .6s, visibility 0s .6s;
+        transition: opacity 0s .6s, visibility 0s .6s;
     }
 
 /* ---------- Content ---------- */
@@ -519,6 +518,11 @@ body[data-state="form"] .side--hero {
 
     .white-slab {
         display: none;
+    }
+
+    /* no slab on phones, so nothing to wait for */
+    .pane.is-active {
+        transition: none;
     }
 
     .side--hero {

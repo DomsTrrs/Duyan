@@ -1,33 +1,15 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿    using System.ComponentModel.DataAnnotations;
+using Duyan.Models;
 
 namespace Duyan.Models.ViewModels
 {
     public class CheckInViewModel
     {
-        [Range(1, int.MaxValue, ErrorMessage = "Choose a room.")]
-        public int RoomId { get; set; }
+        // The reservation picked in the Quick Check-In table
+        [Range(1, int.MaxValue, ErrorMessage = "Please select a reservation.")]
+        public int reservation_id { get; set; }
 
-        [Required(ErrorMessage = "First name is required."), StringLength(50)]
-        public string FirstName { get; set; } = string.Empty;
-
-        [Required(ErrorMessage = "Last name is required."), StringLength(50)]
-        public string LastName { get; set; } = string.Empty;
-
-        [Required(ErrorMessage = "Email is required."), EmailAddress(ErrorMessage = "Invalid email address.")]
-        public string Email { get; set; } = string.Empty;
-
-        [Required(ErrorMessage = "Contact number is required.")]
-        public string ContactNumber { get; set; } = string.Empty;
-
-        [Required(ErrorMessage = "Address is required.")]
-        public string Address { get; set; } = string.Empty;
-
-        public DateTime CheckOutDate { get; set; }
-
-     
-
-        // Display only, filled by the Dashboard action (not posted back)
-        public List<Room> Rooms { get; set; } = new();
-        public Dictionary<int, DateTime> BookedFrom { get; set; } = new();
+        // Today's reservations shown in the table
+        public List<Reservation> TodaysReservations { get; set; } = new();
     }
 }

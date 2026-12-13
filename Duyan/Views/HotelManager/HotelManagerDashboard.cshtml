@@ -23,11 +23,11 @@
 
     // Rooms (live)
     var totalRooms = Model.Rooms.Count();
-    var occupiedRooms = Model.Rooms.Count(r => r.status == "Occupied");
+    var occupiedRooms = Model.Rooms.Count(r => r.room_status_id == RoomStatusIds.Occupied);
     var emptyRooms = totalRooms - occupiedRooms;
     var occupancyPct = totalRooms > 0 ? (int)Math.Round(occupiedRooms * 100.0 / totalRooms) : 0;
 
-    var readyRooms = Model.Rooms.Where(r => r.status == "Ready").ToList();
+    var readyRooms = Model.Rooms.Where(r => r.room_status_id == RoomStatusIds.Ready).ToList();
     var readyByType = readyRooms
         .GroupBy(r => r.RoomType?.type_name ?? "Other")
         .OrderBy(g => g.Key)
@@ -214,11 +214,11 @@
                             {
                                 foreach (var r in Model.Rooms)
                                 {
-                                    var search = $"{r.room_number} {r.RoomType?.type_name} {r.status}".ToLowerInvariant();
+                                    var search = $"{r.room_number} {r.RoomType?.type_name} {r.RoomStatus?.status_name}".ToLowerInvariant();
                                     <tr data-search="@search">
                                         <td class="fw-semibold">@r.room_number</td>
                                         <td>@(r.RoomType?.type_name ?? "-")</td>
-                                        <td><span class="badge @StatusBadge(r.status)">@r.status</span></td>
+                                        <td><span class="badge @StatusBadge(r.RoomStatus?.status_name)">@r.RoomStatus?.status_name</span></td>
                                         <td>
                                             @if (r.RoomType != null)
                                             {

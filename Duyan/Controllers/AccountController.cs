@@ -1,4 +1,5 @@
 ﻿using Duyan.Models.ViewModels;
+using Duyan.Services;
 using Duyan.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
@@ -7,17 +8,22 @@ namespace Duyan.Controllers
     public class AccountController : Controller
     {
         private readonly IAuthenticationService _authenticationService;
-       
-        public AccountController(IAuthenticationService authenticationService)
+        private readonly BookingService _bookingService;
+
+        public AccountController(IAuthenticationService authenticationService, BookingService bookingService)
         {
             _authenticationService = authenticationService;
+            _bookingService = bookingService;
+
         }
 
         // GET: Account/Login
         [HttpGet]
         public IActionResult Login()
         {
-            return View(new LoginViewModel());
+            var model = new LoginViewModel();
+            _bookingService.LoadBookingLists(model);
+            return View(model);
         }
 
         // POST: Account/Login
@@ -27,6 +33,7 @@ namespace Duyan.Controllers
         {
             if (!ModelState.IsValid)
             {
+                _bookingService.LoadBookingLists(model);   
                 return View(model);
             }
 
@@ -42,6 +49,7 @@ namespace Duyan.Controllers
                     "Invalid username or password."
                 );
 
+                _bookingService.LoadBookingLists(model);
                 return View(model);
             }
 
@@ -52,6 +60,7 @@ namespace Duyan.Controllers
                     string.Empty, "Your account role is not recognized."
                 );
 
+                _bookingService.LoadBookingLists(model); 
                 return View(model);
             }
 

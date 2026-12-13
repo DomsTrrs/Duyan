@@ -17,76 +17,38 @@ namespace Duyan.Services
 
         public decimal Change { get; private set; } //for calculating change 
 
-        // Returns an error message, or null on success
         public async Task<string?> CheckInAsync(int hotelId, CheckInViewModel vm)
         {
-            var today = DateTime.Today;
-            var checkOut = vm.CheckOutDate.Date;
-            if (checkOut <= today) return "Check-out must be after today.";
-
-            // Prevents two front desks from taking the same room at once
             await using var tx = await _context.Database.BeginTransactionAsync(IsolationLevel.Serializable);
 
-            var room = await _context.Room.Include(r => r.RoomType)
-                .FirstOrDefaultAsync(r => r.room_id == vm.RoomId && r.hotel_id == hotelId);
-            if (room?.RoomType == null) return "Room not found.";
-            if (room.status != RoomStatus.Ready) return $"Room is {room.status}.";
+            var reservation = await _context.Reservation
+                .Include(r => r.Room)
+                .FirstOrDefaultAsync(r => r.reservation_id == vm.reservation_id
+                                       && r.Room!.hotel_id == hotelId);
 
-            bool reserved = await _context.Reservation.AnyAsync(x => x.room_id == room.room_id
-                && x.status != "Cancelled" && x.status != "Checked-Out"
-                && x.check_in_date < checkOut && x.check_out_date > today);
-            if (reserved) return "Room is reserved during those dates.";
+            if (reservation == null) return "Reservation not found.";
+            if (reservation.check_in_date.Date != DateTime.Today) return "This reservation is not for today.";
+            if (reservation.reservation_status_id != ReservationStatusIds.Confirmed)
+                return "This reservation can no longer be checked in.";
+            if (reservation.Room!.room_status_id != RoomStatusIds.Ready) return "The room is not ready yet.";
 
-            // Reuse the guest if this email already exists in this hotel
-            var email = vm.Email.Trim();
-            var guest = await _context.Guest
-                .FirstOrDefaultAsync(g => g.hotel_id == hotelId && g.email == email);
-
-            if (guest == null)
-            {
-                guest = new Guest
-                {
-                    Guest_Id = 0,
-                    hotel_id = hotelId,
-                    first_name = vm.FirstName.Trim(),
-                    last_name = vm.LastName.Trim(),
-                    email = email,
-                    contact_number = vm.ContactNumber.Trim(),
-                    address = vm.Address.Trim(),
-                    created_at = DateTime.Now
-                };
-                _context.Guest.Add(guest);
-                await _context.SaveChangesAsync(); // generates Guest_Id
-            }
-
-            var reservation = new Reservation
-            {
-                reservation_id = 0,
-                guest_id = guest.Guest_Id,
-                room_id = room.room_id,
-                check_in_date = today,
-                check_out_date = checkOut,
-                number_of_guests = 1, // field removed from the form
-                total_cost = room.RoomType.base_rate * (checkOut - today).Days,
-                status = "Checked-In",
-                actual_check_in = DateTime.Now,
-                actual_check_out = new DateTime(1970, 1, 1), // placeholder until check-out
-                created_at = DateTime.Now
-            };
-            _context.Reservation.Add(reservation);
-            room.status = RoomStatus.Occupied;
+            reservation.actual_check_in = DateTime.Now;
+            reservation.reservation_status_id = ReservationStatusIds.CheckedIn;
+            reservation.Room.room_status_id = RoomStatusIds.Occupied;
 
             await _context.SaveChangesAsync();
             await tx.CommitAsync();
             return null;
         }
 
-        public async Task<string?> CheckOutAsync(int hotelId, int reservationId, decimal received, string method, decimal additionalCharges)
+        public async Task<string?> CheckOutAsync(int hotelId, int reservationId, decimal received, int paymentMethodId, decimal additionalCharges)
         {
+            if (additionalCharges < 0) return "Additional charges cannot be negative.";
+
             await using var tx = await _context.Database.BeginTransactionAsync(IsolationLevel.Serializable);
 
             var stay = await _context.Reservation
-                .FirstOrDefaultAsync(x => x.reservation_id == reservationId && x.status == "Checked-In");
+                .FirstOrDefaultAsync(x => x.reservation_id == reservationId && x.reservation_status_id == ReservationStatusIds.CheckedIn);
             if (stay == null) return "Choose a checked-in room.";
 
             var room = await _context.Room
@@ -94,35 +56,35 @@ namespace Duyan.Services
             if (room == null) return "Room not found.";
 
             var paid = await _context.Payment
-                .Where(p => p.reservation_id == reservationId && p.payment_status == PaymentStatus.Paid)
+                .Where(p => p.reservation_id == reservationId && p.payment_status_id == PaymentStatusIds.Paid)
                 .SumAsync(p => (decimal?)p.amount) ?? 0;
 
             stay.total_cost += additionalCharges;
             var balance = stay.total_cost - paid;
             if (received < balance)
                 return $"Total due is ₱{balance:N2}. Still unpaid: ₱{balance - received:N2}.";
-            if (balance > 0) AddPayment(reservationId, balance, method);
+
+            if (balance > 0) AddPayment(reservationId, balance, paymentMethodId);
             Change = received - balance;
 
-            stay.status = "Checked-Out";
+            stay.reservation_status_id = ReservationStatusIds.CheckedOut;
             stay.actual_check_out = DateTime.Now;
-            room.status = RoomStatus.Cleaning;
+            room.room_status_id = RoomStatusIds.Cleaning;
 
             await _context.SaveChangesAsync();
             await tx.CommitAsync();
             return null;
         }
 
-        private void AddPayment(int reservationId, decimal amount, string method)
+        private void AddPayment(int reservationId, decimal amount, int paymentMethodId)
         {
             _context.Payment.Add(new Payment
             {
-                payment_id = 0,
                 reservation_id = reservationId,
                 amount = amount,
-                payment_method = method,
+                payment_method_id = paymentMethodId,
                 payment_date = DateTime.Now,
-                payment_status = PaymentStatus.Paid
+                payment_status_id = PaymentStatusIds.Paid
             });
         }
     }

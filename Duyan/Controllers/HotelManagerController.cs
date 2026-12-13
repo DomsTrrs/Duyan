@@ -1,5 +1,4 @@
-﻿
-using Duyan.Data;
+﻿using Duyan.Data;
 using Duyan.Models;
 using Duyan.Models.ViewModels;
 using Microsoft.AspNetCore.Mvc;
@@ -20,6 +19,8 @@ namespace Duyan.Controllers
             _context = context;
         }
 
+
+
         private bool IsManager()
         {
             var userId = HttpContext.Session.GetInt32("UserId");
@@ -35,11 +36,10 @@ namespace Duyan.Controllers
 
             return await _context.User
                 .Where(u => u.User_id == userId.Value)
-                .Select(u => (int?)u.Hotel_id)
+                .Select(u => u.Hotel_id)
                 .FirstOrDefaultAsync();
         }
 
-        // GET: HotelManager/Dashboard
         // GET: HotelManager/Dashboard
         public async Task<IActionResult> Dashboard()
         {
@@ -56,24 +56,28 @@ namespace Duyan.Controllers
 
             var rooms = await _context.Room
                 .Include(r => r.RoomType)
+                .Include(r => r.RoomStatus)
                 .Where(r => r.hotel_id == hid)
                 .OrderBy(r => r.room_number)
                 .ToListAsync();
 
             var reservations = _context.Reservation.Where(r => r.Room!.hotel_id == hid);
             var payments = _context.Payment.Where(p =>
-                p.Reservation!.Room!.hotel_id == hid && p.payment_status == PaymentStatus.Paid);
+                p.Reservation!.Room!.hotel_id == hid && p.payment_status_id == PaymentStatusIds.Paid);
 
-            // Check-in modal: earliest booking that still holds each room
-            var bookings = await reservations
-                .Where(r => r.status != ReservationStatus.Cancelled
-                         && r.status != ReservationStatus.CheckedOut
-                         && r.check_out_date > today)
+            // Check-in modal: today's reservations not yet checked in
+            var todaysReservations = await reservations
+                .Include(r => r.Guest)
+                .Include(r => r.Room).ThenInclude(rm => rm!.RoomType)
+                .Include(r => r.Room).ThenInclude(rm => rm!.RoomStatus)
+                .Where(r => r.check_in_date >= today && r.check_in_date < tomorrow
+                         && r.reservation_status_id == ReservationStatusIds.Confirmed)
+                .OrderBy(r => r.Guest!.last_name)
                 .ToListAsync();
 
             // Check-out modal: guests currently checked in
             var stays = await reservations
-                .Where(r => r.status == ReservationStatus.CheckedIn)
+                .Where(r => r.reservation_status_id == ReservationStatusIds.CheckedIn)
                 .ToListAsync();
 
             var stayIds = stays.Select(s => s.reservation_id).ToList();
@@ -93,10 +97,7 @@ namespace Duyan.Controllers
                 Rooms = rooms,
                 CheckIn = new CheckInViewModel
                 {
-                    Rooms = rooms,
-                    BookedFrom = bookings
-                        .GroupBy(b => b.room_id)
-                        .ToDictionary(g => g.Key, g => g.Min(b => b.check_in_date))
+                    TodaysReservations = todaysReservations
                 },
                 CheckOut = new CheckOutViewModel
                 {
@@ -109,10 +110,10 @@ namespace Duyan.Controllers
                 },
                 ArrivalsToday = await reservations.CountAsync(r =>
                     r.check_in_date >= today && r.check_in_date < tomorrow
-                    && r.status != ReservationStatus.Cancelled),
+                    && r.reservation_status_id != ReservationStatusIds.Cancelled),
                 DeparturesToday = await reservations.CountAsync(r =>
                     r.check_out_date >= today && r.check_out_date < tomorrow
-                    && r.status != ReservationStatus.Cancelled),
+                    && r.reservation_status_id != ReservationStatusIds.Cancelled),
                 CheckInsToday = await reservations.CountAsync(r =>
                     r.actual_check_in >= today && r.actual_check_in < tomorrow),
                 CheckOutsToday = await reservations.CountAsync(r =>
@@ -144,11 +145,13 @@ namespace Duyan.Controllers
             return View("HotelManagerDashboard", model);
         }
 
-
         // GET: HotelManager/StaffManagement
         [HttpGet]
         public async Task<IActionResult> StaffManagement()
         {
+            if (!IsManager())
+                return RedirectToAction("Login", "Account");
+
             var hotelId = await GetHotelIdAsync();
             if (hotelId == null) return RedirectToAction("Login", "Account");
             var hid = hotelId.Value;
@@ -179,9 +182,9 @@ namespace Duyan.Controllers
             // Everything below is limited to THIS hotel (reservations and payments go through the room)
             var reservations = _context.Reservation.Where(r => r.Room!.hotel_id == hid);
             var payments = _context.Payment.Where(p =>
-                p.Reservation!.Room!.hotel_id == hid && p.payment_status == PaymentStatus.Paid);
+                p.Reservation!.Room!.hotel_id == hid && p.payment_status_id == PaymentStatusIds.Paid);
 
-            var model = new HotelManagerDashboardViewModel //check here for testing later
+            var model = new HotelManagerDashboardViewModel
             {
                 RoomTypes = await _context.RoomType
                     .Where(t => t.hotel_id == hid)
@@ -189,17 +192,19 @@ namespace Duyan.Controllers
                     .ToListAsync(),
                 Rooms = await _context.Room
                     .Include(r => r.RoomType)
+                    .Include(r => r.RoomStatus)
                     .Where(r => r.hotel_id == hid)
                     .OrderBy(r => r.room_number)
                     .ToListAsync(),
+                RoomStatuses = await _context.RoomStatus.ToListAsync(),
 
                 ArrivalsToday = await reservations.CountAsync(r =>
                     r.check_in_date >= today && r.check_in_date < tomorrow
-                    && r.status != ReservationStatus.Cancelled),
+                    && r.reservation_status_id != ReservationStatusIds.Cancelled),
 
                 DeparturesToday = await reservations.CountAsync(r =>
                     r.check_out_date >= today && r.check_out_date < tomorrow
-                    && r.status != ReservationStatus.Cancelled),
+                    && r.reservation_status_id != ReservationStatusIds.Cancelled),
 
                 CheckInsToday = await reservations.CountAsync(r =>
                     r.actual_check_in >= today && r.actual_check_in < tomorrow),
@@ -229,6 +234,38 @@ namespace Duyan.Controllers
             }).ToList();
 
             model.RevenueToday = model.WeekRevenue[mondayOffset].Amount;
+
+            return View(model);
+        }
+
+        // GET: HotelManager/ReservationManagement
+        public async Task<IActionResult> ReservationManagement()
+        {
+            if (!IsManager())
+                return RedirectToAction("Login", "Account");
+
+            var hotelId = await GetHotelIdAsync();
+            if (hotelId == null)
+                return RedirectToAction("Login", "Account");
+            var hid = hotelId.Value;
+
+            var model = new ReservationManagementViewModel
+            {
+                Reservation = await _context.Reservation
+                    .Include(r => r.Guest)
+                    .Include(r => r.Room).ThenInclude(rm => rm!.RoomType)
+                    .Include(r => r.ReservationType)
+                    .Include(r => r.ReservationStatus)
+                    .Where(r => r.Room!.hotel_id == hid)
+                    .OrderByDescending(r => r.check_in_date)
+                    .ToListAsync(),
+
+                Room = await _context.Room
+                    .Include(r => r.RoomType)
+                    .Where(r => r.hotel_id == hid)
+                    .OrderBy(r => r.room_number)
+                    .ToListAsync()
+            };
 
             return View(model);
         }

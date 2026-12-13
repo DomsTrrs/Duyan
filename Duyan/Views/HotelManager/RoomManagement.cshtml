@@ -191,10 +191,10 @@
                                             </div>
                                             <div class="col-sm-6">
                                                 <label for="roomStatus" class="form-label">Status</label>
-                                                <select id="roomStatus" name="status" class="form-select">
-                                                    @foreach (var s in RoomStatus.All)
+                                                <select id="roomStatus" name="room_status_id" class="form-select" required>
+                                                    @foreach (var s in Model.RoomStatuses)
                                                     {
-                                                        <option value="@s">@s</option>
+                                                        <option value="@s.room_status_id">@s.status_name</option>
                                                     }
                                                 </select>
                                             </div>
@@ -252,7 +252,7 @@
                                     </div>
                                 </div>
                                 <div class="rm-item-meta">
-                                    <span class="badge rounded-pill @StatusBadge(r.status)">@r.status</span>
+                                    <span class="badge rounded-pill @StatusBadge(r.RoomStatus?.status_name)">@r.RoomStatus?.status_name</span>
                                 </div>
                                 <div class="rm-actions">
                                     <button type="button" class="rm-icon-btn rm-icon-btn--edit" title="Edit"
@@ -276,7 +276,7 @@
     </div>
 </div>
 
-<partial name="_DeleteRoomModal" />
-<partial name="_DeleteRoomTypeModal" />
-<partial name="_EditRoomModal" />
-<partial name="_EditRoomTypeModal" />
+<partial name="_DeleteRoomModal" model="Model"/>
+<partial name="_DeleteRoomTypeModal" model="Model" />
+<partial name="_EditRoomModal" model="Model" />
+<partial name="_EditRoomTypeModal" model="Model" />

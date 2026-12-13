@@ -1,0 +1,221 @@
+﻿/* Reservation Management: standalone styles. All classes start with "resv-". */
+
+.resv-page {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+}
+
+/* Card */
+.resv-card {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    background: #fff;
+    border-radius: 20px;
+    overflow: hidden;
+    color: #0f2a2a;
+}
+
+.resv-card-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 18px 22px 0;
+}
+
+    .resv-card-title h5 {
+        margin: 0;
+        font-weight: 700;
+    }
+
+.resv-count {
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: #e3f2f0;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+/* Search and filter */
+.resv-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 18px 22px 14px;
+}
+
+.resv-search {
+    position: relative;
+    flex: 1 1 260px;
+}
+
+    .resv-search i {
+        position: absolute;
+        left: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #6b7f7f;
+    }
+
+    .resv-search .form-control {
+        padding-left: 42px;
+        border-radius: 999px;
+    }
+
+.resv-filter.form-select {
+    width: 180px;
+    border-radius: 999px;
+}
+
+/* Table */
+.resv-scroll {
+    max-height: calc(100vh - 300px);
+    min-height: 200px;
+    overflow: auto;
+}
+
+.resv-table {
+    width: 100%;
+    height: auto !important;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+    .resv-table thead {
+        display: table-header-group !important;
+    }
+
+        .resv-table thead tr {
+            height: auto !important;
+        }
+
+    .resv-table tr > th,
+    .resv-table tr > td {
+        display: table-cell !important;
+    }
+
+    .resv-table thead th {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        height: auto !important;
+        padding: 12px 16px !important;
+        background: #eaf5f3;
+        border-bottom: 1px solid #d5e8e5;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    .resv-table tbody td {
+        padding: 14px 16px;
+        background: #fff;
+        border-bottom: 1px solid #e3ebea;
+        vertical-align: middle;
+        white-space: nowrap;
+    }
+
+    .resv-table th:first-child,
+    .resv-table td:first-child {
+        padding-left: 22px !important;
+    }
+
+    /* Hover: colour change only, so rows never move */
+    .resv-table tbody tr,
+    .resv-table tbody tr:hover {
+        transform: none !important;
+        box-shadow: none !important;
+    }
+
+    .resv-table tbody td {
+        transition: background-color 0.15s ease;
+    }
+
+    .resv-table tbody tr.resv-row:hover > td {
+        background: #f1f9f8;
+    }
+
+/* Guest */
+.resv-guest {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.resv-avatar {
+    display: grid;
+    place-items: center;
+    flex: 0 0 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #5cc4b8, #2b8f87);
+    color: #fff;
+}
+
+.resv-name {
+    font-weight: 700;
+}
+
+.resv-email {
+    font-size: 0.78rem;
+    color: #4d6363;
+}
+
+.resv-type {
+    display: inline-block;
+    padding: 4px 12px;
+    border: 1px solid #a9d6d0;
+    border-radius: 999px;
+    background: #e8f6f4;
+    color: #1f6f68;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+/* Action buttons */
+.resv-btn {
+    width: 34px;
+    height: 34px;
+    margin-left: 6px;
+    border: 1px solid #cfe0de;
+    border-radius: 10px;
+    background: #fff;
+    color: #1f6f68;
+}
+
+    .resv-btn:hover:not(:disabled) {
+        background: #e8f6f4;
+    }
+
+.resv-btn-danger {
+    color: #c0392b;
+}
+
+    .resv-btn-danger:hover:not(:disabled) {
+        background: #fdecea;
+    }
+
+.resv-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+/* Empty states */
+.resv-table td.resv-empty {
+    padding: 40px;
+    text-align: center;
+    white-space: normal;
+}
+
+.resv-empty > * {
+    display: block;
+}
+
+.resv-empty i {
+    font-size: 1.8rem;
+    color: #2b8f87;
+}
