@@ -36,9 +36,17 @@ namespace Duyan.Services
             reservation.reservation_status_id = ReservationStatusIds.CheckedIn;
             reservation.Room.room_status_id = RoomStatusIds.Occupied;
 
-            await _context.SaveChangesAsync();
-            await tx.CommitAsync();
-            return null;
+            try
+            {
+                await _context.SaveChangesAsync();
+                await tx.CommitAsync();
+                return null;
+            }
+            catch (Exception ex) when (ex.GetBaseException() is MySqlConnector.MySqlException
+            { ErrorCode: MySqlConnector.MySqlErrorCode.LockDeadlock })
+            {
+                return "This reservation was being updated. Check its status, then try again.";
+            }
         }
 
         public async Task<string?> CheckOutAsync(int hotelId, int reservationId, decimal received, int paymentMethodId, decimal additionalCharges)

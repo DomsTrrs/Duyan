@@ -1,0 +1,31 @@
+﻿@model IEnumerable<Duyan.Models.Reservation>
+
+@foreach (var r in Model)
+{
+    <div class="modal fade" id="ViewGuest-@r.reservation_id" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">@r.Guest?.first_name @r.Guest?.last_name</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <dl class="row mb-0">
+                        <dt class="col-5">Email</dt>
+                        <dd class="col-7">@r.Guest?.email</dd>
+                        <dt class="col-5">Contact</dt>
+                        <dd class="col-7">@r.Guest?.contact_number</dd>
+                        <dt class="col-5">Address</dt>
+                        <dd class="col-7">@r.Guest?.address</dd>
+                        <dt class="col-5">Room</dt>
+                        <dd class="col-7">@r.Room?.room_number, @r.Room?.RoomType?.type_name</dd>
+                        <dt class="col-5">Stay</dt>
+                        <dd class="col-7">@r.check_in_date.ToString("MMM d") to @r.check_out_date.ToString("MMM d, yyyy")</dd>
+                        <dt class="col-5">Guests</dt>
+                        <dd class="col-7">@r.number_of_guests</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+    </div>
+}

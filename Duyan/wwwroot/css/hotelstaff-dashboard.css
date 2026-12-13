@@ -1,0 +1,176 @@
+﻿/* hotel-staff.css : Hotel Staff pages. Load LAST. */
+
+/* ---------- Status colours ---------- */
+.hs-status-1 {
+    background: #198754;
+    color: #fff;
+}
+
+.hs-status-2 {
+    background: #dc3545;
+    color: #fff;
+}
+
+.hs-status-3 {
+    background: #7b4fd6;
+    color: #fff;
+}
+
+.hs-status-4 {
+    background: #0dcaf0;
+    color: #06232a;
+}
+
+/* ---------- Dashboard: Arrivals & Departures ---------- */
+.hd .nav-tabs {
+    flex: 0 0 auto;
+    border-bottom: 1px solid rgba(15, 47, 44, .12);
+}
+
+    .hd .nav-tabs .nav-link {
+        border: 0;
+        border-bottom: 3px solid transparent;
+        border-radius: 0;
+        background: transparent;
+        color: #4d6363;
+        font-weight: 700;
+    }
+
+        .hd .nav-tabs .nav-link.active {
+            color: #1f6f66;
+            border-bottom-color: #2e8f85;
+        }
+
+    .hd .nav-tabs .badge {
+        margin-left: .35rem;
+    }
+
+    .hd .nav-tabs .nav-link.active .badge {
+        background: #1f6f66 !important;
+    }
+
+.hd .tab-content {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.hd .tab-pane.active, .hd .hs-scroll {
+    height: 100%;
+}
+
+.hd .hs-scroll {
+    max-height: 320px;
+    overflow: auto;
+    scrollbar-width: thin;
+}
+
+    .hd .hs-scroll thead th {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        background: #fff;
+    }
+
+.hd button.hd-view {
+    cursor: pointer;
+}
+
+@media (min-width: 1200px) and (min-height: 640px) {
+    .hd .hs-scroll {
+        max-height: 100%;
+    }
+    /* extra row when a success or error message is showing */
+    .hd:has(> .alert) {
+        grid-template-rows: auto auto auto minmax(13rem, 1fr) minmax(13rem, 1fr);
+    }
+}
+
+/* ---------- Room Management ---------- */
+.hs-rooms .hs-card {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.hs-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+    .hs-filters label {
+        padding: .4rem 1rem;
+        border-radius: 999px;
+        cursor: pointer;
+        font-weight: 700;
+        border: 1px solid rgba(46, 143, 133, .45);
+        background: #fff;
+        color: #1f6f66;
+    }
+
+        .hs-filters label:has(:checked) {
+            background: #1f6f66;
+            color: #fff;
+        }
+
+        .hs-filters label:has(:focus-visible) {
+            outline: 2px solid #0f2a26;
+            outline-offset: 2px;
+        }
+
+    .hs-filters input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+.hs-rooms .rm-item {
+    flex-wrap: wrap;
+}
+
+.hs-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+    margin: 0;
+}
+
+    .hs-buttons button {
+        padding: .35rem .8rem;
+        border-radius: 10px;
+        font-size: .85rem;
+        font-weight: 600;
+        border: 1px solid rgba(46, 143, 133, .45);
+        background: #fff;
+        color: #1f6f66;
+    }
+
+        .hs-buttons button:hover:enabled {
+            background: #EAF5F3;
+        }
+
+        .hs-buttons button:disabled {
+            background: #e3ebea;
+            border-color: #e3ebea;
+            color: #6b7f7f;
+        }
+
+/* ---------- Room filter ---------- */
+.hs-rooms:has(.hs-filters input[value="1"]:checked) .rm-item:not(.hs-s1) {
+    display: none;
+}
+
+.hs-rooms:has(.hs-filters input[value="2"]:checked) .rm-item:not(.hs-s2) {
+    display: none;
+}
+
+.hs-rooms:has(.hs-filters input[value="3"]:checked) .rm-item:not(.hs-s3) {
+    display: none;
+}
+
+.hs-rooms:has(.hs-filters input[value="4"]:checked) .rm-item:not(.hs-s4) {
+    display: none;
+}
