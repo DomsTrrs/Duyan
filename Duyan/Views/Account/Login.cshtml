@@ -6,9 +6,9 @@
     Layout = null;
 
     bool hasError = !ViewData.ModelState.IsValid;
-    // A failed login (or a success notice) reloads straight into the sign-in state
     string startState = (hasError || TempData["Success"] != null) ? "login" : "teaser";
     string cardClass = hasError ? "login-card login-card--error" : "login-card";
+    string today = DateTime.Today.ToString("yyyy-MM-dd");
 }
 
 <!DOCTYPE html>
@@ -25,134 +25,134 @@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/login.css" asp-append-version="true" />
 </head>
+
 <body data-state="@startState">
     <div class="bg" aria-hidden="true"></div>
     <div class="bg-shade" aria-hidden="true"></div>
 
     <main class="stage">
-
         <div id="authCard" class="@cardClass">
             <div class="white-slab" aria-hidden="true"></div>
             <div class="side--form">
 
-                <!-- Booking form (States 1 and 2). Add your action / method / hidden fields here. -->
-                <form id="bookingForm" class="booking-form" novalidate>
+                <!-- Booking form (States 1 and 2) -->
+                <form id="bookingForm" class="booking-form" asp-controller="Reservation" asp-action="Create" method="post" novalidate>
 
                     <!-- State 1: booking teaser -->
-                    <div class="pane @(startState == "teaser" ? "is-active" : "")" data-pane="teaser">
-                        <h2 class="pane-title">Find your stay</h2>
-                        <p class="lead-text">Start planning your next getaway.</p>
-                        <div id="bookingMsg" class="status-note status-note--ok" role="status"></div>
+                    <div class="pane" data-pane="teaser">
+                        <h2 class="pane-title stagger">Find your stay</h2>
+                        <p class="lead-text stagger">Start planning your next getaway.</p>
 
-                        <div class="field">
+                        @if (TempData["BookingMessage"] != null)
+                        {
+                            <div class="status-note status-note--ok is-shown" role="status">@TempData["BookingMessage"]</div>
+                        }
+                        @if (TempData["BookingError"] != null)
+                        {
+                            <div class="status-note status-note--err is-shown" role="alert">@TempData["BookingError"]</div>
+                        }
+
+                        <div class="field stagger">
                             <label for="HotelId" class="form-label">Hotel</label>
-                            <select id="HotelId" name="HotelId" class="form-select">
-                                <option value="" selected disabled>Select a hotel</option>
-                                <!-- Add your hotel options here -->
+                            <select id="HotelId" name="HotelId" class="form-select" required>
+                                @foreach (var h in Model.Hotel)
+                                {
+                                    <option value="@h.Hotel_id">@h.Hotel_name</option>
+                                }
                             </select>
-                            <div class="field-error" data-error-for="HotelId"></div>
                         </div>
 
                         <div class="row-2">
-                            <div class="field">
+                            <div class="field stagger">
                                 <label for="CheckInDate" class="form-label">Check-in</label>
-                                <input id="CheckInDate" name="CheckInDate" type="date" class="form-control" />
-                                <div class="field-error" data-error-for="CheckInDate"></div>
+                                <input id="CheckInDate" name="CheckIn" type="date" class="form-control" min="@today" required />
                             </div>
-                            <div class="field">
+                            <div class="field stagger">
                                 <label for="CheckOutDate" class="form-label">Check-out</label>
-                                <input id="CheckOutDate" name="CheckOutDate" type="date" class="form-control" />
-                                <div class="field-error" data-error-for="CheckOutDate"></div>
+                                <input id="CheckOutDate" name="CheckOut" type="date" class="form-control" min="@today" required />
                             </div>
                         </div>
 
-                        <div class="field">
-                            <label for="roomType">Room type</label>
-                            <select id="roomType" required>
+                        <div class="field stagger">
+                            <label for="RoomTypeId" class="form-label">Room type</label>
+                            <select id="RoomTypeId" name="RoomTypeId" class="form-select" required>
                                 <option value="">Select a room type</option>
-                            </select>
-
-                            <label for="room">Room</label>
-                            <select id="room" name="RoomId" required>
-                                <option value="">Select a room</option>
+                                @foreach (var t in Model.RoomType)
+                                {
+                                    <option value="@t.room_type_id" data-hotel="@t.hotel_id">@t.type_name · up to @t.max_occupancy person(s)</option>
+                                }
                             </select>
                         </div>
 
-                        <div class="d-grid">
+                        <div class="d-grid stagger">
                             <button type="button" class="btn btn-signin" data-action="proceed">Proceed to Booking</button>
                         </div>
-                        <div class="link-row">
+                        <div class="link-row stagger">
                             <button type="button" class="link-btn" data-go="login">Staff or Manager? (Login)</button>
                         </div>
                     </div>
 
                     <!-- State 2: full booking form -->
                     <div class="pane" data-pane="form">
-                        <h2 class="pane-title">Complete your reservation</h2>
-                        <div class="summary" aria-live="polite">
+                        <h2 class="pane-title stagger">Complete your reservation</h2>
+                        <div class="summary stagger" aria-live="polite">
                             <div id="sumHotel" class="summary-hotel"></div>
                             <div id="sumStay"></div>
-                            <div id="sumTotal" class="summary-total"></div>
                         </div>
 
                         <div class="row-2">
-                            <div class="field">
+                            <div class="field stagger">
                                 <label for="FirstName" class="form-label">First name</label>
-                                <input id="FirstName" name="FirstName" type="text" class="form-control" autocomplete="given-name" />
-                                <div class="field-error" data-error-for="FirstName"></div>
+                                <input id="FirstName" name="FirstName" type="text" class="form-control" autocomplete="given-name" required />
                             </div>
-                            <div class="field">
+                            <div class="field stagger">
                                 <label for="LastName" class="form-label">Last name</label>
-                                <input id="LastName" name="LastName" type="text" class="form-control" autocomplete="family-name" />
-                                <div class="field-error" data-error-for="LastName"></div>
+                                <input id="LastName" name="LastName" type="text" class="form-control" autocomplete="family-name" required />
                             </div>
-                            <div class="field">
+                            <div class="field stagger">
                                 <label for="Email" class="form-label">Email</label>
-                                <input id="Email" name="Email" type="email" class="form-control" autocomplete="email" />
-                                <div class="field-error" data-error-for="Email"></div>
+                                <input id="Email" name="Email" type="email" class="form-control" autocomplete="email" required />
                             </div>
-                            <div class="field">
+                            <div class="field stagger">
                                 <label for="ContactNumber" class="form-label">Contact number</label>
-                                <input id="ContactNumber" name="ContactNumber" type="tel" class="form-control" autocomplete="tel" />
-                                <div class="field-error" data-error-for="ContactNumber"></div>
+                                <input id="ContactNumber" name="ContactNumber" type="tel" class="form-control" autocomplete="tel" required />
                             </div>
                         </div>
-                        <div class="field">
+                        <div class="field stagger">
                             <label for="Address" class="form-label">Address</label>
-                            <input id="Address" name="Address" type="text" class="form-control" autocomplete="street-address" />
-                            <div class="field-error" data-error-for="Address"></div>
+                            <input id="Address" name="Address" type="text" class="form-control" autocomplete="street-address" required />
                         </div>
 
                         <div id="formError" class="status-note status-note--err" role="alert"></div>
 
-                        <div class="actions">
+                        <div class="actions stagger">
                             <button type="button" class="link-btn" data-go="teaser">Back</button>
                             <button type="submit" id="reserveBtn" class="btn btn-signin">Reserve</button>
                         </div>
                     </div>
                 </form>
 
-                <!-- State 3: staff / manager sign in (existing behaviour) -->
-                <div class="pane @(startState == "login" ? "is-active" : "")" data-pane="login">
-                    <h2 class="pane-title">Sign in</h2>
-                    <p class="lead-text">Use your hotel account to continue.</p>
+                <!-- State 3: staff / manager sign in -->
+                <div class="pane" data-pane="login">
+                    <h2 class="pane-title stagger">Sign in</h2>
+                    <p class="lead-text stagger">Use your hotel account to continue.</p>
 
                     <form id="loginForm" asp-controller="Account" asp-action="Login" method="post" novalidate>
-                        <div class="mb-3">
+                        <div class="mb-3 stagger">
                             <label asp-for="Username" class="form-label"></label>
                             <input asp-for="Username" type="text" class="form-control"
                                    placeholder="Enter your username" autocomplete="username" />
                             <span asp-validation-for="Username" class="text-danger"></span>
                         </div>
 
-                        <div class="mb-3">
+                        <div class="mb-3 stagger">
                             <label asp-for="Password" class="form-label"></label>
                             <input asp-for="Password" type="password" class="form-control"
                                    placeholder="Enter your password" autocomplete="current-password" />
                             <span asp-validation-for="Password" class="text-danger"></span>
                         </div>
 
-                        <div class="d-grid">
+                        <div class="d-grid stagger">
                             <button type="submit" class="btn btn-signin">Sign in</button>
                         </div>
 
@@ -164,7 +164,7 @@
                         <div class="alert alert-success mt-3 mb-0">@TempData["Success"]</div>
                     }
 
-                    <div class="link-row">
+                    <div class="link-row stagger">
                         <button type="button" class="link-btn" data-go="teaser">Back to booking</button>
                     </div>
                 </div>

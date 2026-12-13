@@ -16,8 +16,8 @@ namespace Duyan.Models.ViewModels
         [DataType(DataType.Date)]
         public DateTime? CheckOut { get; set; }
 
-        [Range(1, int.MaxValue, ErrorMessage = "Please select a room.")]
-        public int RoomId { get; set; }
+        [Range(1, int.MaxValue, ErrorMessage = "Please select a room type.")]
+        public int RoomTypeId { get; set; }
 
         // Phase 2: guest details
         [Required]

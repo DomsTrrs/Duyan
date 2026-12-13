@@ -14,7 +14,7 @@ namespace Duyan.Models.ViewModels
         public decimal AdditionalCharges { get; set; }
 
         [Required]
-        public string Method { get; set; } = "Cash";
+        public int PaymentMethodId { get; set; } = 1;
 
         // Display only
         public List<Reservation> Stays { get; set; } = new();

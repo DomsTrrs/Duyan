@@ -11,10 +11,25 @@ namespace Duyan.Models
 
         public int guest_id { get; set; }
 
+        [ForeignKey(nameof(guest_id))]
+        public Guest? Guest { get; set; }
+
         public int room_id { get; set; }
 
         [ForeignKey(nameof(room_id))]
         public Room? Room { get; set; }
+
+        // Reservation Type FK
+        public int reservation_type_id { get; set; }
+
+        [ForeignKey(nameof(reservation_type_id))]
+        public ReservationType ReservationType { get; set; } = null!;
+
+        // Reservation Status FK
+        public int reservation_status_id { get; set; } = ReservationStatusIds.Confirmed;
+
+        [ForeignKey(nameof(reservation_status_id))]
+        public ReservationStatus ReservationStatus { get; set; } = null!;
 
         public DateTime check_in_date { get; set; }
 
@@ -25,26 +40,14 @@ namespace Duyan.Models
         [Column(TypeName = "decimal(10,2)")]
         public decimal total_cost { get; set; }
 
-        public string status { get; set; } = ReservationStatus.Confirmed;
-
-        // Filled in when the guest actually arrives / leaves
         public DateTime? actual_check_in { get; set; }
 
         public DateTime? actual_check_out { get; set; }
 
-        // Filled in when the reservation is cancelled (used by the dashboard)
         public DateTime? cancelled_at { get; set; }
 
         public DateTime created_at { get; set; } = DateTime.Now;
 
-        public List<Payment> Payments { get; set; } = new();
-    }
-
-    public static class ReservationStatus
-    {
-        public const string Confirmed = "Confirmed";
-        public const string CheckedIn = "Checked-In";
-        public const string CheckedOut = "Checked-Out";
-        public const string Cancelled = "Cancelled";
+        public ICollection<Payment> Payments { get; set; } = new List<Payment>();
     }
 }

@@ -1,5 +1,19 @@
 ﻿@model Duyan.Models.ViewModels.CheckInViewModel
 
+@{
+    var selectedId = Model.TodaysReservations
+        .FirstOrDefault(r => r.Room?.RoomStatus?.status_name == "Ready")?.reservation_id;
+}
+
+<style>
+    #CheckInModal .ci-panel { display: none; }
+    #CheckInModal:has(input[name="reservation_id"]:checked) .ci-empty { display: none; }
+    @foreach (var r in Model.TodaysReservations)
+    {
+        <text>#CheckInModal:has(#res-@r.reservation_id:checked) #ci-panel-@r.reservation_id { display: block; }</text>
+    }
+</style>
+
 <div class="modal fade fd-modal fd-in" id="CheckInModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content">
@@ -8,41 +22,58 @@
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form asp-controller="CheckIn" asp-action="Create" method="post" class="modal-body">
-                @Html.AntiForgeryToken()
                 <div class="row g-4">
                     <div class="col-lg-7">
                         <table class="table align-middle fd-table">
-                            <thead><tr><th>Room</th><th>Type</th><th>Rate</th><th>Availability</th></tr></thead>
+                            <thead>
+                                <tr>
+                                    <th>Room</th>
+                                    <th>Guest</th>
+                                    <th>Check-out</th>
+                                    <th>Room status</th>
+                                </tr>
+                            </thead>
                             <tbody>
-                                @foreach (var r in Model.Rooms)
+                                @foreach (var r in Model.TodaysReservations)
                                 {
-                                    var booked = Model.BookedFrom.TryGetValue(r.room_id, out var from);
-                                    var reservedToday = booked && from.Date <= DateTime.Today;
-                                    var free = r.status == "Ready" && !reservedToday;
+                                    var ready = r.Room?.RoomStatus?.status_name == "Ready";
 
-                                    <tr class="@(free ? "" : "fd-off")">
+                                    <tr class="@(ready ? "" : "fd-off")">
                                         <td>
-                                            <input type="radio" class="fd-radio" id="room-@r.room_id" name="RoomId" value="@r.room_id" disabled="@(!free)" required />
-                                            <label class="fd-room" for="room-@r.room_id">@r.room_number</label>
+                                            <input type="radio" class="fd-radio" id="res-@r.reservation_id" name="reservation_id" value="@r.reservation_id"
+                                                   checked="@(r.reservation_id == selectedId)" disabled="@(!ready)" required />
+                                            <label class="fd-room" for="res-@r.reservation_id">@r.Room?.room_number</label>
                                         </td>
-                                        <td>@r.RoomType?.type_name, up to @r.RoomType?.max_occupancy</td>
-                                        <td>₱@r.RoomType?.base_rate.ToString("N0") / night</td>
-                                        <td class="fw-semibold">@(r.status != "Ready" ? r.status : reservedToday ? "Reserved today" : booked ? "Free until " + from.ToString("MMM d") : "Available")</td>
+                                        <td>@r.Guest?.first_name @r.Guest?.last_name</td>
+                                        <td>@r.check_out_date.ToString("MMM d")</td>
+                                        <td class="fw-semibold">@r.Room?.RoomStatus?.status_name</td>
                                     </tr>
+                                }
+                                @if (!Model.TodaysReservations.Any())
+                                {
+                                    <tr><td colspan="4" class="text-center">No reservations to check in today.</td></tr>
                                 }
                             </tbody>
                         </table>
                     </div>
+
                     <div class="col-lg-5">
-                        <div class="row g-2">
-                            <label class="col-6">First name <input name="FirstName" class="form-control" required /></label>
-                            <label class="col-6">Last name <input name="LastName" class="form-control" required /></label>
-                            <label class="col-6">Contact number <input name="ContactNumber" class="form-control" required /></label>
-                            <label class="col-6">Email <input name="Email" type="email" class="form-control"/></label>
-                            <label class="col-12">Address <input name="Address" class="form-control" required /></label>
-                            <label class="col-12">Check-out date <input name="CheckOutDate" type="date" class="form-control" min="@DateTime.Today.AddDays(1).ToString("yyyy-MM-dd")" required /></label>
-                            <label class="col-12"><input type="checkbox" required /> I checked the guest's valid ID</label>
-                        </div>
+                        <p class="ci-empty">Select a reservation to check in.</p>
+
+                        @foreach (var r in Model.TodaysReservations)
+                        {
+                            <div class="ci-panel" id="ci-panel-@r.reservation_id">
+                                <h5>Room @r.Room?.room_number, @r.Guest?.first_name @r.Guest?.last_name</h5>
+                                <p class="mb-1">Room type: @r.Room?.RoomType?.type_name</p>
+                                <p class="mb-1">Check-in: @r.check_in_date.ToString("MMM d")</p>
+                                <p class="mb-1">Check-out: @r.check_out_date.ToString("MMM d")</p>
+                                <p class="mb-1">Guests: @r.number_of_guests</p>
+                                <p class="mb-1">Contact: @r.Guest?.contact_number</p>
+                                <p class="mb-3">Total: ₱@r.total_cost.ToString("N2")</p>
+                            </div>
+                        }
+
+                        <label class="d-block mb-3"><input type="checkbox" required /> I checked the guest's valid ID</label>
                         <button type="submit" class="fd-submit">Confirm check-in</button>
                     </div>
                 </div>
@@ -50,4 +81,3 @@
         </div>
     </div>
 </div>
-

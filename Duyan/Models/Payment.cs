@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Duyan.Models
@@ -17,15 +18,18 @@ namespace Duyan.Models
         [Column(TypeName = "decimal(10,2)")]
         public decimal amount { get; set; }
 
-        public string payment_method { get; set; } = "Cash";
+        // Payment Method FK
+        public int payment_method_id { get; set; }
+
+        [ForeignKey(nameof(payment_method_id))]
+        public PaymentMethod PaymentMethod { get; set; } = null!;
 
         public DateTime payment_date { get; set; } = DateTime.Now;
 
-        public string payment_status { get; set; } = PaymentStatus.Paid;
-    }
+        // Payment Status FK
+        public int payment_status_id { get; set; }
 
-    public static class PaymentStatus
-    {
-        public const string Paid = "Paid";
+        [ForeignKey(nameof(payment_status_id))]
+        public PaymentStatus PaymentStatus { get; set; } = null!;
     }
 }

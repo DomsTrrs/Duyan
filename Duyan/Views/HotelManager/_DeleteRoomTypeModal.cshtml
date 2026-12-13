@@ -10,9 +10,7 @@
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
 
-                <form asp-controller="RoomType"
-                      asp-action="Delete"
-                      method="post">
+                <form asp-controller="RoomType" asp-action="Delete" asp-route-id="@t.room_type_id" method="post">
 
                     @Html.AntiForgeryToken()
 
@@ -42,10 +40,7 @@
 
                     <div class="modal-footer">
 
-                        <button type="submit" class="btn btn-danger">
-                            Delete Room Type
-                        </button>
-
+                        <button type="submit" class="btn btn-danger">Delete</button>
                     </div>
 
                 </form>

@@ -68,20 +68,14 @@
                         <div class="mb-3">
                             <label class="form-label">Status</label>
 
-                            <select name="status"
+                            <select name="room_status_id"
                                     class="form-select"
                                     required>
 
-                                @foreach (var s in RoomStatus.All)
+                                @foreach (var s in Model.RoomStatuses)
                                 {
-                                    if (s == r.status)
-                                    {
-                                        <option value="@s" selected>@s</option>
-                                    }
-                                    else
-                                    {
-                                        <option value="@s">@s</option>
-                                    }
+                                    <option value="@s.room_status_id"
+                                            selected="@(s.room_status_id == r.room_status_id)">@s.status_name</option>
                                 }
 
                             </select>

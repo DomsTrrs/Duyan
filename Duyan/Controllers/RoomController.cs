@@ -87,7 +87,7 @@ namespace Duyan.Controllers
                     error: "This room number already exists.");
 
             // Validate room status
-            if (!RoomStatus.All.Contains(model.status))
+            if (!_context.RoomStatus.Any(s => s.room_status_id == model.room_status_id))
                 return BackToRoomManagement(
                     error: "Please select a valid room status.");
 
@@ -143,13 +143,13 @@ namespace Duyan.Controllers
                 return BackToRoomManagement(
                     error: "Another room already uses this room number.");
 
-            if (!RoomStatus.All.Contains(model.status))
+            if (!_context.RoomStatus.Any(s => s.room_status_id == model.room_status_id))
                 return BackToRoomManagement(
                     error: "Please select a valid room status.");
 
             room.room_number = roomNumber;
             room.room_type_id = model.room_type_id;
-            room.status = model.status;
+            room.room_status_id = model.room_status_id;
 
             await _context.SaveChangesAsync();
 
