@@ -9,30 +9,62 @@
 <link rel="stylesheet" href="~/css/Pages.css" asp-append-version="true" />
 
 <style>
-    /* Tighter cells so every column fits inside the card */
-    .hm-table .accounts-table thead th,
-    .hm-table .accounts-table tbody td {
-        padding-left: 1rem;
-        padding-right: 1rem;
-        overflow-wrap: anywhere; /* long names wrap instead of forcing a sideways scrollbar */
-    }
+    /* ---------- Hotel table ---------- */
 
-    /* Rows scroll up/down inside the card, never sideways */
-    .hm-table .table-wrapper {
-        flex: 1 1 auto;
+    .hm-table {
+        display: flex;
+        flex-direction: column;
         min-height: 0;
-        overflow-y: auto;
-        overflow-x: hidden;
-        max-height: 30rem;
     }
 
-    /* Desktop: the table card has a fixed height reaching the bottom of the frame,
-           and the three cards on the right share exactly the same height.
-           Raise 17rem if the card runs past the frame, lower it if it stops short. */
+        .hm-table .accounts-table thead th,
+        .hm-table .accounts-table tbody td {
+            padding-left: 1rem;
+            padding-right: 1rem;
+            overflow-wrap: anywhere;
+        }
+
+        .hm-table .table-wrapper {
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow-y: auto;
+            overflow-x: hidden;
+            max-height: 30rem;
+        }
+
+    /* ---------- Summary cards ---------- */
+
+    .hm-side {
+        width: 100%;
+        min-height: 0;
+    }
+
+        .hm-side > .card {
+            flex: 1 1 0;
+            min-height: 0;
+            margin: 0;
+        }
+
+        /* Reduce the internal spacing and icon sizes */
+        .hm-side .card-body {
+            padding: 1rem 1.1rem;
+        }
+
+        .hm-side .stat-icon {
+            width: 2.5rem;
+            height: 2.5rem;
+            margin-bottom: .5rem;
+        }
+
+        .hm-side .stat-value {
+            font-size: 1.65rem;
+            line-height: 1.2;
+        }
+
+    /* ---------- Desktop alignment ---------- */
+
     @@media (min-width: 1200px) {
-        /* The table card and the summary column use the SAME height,
-               so they always end at exactly the same line.
-               Raise 17rem if they run past the frame, lower it if they stop short. */
+        /* Keep the original table and summary column height */
         .hm-table,
         .hm-side {
             height: max(28rem, calc(100dvh - 17rem)) !important;
@@ -41,11 +73,41 @@
             .hm-table .table-wrapper {
                 max-height: none;
             }
-            /* the three cards share the column height equally */
+        /* Only reduce the summary card sizes */
+        .hm-side {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 0;
+        }
+
             .hm-side > .card {
-                flex: 1 1 0 !important;
-                min-height: 0;
+                flex: 0 0 8rem !important;
+                height: 8rem;
+                min-height: 8rem;
+                width: 100%;
             }
+    }
+
+    /* ---------- Smaller screens ---------- */
+
+    @@media (max-width: 1199.98px) {
+        .hm-side {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+            .hm-side > .card {
+                flex: 1 1 12rem;
+            }
+    }
+
+    @@media (max-width: 767.98px) {
+        .hm-side {
+            flex-direction: column;
+        }
     }
 </style>
 
@@ -64,7 +126,7 @@
         </button>
     </div>
 
-    <div class="row g-4">
+    <div class="row g-4 align-items-stretch">
 
         @* Registered Hotels table (big card, left) *@
         <div class="col-12 col-xl-9">

@@ -441,36 +441,47 @@
 .hd-search {
     position: relative;
     flex: 0 1 240px;
+    min-width: 0;
 }
 
     .hd-search i {
         position: absolute;
-        left: .9rem;
+        left: 14px;
         top: 50%;
         transform: translateY(-50%);
         color: var(--accent-deep);
         pointer-events: none;
+        z-index: 2;
     }
 
     .hd-search .form-control {
-        padding: .45rem 1rem .45rem 2.4rem;
+        width: 100%;
+        box-sizing: border-box;
+        padding: .45rem 1rem .45rem 2.6rem;
         border-radius: 999px;
         font-size: .9rem;
     }
 
-.hd-table-scroll {
-    overflow-x: auto;
+.hd-table td {
+    width: 20%;
+    padding: .75rem 1rem;
+    vertical-align: middle;
+    overflow-wrap: break-word;
 }
 
-.hd-table thead th,
-.hd-table tbody td {
-    padding: .75rem 1.5rem;
+.hd-table thead th {
     white-space: nowrap;
 }
 
 .hd-table tbody td {
     color: var(--ink);
     font-weight: 500;
+}
+
+/* Center the Actions column */
+.hd-table th:last-child,
+.hd-table td:last-child {
+    text-align: center;
 }
 
 /* Room status badges use Bootstrap defaults (text-bg-success / -danger / -info).
@@ -487,19 +498,30 @@
 
 /* View pill (kept from the original design) */
 .hd-view {
-    display: inline-block;
-    padding: .2rem .9rem;
+    background-color: #eef0f7;
+    color: #334b9b;
+    border: 1px solid #cfd3df;
     border-radius: 999px;
-    background: rgba(74, 90, 168, .16);
-    color: #3a4890;
-    font-size: .85rem;
-    font-weight: 700;
-    text-decoration: none;
+    padding: 0.35rem 1.1rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: none;
+    outline: none;
+    transition: background-color 0.2s ease, color 0.2s ease;
 }
 
     .hd-view:hover {
-        background: rgba(74, 90, 168, .28);
-        color: #3a4890;
+        background-color: #334b9b;
+        color: #ffffff;
+        border-color: #334b9b;
+        box-shadow: none;
+    }
+
+    .hd-view:focus,
+    .hd-view:active {
+        outline: none;
+        box-shadow: none;
     }
 
 /* Empty state inside the table */

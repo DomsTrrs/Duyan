@@ -230,7 +230,14 @@
                                                 <span class="text-muted">-</span>
                                             }
                                         </td>
-                                        <td class="text-end"><a asp-controller="Room" asp-action="Index" class="hd-view">View</a></td>
+                                        <td class="text-end">
+                                            <button type="button"
+                                                    class="hd-view"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#roomDetailsModal-@r.room_id">
+                                                View
+                                            </button>
+                                        </td>
                                     </tr>
                                 }
                                 <tr id="roomsNoMatch" style="display:none">
@@ -252,6 +259,11 @@
 
 <partial name="_CheckInModal" model="Model.CheckIn" />
 <partial name="_CheckOutModal" model="Model.CheckOut" />
+
+@foreach (var r in Model.Rooms)
+{
+    <partial name="~/Views/HotelManager/_RoomDetailsModal.cshtml" model="r" />
+}
 
 <script>
     document.addEventListener('DOMContentLoaded', function () {

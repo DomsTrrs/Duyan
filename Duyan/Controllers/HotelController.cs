@@ -64,7 +64,7 @@ namespace Duyan.Controllers
                 Check_out_time = model.Check_out_time,
                 Policies = model.Policies,
                 Amenities = model.Amenities,
-                User_id = -1,   // placeholder until a manager is assigned
+                User_id = null,   // placeholder until a manager is assigned
                 Status = HotelStatus.Active,
                 created_at = DateTime.UtcNow
             };
