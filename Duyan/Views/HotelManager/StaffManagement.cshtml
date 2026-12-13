@@ -89,16 +89,20 @@
                                     <span class="role-pill"><i class="bi bi-person-badge"></i>@s.role</span>
                                 </td>
                                 <td>
-                                    <span class="badge @(s.is_active ? "bg-success" : "bg-secondary")">@status</span>
+                                    <span class="badge @(s.is_active ? "text-bg-success" : "text-bg-secondary")">
+                                        @status
+                                    </span>
                                 </td>
                                 <td class="text-end">
                                     <button type="button" class="icon-btn" title="Edit"
-                                            data-bs-toggle="modal" data-bs-target="#editStaffModal">
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#editStaffModal-@s.User_id">
                                         <i class="bi bi-pencil"></i>
                                     </button>
 
                                     <button type="button" class="icon-btn icon-btn-danger" title="Delete"
-                                            data-bs-toggle="modal" data-bs-target="#deleteStaffModal">
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#deleteStaffModal-@s.User_id">
                                         <i class="bi bi-trash"></i>
                                     </button>
                                 </td>
@@ -119,5 +123,8 @@
 </div>
 
 <partial name="RegisterStaffModal" model="new Duyan.Models.ViewModels.SignUpViewModel()" />
-<partial name="_EditStaffModal" />
-<partial name="_DeleteStaffModal" />
+@foreach (var s in Model)
+{
+    <partial name="_EditStaffModal" model="s" />
+    <partial name="_DeleteStaffModal" model="s" />
+}

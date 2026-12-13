@@ -88,9 +88,9 @@ namespace Duyan.Data
                 .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<Reservation>()
-                .HasOne(r => r.ReservationStatus)
-                .WithMany(s => s.Reservations)
-                .HasForeignKey(r => r.reservation_status_id)
+                .HasOne(r => r.Room)
+                .WithMany(room => room.Reservations)
+                .HasForeignKey(r => r.room_id)
                 .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<Room>()

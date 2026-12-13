@@ -24,5 +24,7 @@ namespace Duyan.Models
 
         [ForeignKey(nameof(room_status_id))]
         public RoomStatus? RoomStatus { get; set; }
+
+        public ICollection<Reservation> Reservations { get; set; } = new List<Reservation>();
     }
 }

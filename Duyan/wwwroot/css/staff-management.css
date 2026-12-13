@@ -127,19 +127,9 @@
 }
 
 /* Rows */
-.staff-accounts-table tbody td {
+..staff-accounts-table tbody td {
     padding-block: 1.05rem;
     transition: background .2s ease, box-shadow .2s ease;
-}
-
-.staff-card .staff-accounts-table tbody tr:hover > * {
-    background: transparent !important;
-    background-color: transparent !important;
-    box-shadow: none !important;
-}
-
-.staff-card .staff-accounts-table tbody tr:hover td:first-child {
-    box-shadow: inset 3px 0 0 var(--accent-deep) !important;
 }
 
 /* Person cell: avatar + name + email */
@@ -199,34 +189,6 @@
     white-space: nowrap;
 }
 
-/* Status badge: soft pill with a dot */
-.staff-accounts-table .badge {
-    display: inline-flex;
-    align-items: center;
-    gap: .4rem;
-    padding: .35rem .8rem;
-    border-radius: 999px;
-    font-size: .78rem;
-    font-weight: 700;
-}
-
-    .staff-accounts-table .badge::before {
-        content: "";
-        width: .5rem;
-        height: .5rem;
-        border-radius: 50%;
-        background: currentColor;
-    }
-
-    .staff-accounts-table .badge.bg-success {
-        background: rgba(26, 138, 90, .16) !important;
-        color: #14724a !important;
-    }
-
-    .staff-accounts-table .badge.bg-secondary {
-        background: rgba(15, 47, 44, .10) !important;
-        color: #4a5a58 !important;
-    }
 
 /* Edit / delete icon buttons (look comes from Pages.css .icon-btn) */
 .staff-accounts-table .icon-btn {
@@ -275,5 +237,51 @@
     .staff-accounts-table thead th,
     .staff-accounts-table tbody td {
         padding-inline: 1rem;
+    }
+}
+
+/* ---------- Make staff table fill the available page height ---------- */
+
+.staff-page {
+    min-height: calc(100dvh - 10rem);
+    display: flex;
+    flex-direction: column;
+}
+
+.staff-card {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.staff-table-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+/* Keep the table header visible while scrolling */
+.staff-card .staff-accounts-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+}
+
+/* Smaller screens */
+@media (max-width: 767.98px) {
+    .staff-page {
+        min-height: auto;
+    }
+
+    .staff-card {
+        min-height: 25rem;
+    }
+
+    .staff-table-scroll {
+        max-height: 60vh;
     }
 }

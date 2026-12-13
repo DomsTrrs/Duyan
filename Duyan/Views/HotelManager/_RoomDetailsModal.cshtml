@@ -1,0 +1,67 @@
+﻿@model Duyan.Models.Room
+
+@{
+    var status = Model.RoomStatus?.status_name ?? "Unknown";
+
+    var statusClass = status.ToLowerInvariant() switch
+    {
+        "ready" => "text-bg-success",
+        "occupied" => "text-bg-danger",
+        "cleaning" => "text-bg-warning",
+        "under maintenance" => "text-bg-info",
+        _ => "text-bg-secondary"
+    };
+
+    var currentReservation = Model.Reservations?
+        .FirstOrDefault(r => r.actual_check_in != null &&
+                             r.actual_check_out == null);
+
+    var guest = currentReservation?.Guest;
+}
+
+<div class="modal fade" id="roomDetailsModal-@Model.room_id" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">Room Details</h5>
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+
+                <h6>Room Information</h6>
+
+                <p><strong>Room Number:</strong> @Model.room_number</p>
+                <p><strong>Room Type:</strong> @(Model.RoomType?.type_name ?? "-")</p>
+                <p>
+                    <strong>Status:</strong>
+                    <span class="badge @statusClass">@status</span>
+                </p>
+                <p><strong>Maximum Guests:</strong> @(Model.RoomType?.max_occupancy.ToString() ?? "-")</p>
+
+                <hr />
+
+                <h6>Current Guest</h6>
+
+                @if (guest != null)
+                {
+                    <p><strong>Name:</strong> @guest.first_name @guest.last_name</p>
+                    <p><strong>Email:</strong> @guest.email</p>
+                    <p><strong>Contact Number:</strong> @guest.contact_number</p>
+                    <p>
+                        <strong>Check-in:</strong>
+                        @currentReservation!.actual_check_in?.ToString("MMM dd, yyyy hh:mm tt")
+                    </p>
+                }
+                else
+                {
+                    <p class="text-muted">No guest currently checked in.</p>
+                }
+
+            </div>
+
+        </div>
+    </div>
+</div>
