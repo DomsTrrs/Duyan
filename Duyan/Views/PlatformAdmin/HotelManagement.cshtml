@@ -9,105 +9,348 @@
 <link rel="stylesheet" href="~/css/Pages.css" asp-append-version="true" />
 
 <style>
-    /* ---------- Hotel table ---------- */
+    /* ---------- Dashboard Layout ---------- */
 
-    .hm-table {
+    
+    /* ---------- Dashboard Layout ---------- */
+
+    .duyan-panel {
+        height: calc(100dvh - 100px);
+        min-height: 0;
         display: flex;
         flex-direction: column;
-        min-height: 0;
+        overflow: hidden;
     }
 
-        .hm-table .accounts-table thead th,
-        .hm-table .accounts-table tbody td {
-            padding-left: 1rem;
-            padding-right: 1rem;
-            overflow-wrap: anywhere;
+        /* Keep heading and summary cards stationary */
+        .duyan-panel > .d-flex,
+        .hm-summary-row {
+            flex-shrink: 0;
         }
 
-        .hm-table .table-wrapper {
-            flex: 1 1 auto;
+    /* ---------- Summary Cards ---------- */
+
+    .hm-summary-row {
+        margin-bottom: 1.25rem !important;
+        flex-shrink: 0;
+    }
+
+        .hm-summary-row .stat-card {
+            height: 110px;
+            min-height: 110px;
+        }
+
+        .hm-summary-row .stat-card-accent {
+            background: #59b9ae !important;
+            border: none !important;
+        }
+
+        .hm-summary-row .card-body {
+            display: grid !important;
+            grid-template-columns: 42px minmax(0, 1fr);
+            grid-template-rows: auto auto;
+            align-content: center;
+            align-items: center;
+            column-gap: 12px;
+            row-gap: 2px;
+            padding: 1rem 1.2rem;
+        }
+
+        .hm-summary-row .stat-icon {
+            grid-column: 1;
+            grid-row: 1 / 3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 42px;
+            margin: 0 !important;
+            border-radius: 12px;
+            background: #d2eeea;
+            color: #328f85;
+        }
+
+        .hm-summary-row .text-muted {
+            grid-column: 2;
+            grid-row: 1;
+            align-self: end;
+            margin: 0;
+            color: #607773 !important;
+            font-size: .85rem;
+        }
+
+        .hm-summary-row .stat-value {
+            grid-column: 2;
+            grid-row: 2;
+            align-self: start;
+            margin: 0;
+            color: #103f3a;
+            font-size: 1.8rem;
+            font-weight: 800;
+            line-height: 1.1;
+        }
+
+        .hm-summary-row .stat-card-accent .text-muted {
+            color: #285f59 !important;
+        }
+
+        .hm-summary-row .stat-card-accent .stat-value {
+            color: #103f3a !important;
+        }
+
+    /* ---------- Registered Hotels Table ---------- */
+
+    /* Give the table row all remaining vertical space */
+    .hm-table-row {
+        flex: 1 1 0;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+        .hm-table-row > .hm-table-col {
+            display: flex;
+            flex-direction: column;
             min-height: 0;
-            overflow-y: auto;
-            overflow-x: hidden;
-            max-height: 30rem;
+            height: 100%;
         }
 
-    /* ---------- Summary cards ---------- */
-
-    .hm-side {
+    /* Main table card */
+    .hm-table {
         width: 100%;
+        flex: 1 1 0;
         min-height: 0;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        background: #ffffff;
+        border: 1px solid #e5eeeb !important;
+        border-radius: 16px !important;
+        box-shadow: 0 4px 16px rgba(15, 47, 44, .06) !important;
     }
 
-        .hm-side > .card {
+        /* Table title */
+        .hm-table .card-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+            background: #ffffff;
+            padding: 1.15rem 1.4rem;
+            border-bottom: 1px solid #e8efed;
+            border-radius: 16px 16px 0 0;
+        }
+
+            .hm-table .card-header h5 {
+                margin: 0;
+                color: #174b45;
+                font-size: 1.1rem;
+                font-weight: 700;
+            }
+
+            .hm-table .card-header .count {
+                color: #82938f;
+                font-size: .9rem;
+                font-weight: 500;
+            }
+
+        /* Table scrolling */
+        .hm-table .table-wrapper {
             flex: 1 1 0;
             min-height: 0;
-            margin: 0;
+            overflow-y: auto;
+            overflow-x: auto;
+            scrollbar-width: thin;
+            scrollbar-color: #c8dcd6 transparent;
         }
 
-        /* Reduce the internal spacing and icon sizes */
-        .hm-side .card-body {
-            padding: 1rem 1.1rem;
+            .hm-table .table-wrapper::-webkit-scrollbar {
+                width: 7px;
+                height: 7px;
+            }
+
+            .hm-table .table-wrapper::-webkit-scrollbar-thumb {
+                background: #c8dcd6;
+                border-radius: 10px;
+            }
+
+            .hm-table .table-wrapper::-webkit-scrollbar-track {
+                background: transparent;
+            }
+
+        /* Table */
+        .hm-table .table {
+            width: 100%;
+            margin-bottom: 0;
+            white-space: nowrap;
+            border-collapse: separate;
+            border-spacing: 0;
+            color: #344b47;
         }
 
-        .hm-side .stat-icon {
-            width: 2.5rem;
-            height: 2.5rem;
-            margin-bottom: .5rem;
+            /* Table headings */
+            .hm-table .table thead th {
+                position: sticky;
+                top: 0;
+                z-index: 5;
+                background: #f0f7f5;
+                color: #55736d;
+                font-size: .82rem;
+                font-weight: 700;
+                letter-spacing: .045em;
+                text-transform: uppercase;
+                padding: 1rem 1.25rem;
+                border-bottom: 1px solid #e1ebe8;
+                white-space: nowrap;
+            }
+
+            /* Table rows */
+            .hm-table .table tbody tr {
+                transition: background-color .18s ease;
+            }
+
+                .hm-table .table tbody tr:hover {
+                    background: #f6fbf9;
+                }
+
+            .hm-table .table tbody td {
+                vertical-align: middle;
+                padding: 1.05rem 1.25rem;
+                border-bottom: 1px solid #edf1f0;
+                font-size: .95rem;
+                color: #526661;
+            }
+
+            .hm-table .table tbody tr:last-child td {
+                border-bottom: none;
+            }
+
+        /* Hotel name */
+        .hm-table .hotel-cell {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            color: #174b45;
+            font-weight: 700;
         }
 
-        .hm-side .stat-value {
-            font-size: 1.65rem;
-            line-height: 1.2;
+            .hm-table .hotel-cell i {
+                color: #56a99e;
+                font-size: .95rem;
+            }
+
+        /* Contact details */
+        .hm-table .acct-name {
+            color: #304c46;
+            font-weight: 600;
+            font-size: .95rem;
         }
 
-    /* ---------- Desktop alignment ---------- */
+        .hm-table .acct-email {
+            color: #879994;
+            font-size: .85rem;
+            margin-top: 3px;
+        }
 
-    @@media (min-width: 1200px) {
-        /* Keep the original table and summary column height */
-        .hm-table,
-        .hm-side {
-            height: max(28rem, calc(100dvh - 17rem)) !important;
+        /* Status badges */
+        .hm-table .badge {
+            padding: .4rem .75rem;
+            border-radius: 20px;
+            font-size: .82rem;
+            font-weight: 600;
+        }
+
+            .hm-table .badge.text-bg-success {
+                background: #e2f4ec !important;
+                color: #27845d !important;
+            }
+
+            .hm-table .badge.text-bg-secondary {
+                background: #edf0f1 !important;
+                color: #687875 !important;
+            }
+
+        /* Edit and Delete buttons */
+        .hm-table .icon-btn {
+            width: 34px;
+            height: 34px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #dce9e5;
+            border-radius: 9px;
+            background: #f5faf8;
+            color: #428f83;
+            font-size: .9rem;
+            box-shadow: none;
+            transition: background-color .18s ease, color .18s ease;
+        }
+
+            .hm-table .icon-btn:hover {
+                background: #dff1ec;
+                color: #246f63;
+                border-color: #c6e3da;
+                box-shadow: none;
+            }
+
+        .hm-table .icon-btn-danger {
+            background: #fff7f6;
+            border-color: #f1dfdc;
+            color: #c66b64;
+        }
+
+            .hm-table .icon-btn-danger:hover {
+                background: #fce8e5;
+                border-color: #efcfca;
+                color: #ad4e47;
+            }
+
+        .hm-table .icon-btn:focus,
+        .hm-table .icon-btn:active {
+            box-shadow: none;
+            outline: none;
+        }
+
+    /* ---------- Smaller Screens ---------- */
+
+    @@media (max-width: 767.98px) {
+        .duyan-panel {
+            height: auto;
+            min-height: 0;
+            overflow: visible;
+        }
+
+        .hm-summary-row .stat-card {
+            height: 100px;
+            min-height: 100px;
+        }
+
+        .hm-summary-row .card-body {
+            padding: .85rem 1rem;
+        }
+
+        .hm-table-row {
+            flex: none;
+            height: 500px;
+            min-height: 500px;
+            overflow: visible;
+        }
+
+            .hm-table-row > .hm-table-col {
+                height: 100%;
+            }
+
+        .hm-table {
+            flex: 1 1 auto;
+            height: 100%;
+            min-height: 0;
         }
 
             .hm-table .table-wrapper {
-                max-height: none;
-            }
-        /* Only reduce the summary card sizes */
-        .hm-side {
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            gap: 0;
-        }
-
-            .hm-side > .card {
-                flex: 0 0 8rem !important;
-                height: 8rem;
-                min-height: 8rem;
-                width: 100%;
+                min-height: 0;
             }
     }
 
-    /* ---------- Smaller screens ---------- */
-
-    @@media (max-width: 1199.98px) {
-        .hm-side {
-            display: flex;
-            flex-direction: row;
-            flex-wrap: wrap;
-            gap: 1rem;
-        }
-
-            .hm-side > .card {
-                flex: 1 1 12rem;
-            }
-    }
-
-    @@media (max-width: 767.98px) {
-        .hm-side {
-            flex-direction: column;
-        }
     }
 </style>
 
@@ -126,11 +369,53 @@
         </button>
     </div>
 
-    <div class="row g-4 align-items-stretch">
+    @* Summary Cards - above the table *@
+    <div class="row row-cols-1 row-cols-md-3 g-3 hm-summary-row">
 
-        @* Registered Hotels table (big card, left) *@
-        <div class="col-12 col-xl-9">
-            <div class="card accounts-card hm-table border-0 shadow-sm d-flex flex-column">
+        <div class="col">
+            <div class="card stat-card stat-card-accent border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="stat-icon">
+                        <i class="bi bi-building"></i>
+                    </div>
+                    <div class="text-muted small">Registered Hotels</div>
+                    <div class="stat-value">@Model.RegisteredHotels</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="card stat-card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="stat-icon">
+                        <i class="bi bi-check2-circle"></i>
+                    </div>
+                    <div class="text-muted small">Active Hotels</div>
+                    <div class="stat-value">@Model.ActiveHotels</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="card stat-card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="stat-icon">
+                        <i class="bi bi-slash-circle"></i>
+                    </div>
+                    <div class="text-muted small">Suspended / Deactivated</div>
+                    <div class="stat-value">@Model.SuspendedOrDeactivated</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    @* Registered Hotels Table - fills remaining height *@
+    <div class="row hm-table-row">
+        <div class="col-12 hm-table-col">
+
+            <div class="card accounts-card hm-table border-0 shadow-sm">
+
                 <div class="card-header">
                     <h5>Registered Hotels</h5>
                     <span class="count">(@Model.Hotels.Count())</span>
@@ -138,6 +423,7 @@
 
                 <div class="table-wrapper">
                     <table class="table accounts-table align-middle mb-0">
+
                         <thead>
                             <tr>
                                 <th>Hotel</th>
@@ -153,7 +439,9 @@
                             @if (!Model.Hotels.Any())
                             {
                                 <tr>
-                                    <td colspan="6" class="text-center text-muted py-5">No data yet</td>
+                                    <td colspan="6" class="text-center text-muted py-5">
+                                        No data yet
+                                    </td>
                                 </tr>
                             }
                             else
@@ -196,71 +484,45 @@
                                         </td>
 
                                         <td>
-                                            <span>
-                                                @if (h.Status == HotelStatus.Active)
-                                                {
-                                                    <span class="badge text-bg-success">@h.Status</span>
-                                                }
-                                                else
-                                                {
-                                                    <span class="badge text-bg-secondary">@h.Status</span>
-                                                }
-                                            </span>
+                                            @if (h.Status == HotelStatus.Active)
+                                            {
+                                                <span class="badge text-bg-success">@h.Status</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge text-bg-secondary">@h.Status</span>
+                                            }
                                         </td>
 
                                         <td class="text-end text-nowrap">
                                             <div class="d-inline-flex gap-2">
+
                                                 <button type="button" class="icon-btn" title="Edit"
-                                                        data-bs-toggle="modal" data-bs-target="#editHotelModal-@h.Hotel_id">
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#editHotelModal-@h.Hotel_id">
                                                     <i class="bi bi-pencil"></i>
                                                 </button>
+
                                                 <button type="button" class="icon-btn icon-btn-danger" title="Delete"
-                                                        data-bs-toggle="modal" data-bs-target="#deleteHotelModal-@h.Hotel_id">
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#deleteHotelModal-@h.Hotel_id">
                                                     <i class="bi bi-trash"></i>
                                                 </button>
+
                                             </div>
                                         </td>
                                     </tr>
                                 }
                             }
                         </tbody>
+
                     </table>
                 </div>
-            </div>
-        </div>
-
-        @* Summary cards: the column stretches to the table's height and the 3 cards share it equally *@
-        <div class="col-12 col-xl-3 d-flex">
-            <div class="hm-side d-flex flex-column flex-md-row flex-xl-column gap-3 flex-fill">
-
-                <div class="card stat-card stat-card-accent border-0 shadow-sm flex-fill justify-content-center">
-                    <div class="card-body">
-                        <div class="stat-icon"><i class="bi bi-building"></i></div>
-                        <div class="text-muted small">Registered</div>
-                        <div class="stat-value">@Model.RegisteredHotels</div>
-                    </div>
-                </div>
-
-                <div class="card stat-card border-0 shadow-sm flex-fill justify-content-center">
-                    <div class="card-body">
-                        <div class="stat-icon"><i class="bi bi-check2-circle"></i></div>
-                        <div class="text-muted small">Active</div>
-                        <div class="stat-value">@Model.ActiveHotels</div>
-                    </div>
-                </div>
-
-                <div class="card stat-card border-0 shadow-sm flex-fill justify-content-center">
-                    <div class="card-body">
-                        <div class="stat-icon"><i class="bi bi-slash-circle"></i></div>
-                        <div class="text-muted small">Suspended / Deactivated</div>
-                        <div class="stat-value">@Model.SuspendedOrDeactivated</div>
-                    </div>
-                </div>
 
             </div>
         </div>
-
     </div>
+
 </div>
 
 @* Pop-ups (partial views) *@
