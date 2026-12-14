@@ -1,0 +1,137 @@
+﻿@model Duyan.Models.ViewModels.ReservationManagementViewModel
+@using Duyan.Models
+
+@{
+    ViewData["Title"] = "Reservation Management";
+
+    var total = Model.Reservation.Count;
+    var confirmed = Model.Reservation.Count(r => r.reservation_status_id == ReservationStatusIds.Confirmed);
+}
+
+<link rel="stylesheet" href="~/css/Pages.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/reservation-management.css" asp-append-version="true" />
+
+<div class="duyan-panel rm-fixed">
+    <div class="resv-page">
+
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-start mb-4">
+           <div>
+                <h1 class="page-title mb-1">Reservation Management</h1>
+                <p class="text-muted mb-0">
+                    @total reservation@(total == 1 ? "" : "s") &middot; @confirmed confirmed
+                </p>
+           </div>
+            <button type="button" class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#addReservationModal">
+                Add Reservation
+            </button>
+        </div>
+
+        <div class="resv-card">
+
+            <div class="resv-card-title">
+                <h5><i class="bi bi-calendar-check me-2"></i>Reservations</h5>
+                <span class="resv-count">@total</span>
+            </div>
+
+            <!-- Search and filter -->
+            <div class="resv-toolbar">
+                <div class="resv-search">
+                    <i class="bi bi-search"></i>
+                    <input type="text" id="reservationSearch" class="form-control"
+                           placeholder="Search guest, email or room...">
+                </div>
+                <select id="reservationFilter" class="form-select resv-filter">
+                    <option value="">All statuses</option>
+                    <option value="Confirmed">Confirmed</option>
+                    <option value="Checked-In">Checked-In</option>
+                    <option value="Checked-Out">Checked-Out</option>
+                    <option value="Cancelled">Cancelled</option>
+                </select>
+            </div>
+
+            <!-- Reservation table -->
+            <div class="resv-scroll">
+                <table class="resv-table">
+                    <thead>
+                        <tr>
+                            <th>Guest &amp; Email</th>
+                            <th>Room</th>
+                            <th>Stay</th>
+                            <th>Type</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Reservation.Any())
+                        {
+                            <tr>
+                                <td colspan="7" class="resv-empty">
+                                    <i class="bi bi-calendar-x"></i>
+                                    <strong>No reservations yet</strong>
+                                    <span>New reservations will appear here.</span>
+                                </td>
+                            </tr>
+                        }
+                        @foreach (var r in Model.Reservation)
+                        {
+                            var status = r.ReservationStatus.status_name;
+                            var editable = r.reservation_status_id == ReservationStatusIds.Confirmed;
+                            var badge = r.reservation_status_id switch
+                            {
+                                ReservationStatusIds.Confirmed => "bg-primary",
+                                ReservationStatusIds.CheckedIn => "bg-success",
+                                ReservationStatusIds.Cancelled => "bg-danger",
+                                _ => "bg-secondary"
+                            };
+
+                            <tr class="resv-row" data-status="@status">
+                                <td>
+                                    <div class="resv-guest">
+                                        <span class="resv-avatar"><i class="bi bi-person-fill"></i></span>
+                                        <div>
+                                            <div class="resv-name">@r.Guest?.first_name @r.Guest?.last_name</div>
+                                            <div class="resv-email">@r.Guest?.email</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>@r.Room?.room_number &middot; @r.Room?.RoomType?.type_name</td>
+                                <td>@r.check_in_date.ToString("MMM dd") - @r.check_out_date.ToString("MMM dd, yyyy")</td>
+                                <td><span class="resv-type">@r.ReservationType.type_name</span></td>
+                                <td>₱@r.total_cost.ToString("N2")</td>
+                                <td><span class="badge @badge">@status</span></td>
+                                <td class="text-end">
+                                    <button type="button" class="resv-btn" title="Edit" disabled="@(!editable)"
+                                            data-bs-toggle="modal" data-bs-target="#editReservationModal-@r.reservation_id">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                    <button type="button" class="resv-btn resv-btn-danger" title="Cancel" disabled="@(!editable)"
+                                            data-bs-toggle="modal" data-bs-target="#deleteReservationModal-@r.reservation_id">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                        <tr id="noReservationMatch" style="display:none;">
+                            <td colspan="7" class="resv-empty">
+                                <i class="bi bi-search"></i>
+                                <strong>No matching reservations</strong>
+                                <span>Try a different guest, room or status.</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<partial name="_EditReservationModal" model="Model" />
+<partial name="_DeleteReservationModal" model="Model" />
+<partial name="_AddReservationModal" model="Model.RoomTypes" />
+
+@section Scripts {
+    <script src="~/js/ReservationManagement.js" asp-append-version="true"></script>
+}

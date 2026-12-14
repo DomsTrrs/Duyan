@@ -10,18 +10,32 @@ namespace Duyan.Controllers
     {
         public HotelStaffController(ApplicationDbContext context) : base(context) { }
 
+        private bool IsStaff() => HttpContext.Session.GetString("Role") == "Hotel Staff";
+
         private async Task<int?> GetHotelIdAsync()
         {
             var userId = HttpContext.Session.GetInt32("UserId");
-            if (userId == null || HttpContext.Session.GetString("Role") != "Hotel Staff") return null;
+            if (userId == null || !IsStaff()) return null;
 
-            return await _context.User
+            int? hotelId = await _context.User
                 .Where(u => u.User_id == userId.Value)
                 .Select(u => u.Hotel_id)
                 .FirstOrDefaultAsync();
+
+            return hotelId > 0 ? hotelId : null;
         }
 
-        private IActionResult ToLogin() => RedirectToAction("Login", "Account");
+        private IActionResult ToLogin()
+        {
+            if (HttpContext.Session.GetInt32("UserId") == null)
+                TempData["Error"] = "Please log in to continue.";
+            else if (!IsStaff())
+                TempData["Error"] = "Access denied. This page is for Hotel Staff only.";
+            else
+                TempData["Error"] = "Your account is not assigned to a hotel.";
+
+            return RedirectToAction("Login", "Account");
+        }
 
         private IQueryable<Reservation> HotelReservations(int hid) => _context.Reservation
             .Include(r => r.Guest)
@@ -120,17 +134,22 @@ namespace Duyan.Controllers
             return RedirectToAction(nameof(RoomManagement));
         }
 
-        // GET: HotelStaff/ReservationManagement (same page as the manager)
+        // GET: HotelStaff/ReservationManagement
         public async Task<IActionResult> ReservationManagement()
         {
             var hotelId = await GetHotelIdAsync();
             if (hotelId == null) return ToLogin();
+            var hid = hotelId.Value;
 
-            return View("~/Views/HotelManager/ReservationManagement.cshtml", new ReservationManagementViewModel
+            return View(new ReservationManagementViewModel
             {
-                Reservation = await HotelReservations(hotelId.Value)
+                Reservation = await HotelReservations(hid)
                     .OrderByDescending(r => r.check_in_date).ToListAsync(),
-                Room = await HotelRooms(hotelId.Value)
+                Room = await HotelRooms(hid),
+                RoomTypes = await _context.RoomType
+                    .Where(t => t.hotel_id == hid)
+                    .OrderBy(t => t.type_name)
+                    .ToListAsync()
             });
         }
     }

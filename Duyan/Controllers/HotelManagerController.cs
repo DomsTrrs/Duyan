@@ -264,6 +264,11 @@ namespace Duyan.Controllers
                     .Include(r => r.RoomType)
                     .Where(r => r.hotel_id == hid)
                     .OrderBy(r => r.room_number)
+                    .ToListAsync(),
+
+                RoomTypes = await _context.RoomType
+                    .Where(t => t.hotel_id == hid)
+                    .OrderBy(t => t.type_name)
                     .ToListAsync()
             };
 
