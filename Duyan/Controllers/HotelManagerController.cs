@@ -7,19 +7,13 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Duyan.Controllers
 {
-    public class HotelManagerController : Controller
+    public class HotelManagerController : BaseController
     {
         // Must match the role text your login saves in the session for hotel managers
         private const string ManagerRole = "Hotel Manager";
 
-        private readonly ApplicationDbContext _context;
 
-        public HotelManagerController(ApplicationDbContext context)
-        {
-            _context = context;
-        }
-
-
+        public HotelManagerController(ApplicationDbContext context) : base(context) { }
 
         private bool IsManager()
         {
