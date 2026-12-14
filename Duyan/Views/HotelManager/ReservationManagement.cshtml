@@ -15,11 +15,16 @@
     <div class="resv-page">
 
         <!-- Header -->
-        <div class="mb-4">
-            <h1 class="page-title mb-1">Reservation Management</h1>
-            <p class="text-muted mb-0">
-                @total reservation@(total == 1 ? "" : "s") &middot; @confirmed confirmed
-            </p>
+        <div class="d-flex justify-content-between align-items-start mb-4">
+           <div>
+                <h1 class="page-title mb-1">Reservation Management</h1>
+                <p class="text-muted mb-0">
+                    @total reservation@(total == 1 ? "" : "s") &middot; @confirmed confirmed
+                </p>
+           </div>
+            <button type="button" class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#addReservationModal">
+                Add Reservation
+            </button>
         </div>
 
         <div class="resv-card">
@@ -125,28 +130,8 @@
 
 <partial name="_EditReservationModal" model="Model" />
 <partial name="_DeleteReservationModal" model="Model" />
+<partial name="_AddReservationModal" model="Model.RoomTypes" />
 
 @section Scripts {
-    <script>
-        const search = document.getElementById('reservationSearch');
-        const filter = document.getElementById('reservationFilter');
-
-        function applyFilter() {
-            const rows = document.querySelectorAll('.resv-row');
-            let shown = 0;
-
-            rows.forEach(row => {
-                const match = row.textContent.toLowerCase().includes(search.value.trim().toLowerCase())
-                    && (!filter.value || row.dataset.status === filter.value);
-                row.style.display = match ? '' : 'none';
-                if (match) shown++;
-            });
-
-            document.getElementById('noReservationMatch').style.display =
-                rows.length && !shown ? '' : 'none';
-        }
-
-        search.addEventListener('input', applyFilter);
-        filter.addEventListener('change', applyFilter);
-    </script>
+    <script src="~/js/ReservationManagement.js" asp-append-version="true"></script>
 }

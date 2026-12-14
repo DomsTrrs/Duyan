@@ -22,21 +22,27 @@ namespace Duyan.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(ReservationRequestViewModel model)
         {
-            IActionResult Fail(string message)
+            if (!ModelState.IsValid)
             {
-                TempData["BookingError"] = message;
+                TempData["BookingError"] = "Please complete all fields.";
                 return RedirectToAction("Login", "Account");
             }
 
-            if (!ModelState.IsValid) return Fail("Please complete all fields.");
-
             var checkIn = model.CheckIn!.Value.Date;
             var checkOut = model.CheckOut!.Value.Date;
-            if (checkIn < DateTime.Today || checkOut <= checkIn) return Fail("Invalid dates.");
+            if (checkIn < DateTime.Today || checkOut <= checkIn)
+            {
+                TempData["BookingError"] = "Invalid dates.";
+                return RedirectToAction("Login", "Account");
+            }
 
             var room = await _bookingService.FindAvailableRoomAsync(
                 model.HotelId, model.RoomTypeId, checkIn, checkOut);
-            if (room == null) return Fail("No room of that type is available for those dates.");
+            if (room == null)
+            {
+                TempData["BookingError"] = "No room of that type is available for those dates.";
+                return RedirectToAction("Login", "Account");
+            }
 
             var email = model.Email.Trim();
             var firstName = model.FirstName.Trim();
@@ -49,25 +55,20 @@ namespace Duyan.Controllers
                 && g.first_name == firstName && g.last_name == lastName
                 && g.contact_number == contact && g.address == address);
 
-            if (guest == null)
+            guest ??= new Guest
             {
-                guest = new Guest
-                {
-                    hotel_id = model.HotelId,
-                    first_name = model.FirstName.Trim(),
-                    last_name = model.LastName.Trim(),
-                    email = email,
-                    contact_number = model.ContactNumber.Trim(),
-                    address = model.Address.Trim(),
-                    created_at = DateTime.Now
-                };
-                _context.Guest.Add(guest);
-                await _context.SaveChangesAsync();
-            }
+                hotel_id = model.HotelId,
+                first_name = firstName,
+                last_name = lastName,
+                email = email,
+                contact_number = contact,
+                address = address,
+                created_at = DateTime.Now
+            };
 
             _context.Reservation.Add(new Reservation
             {
-                guest_id = guest.Guest_Id,
+                Guest = guest,
                 room_id = room.room_id,
                 check_in_date = checkIn,
                 check_out_date = checkOut,
@@ -82,13 +83,94 @@ namespace Duyan.Controllers
             return RedirectToAction("Login", "Account");
         }
 
+        // POST: Reservation/CreateWalkIn (from Reservation Management)
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CreateWalkIn(ReservationRequestViewModel model)
+        {
+            var role = HttpContext.Session.GetString("Role");
+            if (!int.TryParse(HttpContext.Session.GetString("HotelId"), out int hotelId)
+                || (role != "Hotel Manager" && role != "Hotel Staff"))
+                return RedirectToAction("Login", "Account");
+
+            var page = role == "Hotel Staff" ? "HotelStaff" : "HotelManager";
+
+            // The hotel comes from the session, not the form
+            model.HotelId = hotelId;
+            ModelState.Remove(nameof(model.HotelId));
+            if (!ModelState.IsValid)
+            {
+                TempData["Error"] = "Please complete all fields.";
+                return RedirectToAction("ReservationManagement", page);
+            }
+
+            var checkIn = model.CheckIn!.Value.Date;
+            var checkOut = model.CheckOut!.Value.Date;
+            if (checkIn < DateTime.Today || checkOut <= checkIn)
+            {
+                TempData["Error"] = "Invalid dates.";
+                return RedirectToAction("ReservationManagement", page);
+            }
+
+            var room = await _bookingService.FindAvailableRoomAsync(
+                hotelId, model.RoomTypeId, checkIn, checkOut);
+            if (room == null)
+            {
+                TempData["Error"] = "No room of that type is available for those dates.";
+                return RedirectToAction("ReservationManagement", page);
+            }
+
+            var email = model.Email.Trim();
+            var firstName = model.FirstName.Trim();
+            var lastName = model.LastName.Trim();
+            var contact = model.ContactNumber.Trim();
+            var address = model.Address.Trim();
+
+            var guest = await _context.Guest.FirstOrDefaultAsync(g =>
+                g.hotel_id == hotelId && g.email == email
+                && g.first_name == firstName && g.last_name == lastName
+                && g.contact_number == contact && g.address == address);
+
+            guest ??= new Guest
+            {
+                hotel_id = hotelId,
+                first_name = firstName,
+                last_name = lastName,
+                email = email,
+                contact_number = contact,
+                address = address,
+                created_at = DateTime.Now
+            };
+
+            _context.Reservation.Add(new Reservation
+            {
+                Guest = guest,
+                room_id = room.room_id,
+                check_in_date = checkIn,
+                check_out_date = checkOut,
+                number_of_guests = room.RoomType!.max_occupancy,
+                total_cost = room.RoomType.base_rate * (checkOut - checkIn).Days,
+                reservation_type_id = ReservationTypeIds.WalkIn,
+                reservation_status_id = ReservationStatusIds.Confirmed,
+                created_at = DateTime.Now
+            });
+            await _context.SaveChangesAsync();
+
+            TempData["Success"] = $"Walk-in reservation added. Room {room.room_number} assigned.";
+            return RedirectToAction("ReservationManagement", page);
+        }
+
         // POST: Reservation/Edit
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(ReservationEditViewModel model)
         {
-            if (!TryGetHotelId(out int hotelId))
+            var role = HttpContext.Session.GetString("Role");
+            if (!int.TryParse(HttpContext.Session.GetString("HotelId"), out int hotelId)
+                || (role != "Hotel Manager" && role != "Hotel Staff"))
                 return RedirectToAction("Login", "Account");
+
+            var page = role == "Hotel Staff" ? "HotelStaff" : "HotelManager";
 
             var reservation = await _context.Reservation
                 .Include(r => r.Guest)
@@ -96,26 +178,47 @@ namespace Duyan.Controllers
                                           && r.Guest!.hotel_id == hotelId);
 
             if (reservation == null || !ModelState.IsValid)
-                return Fail("Unable to update the reservation.");
+            {
+                TempData["Error"] = "Unable to update the reservation.";
+                return RedirectToAction("ReservationManagement", page);
+            }
 
             if (reservation.reservation_status_id != ReservationStatusIds.Confirmed)
-                return Fail("Only confirmed reservations can be edited.");
+            {
+                TempData["Error"] = "Only confirmed reservations can be edited.";
+                return RedirectToAction("ReservationManagement", page);
+            }
 
             var cancelling = model.reservation_status_id == ReservationStatusIds.Cancelled;
             if (!cancelling && model.reservation_status_id != ReservationStatusIds.Confirmed)
-                return Fail("Invalid status.");
+            {
+                TempData["Error"] = "Invalid status.";
+                return RedirectToAction("ReservationManagement", page);
+            }
 
-            // Room and dates only matter if the booking stays active
-            if (!cancelling)
+            if (cancelling)
+            {
+                reservation.reservation_status_id = ReservationStatusIds.Cancelled;
+                reservation.cancelled_at = DateTime.Now;
+            }
+            else
             {
                 var checkIn = model.check_in_date.Date;
                 var checkOut = model.check_out_date.Date;
-                if (checkOut <= checkIn) return Fail("Check-out must be after check-in.");
+                if (checkOut <= checkIn)
+                {
+                    TempData["Error"] = "Check-out must be after check-in.";
+                    return RedirectToAction("ReservationManagement", page);
+                }
 
                 var room = await _context.Room
                     .Include(r => r.RoomType)
                     .FirstOrDefaultAsync(r => r.room_id == model.room_id && r.hotel_id == hotelId);
-                if (room == null) return Fail("Room not found.");
+                if (room == null)
+                {
+                    TempData["Error"] = "Room not found.";
+                    return RedirectToAction("ReservationManagement", page);
+                }
 
                 var moved = room.room_id != reservation.room_id
                     || checkIn != reservation.check_in_date.Date
@@ -128,24 +231,19 @@ namespace Duyan.Controllers
                     && r.reservation_status_id != ReservationStatusIds.CheckedOut
                     && r.check_in_date < checkOut
                     && r.check_out_date > checkIn);
-                if (taken) return Fail("That room is already booked for those dates.");
+                if (taken)
+                {
+                    TempData["Error"] = "That room is already booked for those dates.";
+                    return RedirectToAction("ReservationManagement", page);
+                }
 
                 // Recompute the price only when the room or dates changed
-                if (room.room_id != reservation.room_id
-                    || checkIn != reservation.check_in_date.Date
-                    || checkOut != reservation.check_out_date.Date)
-                {
+                if (moved)
                     reservation.total_cost = room.RoomType!.base_rate * (checkOut - checkIn).Days;
-                }
 
                 reservation.room_id = room.room_id;
                 reservation.check_in_date = checkIn;
                 reservation.check_out_date = checkOut;
-            }
-            else
-            {
-                reservation.reservation_status_id = ReservationStatusIds.Cancelled;
-                reservation.cancelled_at = DateTime.Now;
             }
 
             var guest = reservation.Guest!;
@@ -158,7 +256,7 @@ namespace Duyan.Controllers
             await _context.SaveChangesAsync();
 
             TempData["Success"] = cancelling ? "Reservation cancelled." : "Reservation updated.";
-            return BackToReservations();
+            return RedirectToAction("ReservationManagement", page);
         }
 
         // POST: Reservation/Delete
@@ -166,45 +264,41 @@ namespace Duyan.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(int reservation_id)
         {
-            if (!TryGetHotelId(out int hotelId))
+            var role = HttpContext.Session.GetString("Role");
+            if (!int.TryParse(HttpContext.Session.GetString("HotelId"), out int hotelId)
+                || (role != "Hotel Manager" && role != "Hotel Staff"))
                 return RedirectToAction("Login", "Account");
+
+            var page = role == "Hotel Staff" ? "HotelStaff" : "HotelManager";
 
             var reservation = await _context.Reservation
                 .Include(r => r.Payments)
                 .FirstOrDefaultAsync(r => r.reservation_id == reservation_id
                                           && r.Guest!.hotel_id == hotelId);
 
-            if (reservation == null) return Fail("Reservation not found.");
+            if (reservation == null)
+            {
+                TempData["Error"] = "Reservation not found.";
+                return RedirectToAction("ReservationManagement", page);
+            }
+
             if (reservation.reservation_status_id == ReservationStatusIds.CheckedIn)
-                return Fail("Check the guest out before deleting.");
+            {
+                TempData["Error"] = "Check the guest out before deleting.";
+                return RedirectToAction("ReservationManagement", page);
+            }
+
             if (reservation.Payments.Any())
-                return Fail("Reservations with payments can't be deleted.");
+            {
+                TempData["Error"] = "Reservations with payments can't be deleted.";
+                return RedirectToAction("ReservationManagement", page);
+            }
 
             _context.Reservation.Remove(reservation);
             await _context.SaveChangesAsync();
 
             TempData["Success"] = "Reservation deleted.";
-            return BackToReservations();
-        }
-
-        private bool TryGetHotelId(out int hotelId)
-        {
-            var role = HttpContext.Session.GetString("Role");
-            bool parsed = int.TryParse(HttpContext.Session.GetString("HotelId"), out hotelId);
-
-            return parsed && hotelId > 0 &&
-                   (role == "Hotel Manager" || role == "Hotel Staff");
-        }
-
-        private IActionResult Fail(string message)
-        {
-            TempData["Error"] = message;
-            return BackToReservations();
-        }
-
-        private IActionResult BackToReservations()
-        {
-            return RedirectToAction("ReservationManagement", "HotelManager");
+            return RedirectToAction("ReservationManagement", page);
         }
     }
 }

@@ -28,7 +28,7 @@ namespace Duyan.Services
             }
 
             // BCrypt, same as sign-up
-            if (password != user.Password_hash)
+            if (!BCrypt.Net.BCrypt.Verify(password, user.Password_hash))
             {
                 return null;
             }
