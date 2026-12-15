@@ -81,11 +81,13 @@
             form.reset();
             showHotelTypes();
             var n = el('bookingMsg');
-            n.classList.remove('status-note--err');
-            n.classList.add('status-note--ok');
-            note('bookingMsg', msg || 'Reservation placed');
-            clearTimeout(noteTimer);
-            noteTimer = setTimeout(function () { note('bookingMsg', ''); }, 2000);
+            if (n) {
+                n.classList.remove('status-note--err');
+                n.classList.add('status-note--ok');
+                note('bookingMsg', msg || 'Reservation placed');
+                clearTimeout(noteTimer);
+                noteTimer = setTimeout(function () { note('bookingMsg', ''); }, 2000);
+            }
             flash('login-card--success', 2000);
             go('teaser');
         },
@@ -140,29 +142,12 @@
             .catch(function () { login.submit(); }); // fall back to a normal post
     });
 
-    // ---------- about section: scroll hint + scroll reveal ----------
-    document.documentElement.classList.add('js'); // reveal styles only apply when JS runs
-
+    // ---------- scroll hint: hides once the page is scrolled ----------
     function onScroll() {
         body.classList.toggle('is-scrolled', window.scrollY > 40);
     }
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
-
-    var reveals = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
-    if (!('IntersectionObserver' in window) || reduceMotion) {
-        reveals.forEach(function (n) { n.classList.add('is-visible'); });
-    } else {
-        var io = new IntersectionObserver(function (entries) {
-            entries.forEach(function (entry) {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('is-visible');
-                    io.unobserve(entry.target);
-                }
-            });
-        }, { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
-        reveals.forEach(function (n) { io.observe(n); });
-    }
 
     // ---------- start ----------
     if (card.classList.contains('login-card--error')) {
