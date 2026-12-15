@@ -4,12 +4,10 @@ namespace Duyan.Models.ViewModels
 {
     public class LoginViewModel
     {
-        // Text box 1
         [Required(ErrorMessage = "Username is required.")]
         [Display(Name = "Username")]
         public string Username   { get; set; } = string.Empty;
 
-        // Text box 2
         [Required(ErrorMessage = "Password is required.")]
         [DataType(DataType.Password)]
         [Display(Name = "Password")]
@@ -17,6 +15,10 @@ namespace Duyan.Models.ViewModels
 
         // Message shown after the Login button is clicked
         public string Message { get; set; } = string.Empty;
+
+
+        public List<Hotel> Hotel { get; set; } = new();
+        public List<RoomType> RoomType { get; set; } = new();
 
         // Login button logic
         public bool Login_A()

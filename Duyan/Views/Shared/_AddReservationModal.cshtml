@@ -1,0 +1,66 @@
+﻿@using Duyan.Models
+@model List<RoomType>
+
+<div class="modal fade" id="addReservationModal" tabindex="-1" aria-labelledby="addReservationTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <form class="modal-content" asp-controller="Reservation" asp-action="CreateWalkIn" method="post">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addReservationTitle">Add Walk-In Reservation</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+                <p>Create a reservation for a walk-in guest.</p>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label" for="resFirstName">First name</label>
+                        <input id="resFirstName" name="FirstName" class="form-control" placeholder="Enter first name" required />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="resLastName">Last name</label>
+                        <input id="resLastName" name="LastName" class="form-control" placeholder="Enter last name" required />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="resContact">Contact number</label>
+                        <input id="resContact" name="ContactNumber" class="form-control" placeholder="Enter contact number" required />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="resEmail">Email</label>
+                        <input id="resEmail" name="Email" type="email" class="form-control" placeholder="Enter email" required />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label" for="resAddress">Address</label>
+                        <input id="resAddress" name="Address" class="form-control" placeholder="Enter address" required />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label" for="resRoomType">Room type</label>
+                        <select id="resRoomType" name="RoomTypeId" class="form-select" required>
+                            <option value="">-- Select a room type --</option>
+                            @foreach (var type in Model)
+                            {
+                                <option value="@type.room_type_id">@type.type_name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="resCheckIn">Check-in</label>
+                        <input id="resCheckIn" name="CheckIn" type="date" class="form-control"
+                               value="@DateTime.Today.ToString("yyyy-MM-dd")"
+                               min="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="resCheckOut">Check-out</label>
+                        <input id="resCheckOut" name="CheckOut" type="date" class="form-control"
+                               min="@DateTime.Today.AddDays(1).ToString("yyyy-MM-dd")" required />
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save Reservation</button>
+            </div>
+        </form>
+    </div>
+</div>

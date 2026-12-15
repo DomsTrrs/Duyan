@@ -1,83 +1,87 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
+using Duyan.Data;   
+using Duyan.Models;
 
 namespace Duyan.Controllers
 {
-    public class GuestController : Controller
+    public class GuestController : BaseController
     {
-        // GET: GuestController
-        public ActionResult Index()
-        {
-            return View();
-        }
 
-        // GET: GuestController/Details/5
-        public ActionResult Details(int id)
-        {
-            return View();
-        }
+        public GuestController(ApplicationDbContext context) : base(context) {}
+        //adding _GuestService to handle guest-related operations
 
-        // GET: GuestController/Create
-        public ActionResult Create()
-        {
-            return View();
-        }
 
-        // POST: GuestController/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Create(IFormCollection collection)
+        public IActionResult Edit(Guest input)
         {
-            try
+            if (!TryGetHotelId(out int hotelId))
+                return RedirectToAction("Login", "Account"); // your login action
+
+            var guest = _context.Guest.FirstOrDefault(
+                g => g.Guest_Id == input.Guest_Id && g.hotel_id == hotelId);
+
+            if (guest == null || !ModelState.IsValid)
             {
-                return RedirectToAction(nameof(Index));
+                TempData["Error"] = "Unable to update guest.";
+                return BackToGuests();
             }
-            catch
-            {
-                return View();
-            }
+
+            guest.first_name = input.first_name;
+            guest.last_name = input.last_name;
+            guest.email = input.email;
+            guest.contact_number = input.contact_number;
+            guest.address = input.address;
+            _context.SaveChanges();
+
+            TempData["Success"] = "Guest updated.";
+            return BackToGuests();
         }
 
-        // GET: GuestController/Edit/5
-        public ActionResult Edit(int id)
-        {
-            return View();
-        }
-
-        // POST: GuestController/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Edit(int id, IFormCollection collection)
+        public IActionResult Delete(int id)
         {
-            try
+            if (!TryGetHotelId(out int hotelId))
+                return RedirectToAction("Login", "Account");
+
+            var guest = _context.Guest.FirstOrDefault(
+                g => g.Guest_Id == id && g.hotel_id == hotelId);
+
+            if (guest == null)
             {
-                return RedirectToAction(nameof(Index));
+                TempData["Error"] = "Guest not found.";
+                return BackToGuests();
             }
-            catch
+
+            // Match this to your Reservation model's guest property
+            if (_context.Reservation.Any(r => r.guest_id == id))
             {
-                return View();
+                TempData["Error"] = "Guests with reservations can't be deleted.";
+                return BackToGuests();
             }
+
+            var preferences = _context.GuestPreference.Where(p => p.guest_id == id);
+            _context.GuestPreference.RemoveRange(preferences);
+            _context.Guest.Remove(guest);
+            _context.SaveChanges();
+
+            TempData["Success"] = "Guest deleted.";
+            return BackToGuests();
         }
 
-        // GET: GuestController/Delete/5
-        public ActionResult Delete(int id)
+        private bool TryGetHotelId(out int hotelId) //transfer in service
         {
-            return View();
+            var role = HttpContext.Session.GetString("Role");
+            bool parsed = int.TryParse(HttpContext.Session.GetString("HotelId"), out hotelId);
+
+            return parsed && hotelId > 0 &&
+                   (role == "Hotel Manager" || role == "Hotel Staff");
         }
 
-        // POST: GuestController/Delete/5
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public ActionResult Delete(int id, IFormCollection collection)
+        private IActionResult BackToGuests() // Guest List will still be created
         {
-            try
-            {
-                return RedirectToAction(nameof(Index));
-            }
-            catch
-            {
-                return View();
-            }
+            return RedirectToAction("Guests", "HotelManager");
         }
     }
 }

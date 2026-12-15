@@ -3,7 +3,7 @@
     public class Guest
     {
 
-        public required int Guest_Id { get; set; }
+        public int Guest_Id { get; set; }
 
         public required int hotel_id { get; set; }
 
@@ -13,7 +13,7 @@
 
         public required string email { get; set; }
 
-        public required int contact_number { get; set; }
+        public required string contact_number { get; set; }
 
         public required string address { get; set; }
 

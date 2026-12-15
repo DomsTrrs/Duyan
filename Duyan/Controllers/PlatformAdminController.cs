@@ -7,14 +7,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Duyan.Controllers
 {
-    public class PlatformAdminController : Controller
+    public class PlatformAdminController : BaseController
     {
-        private readonly ApplicationDbContext _context;
-
-        public PlatformAdminController(ApplicationDbContext context)
-        {
-            _context = context;
-        }
+       
+        public PlatformAdminController(ApplicationDbContext context) : base(context) { }
 
         // Fills the Hotel dropdown of the Register Hotel Manager modal.
         // Call this in EVERY action whose page includes that modal.

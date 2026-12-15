@@ -1,0 +1,112 @@
+﻿.fd-modal .modal-content {
+    border-radius: 18px;
+    overflow: hidden;
+    color: #10302c;
+}
+
+.fd-modal .modal-header {
+    padding: 18px 28px;
+    border: 0;
+}
+
+.fd-in .modal-header {
+    background: #1f6f68;
+}
+
+.fd-out .modal-header {
+    background: #4a5aa8;
+}
+
+.fd-modal .modal-title {
+    color: #fff !important;
+    font-weight: 700;
+}
+
+.fd-modal .modal-body {
+    padding: 24px 28px;
+}
+
+.fd-modal .fd-table {
+    border: 1px solid #000;
+    margin: 0;
+}
+
+    .fd-modal .fd-table th {
+        background: #eef3f3;
+        padding: 12px;
+    }
+
+    .fd-modal .fd-table td {
+        padding: 12px;
+        border: 0;
+    }
+
+    .fd-modal .fd-table tr.fd-off td {
+        background: #f1f1f1;
+    }
+
+.fd-radio {
+    position: absolute;
+    opacity: 0;
+}
+
+.fd-room {
+    display: inline-block;
+    min-width: 62px;
+    padding: 10px;
+    text-align: center;
+    font-weight: 700;
+    background: #fff;
+    border: 1px solid #1f6f68;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.fd-out .fd-room {
+    border-color: #4a5aa8;
+}
+
+.fd-radio:focus-visible + .fd-room {
+    outline: 3px solid #f2a93b;
+}
+
+.fd-radio:disabled + .fd-room {
+    cursor: not-allowed;
+    opacity: .6;
+}
+
+.fd-in .fd-table tr:has(.fd-radio:checked) td {
+    background: #cfeee9;
+}
+
+.fd-out .fd-table tr:has(.fd-radio:checked) td {
+    background: #dfe3f5;
+}
+
+.fd-modal .fd-submit {
+    width: 100%;
+    padding: 14px;
+    margin-top: 16px;
+    border: 0;
+    border-radius: 10px;
+    color: #fff;
+    font-weight: 700;
+}
+
+.fd-in .fd-submit {
+    background: #1f6f68;
+}
+
+.fd-out .fd-submit {
+    background: #4a5aa8;
+}
+
+.fd-detail {
+    display: none;
+}
+
+.fd-note {
+    background: #fdecd8;
+    border-radius: 8px;
+    padding: 10px 12px;
+}

@@ -14,22 +14,17 @@ namespace Duyan.Models
         [StringLength(20)]
         public required string room_number { get; set; }
 
-        // The connection to the room type
         public int room_type_id { get; set; }
 
         [ForeignKey(nameof(room_type_id))]
         public RoomType? RoomType { get; set; }
 
-        public string status { get; set; } = RoomStatus.Ready;
-    }
+        // Room Status FK
+        public int room_status_id { get; set; }
 
-    public static class RoomStatus
-    {
-        public const string Ready = "Ready";
-        public const string Occupied = "Occupied";
-        public const string Cleaning = "Cleaning";
-        public const string UnderMaintenance = "Under Maintenance";
+        [ForeignKey(nameof(room_status_id))]
+        public RoomStatus? RoomStatus { get; set; }
 
-        public static readonly string[] All = { Ready, Occupied, Cleaning, UnderMaintenance };
+        public ICollection<Reservation> Reservations { get; set; } = new List<Reservation>();
     }
 }

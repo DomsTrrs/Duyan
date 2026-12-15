@@ -1,0 +1,185 @@
+﻿@model Duyan.Models.ViewModels.StaffDashboardViewModel
+@using Duyan.Models
+
+@{
+    ViewData["Title"] = "Dashboard";
+    Layout = "_Layout";
+
+    var total = Model.Rooms.Count;
+    var occupied = Model.Rooms.Count(r => r.room_status_id == RoomStatusIds.Occupied);
+    var pct = total > 0 ? (int)Math.Round(occupied * 100.0 / total) : 0;
+    var ready = Model.Rooms.Where(r => r.room_status_id == RoomStatusIds.Ready).ToList();
+    var stats = new[] {
+        ("bi-building", "Occupancy Rate", pct + "%", $"{occupied} / {total} Rooms"),
+        ("bi-calendar-check", "Today's Arrivals", Model.ArrivalsToday.ToString(), ""),
+        ("bi-box-arrow-right", "Today's Departures", Model.DeparturesToday.ToString(), ""),
+        ("bi-x-circle", "Cancellations Today", Model.CancellationsToday.ToString(), "")
+    };
+    var tabs = new[] {
+        (Id: "arrivals", Title: "Arrivals", DateHead: "Arrival date check in", Items: Model.Arrivals),
+        (Id: "departures", Title: "Departures", DateHead: "Check-out date", Items: Model.Departures)
+    };
+}
+
+<link rel="stylesheet" href="~/css/Pages.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/hotelmanager-dashboard.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/frontdesk-modal.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/hotelstaff-dashboard.css" asp-append-version="true" />
+
+<div class="duyan-panel rm-fixed">
+    <div class="hd">
+        <div class="hd-header">
+            <div>
+                <h1 class="page-title mb-1">Welcome, Front Desk Staff!</h1>
+                <p class="hd-sub">Here's what's happening at the hotel today.</p>
+            </div>
+            <div class="hd-date"><i class="bi bi-calendar3"></i> @DateTime.Now.ToString("MMM d, yyyy")</div>
+        </div>
+
+        <div class="hd-stats">
+            @foreach (var (icon, label, value, meta) in stats)
+            {
+                <div class="card hd-stat">
+                    <span class="stat-icon"><i class="bi @icon"></i></span>
+                    <div class="hd-stat-body">
+                        <div class="hd-label">@label</div>
+                        <div class="stat-value">@value</div>
+                        <div class="hd-meta">@meta</div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="hd-row hd-row--even">
+            <div class="card">
+                <div class="card-header hd-card-head">
+                    <h5><i class="bi bi-clipboard-check"></i> Arrivals &amp; Departures</h5>
+                    <a asp-action="ReservationManagement" class="hd-link">View All</a>
+                </div>
+                <ul class="nav nav-tabs nav-fill">
+                    @foreach (var t in tabs)
+                    {
+                        <li class="nav-item">
+                            <button type="button" class="nav-link @(t.Id == "arrivals" ? "active" : "")" data-bs-toggle="tab" data-bs-target="#@(t.Id)-pane">
+                                @t.Title <span class="badge text-bg-secondary">@t.Items.Count</span>
+                            </button>
+                        </li>
+                    }
+                </ul>
+                <div class="tab-content">
+                    @foreach (var t in tabs)
+                    {
+                        <div class="tab-pane @(t.Id == "arrivals" ? "show active" : "")" id="@(t.Id)-pane">
+                            <div class="hd-table-scroll hs-scroll">
+                                <table class="table hd-table align-middle mb-0">
+                                    <thead>
+                                        <tr><th>@t.DateHead</th><th>Guest Name</th><th>Room #</th><th>Status</th><th class="text-end">Action</th></tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var r in t.Items)
+                                        {
+                                            <tr>
+                                                <td>@((t.Id == "arrivals" ? r.check_in_date : r.check_out_date).ToString("MMM d, yyyy"))</td>
+                                                <td>@r.Guest?.first_name @r.Guest?.last_name</td>
+                                                <td>@r.Room?.room_number</td>
+                                                <td><span class="badge @(t.Id == "arrivals" ? "text-bg-primary" : "text-bg-secondary")">@r.ReservationStatus.status_name</span></td>
+                                                <td class="text-end">
+                                                    <button type="button" class="hd-view border-0" data-bs-toggle="modal" data-bs-target="#ViewGuest-@r.reservation_id">View</button>
+                                                </td>
+                                            </tr>
+                                        }
+                                        @if (!t.Items.Any())
+                                        {
+                                            <tr><td colspan="5" class="text-center text-muted">No @t.Title.ToLower() yet.</td></tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header hd-card-head">
+                    <h5><i class="bi bi-door-open"></i> Quick Check-In / Check-Out</h5>
+                </div>
+                <div class="card-body">
+                    <div class="hd-quick-grid">
+                        <a href="#" class="hd-quick hd-quick--in" data-bs-toggle="modal" data-bs-target="#CheckInModal">
+                            <i class="bi bi-person-plus"></i><strong>Quick<br>Check-In</strong>
+                            <span>Confirm today's arrivals</span><em class="hd-go"><i class="bi bi-chevron-right"></i></em>
+                        </a>
+                        <a href="#" class="hd-quick hd-quick--out" data-bs-toggle="modal" data-bs-target="#CheckOutModal">
+                            <i class="bi bi-box-arrow-right"></i><strong>Quick<br>Check-Out</strong>
+                            <span>Process Payment</span><em class="hd-go"><i class="bi bi-chevron-right"></i></em>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="hd-row hd-row--even">
+            <div class="card">
+                <div class="card-header hd-card-head">
+                    <h5><i class="bi bi-person-walking"></i> Walk-In Availability</h5>
+                    <a asp-action="RoomManagement" class="hd-link">View Rooms</a>
+                </div>
+                <div class="card-body">
+                    <div class="hd-walkin">
+                        <span class="hd-check @(ready.Any() ? "" : "hd-check--none")"><i class="bi @(ready.Any() ? "bi-check-lg" : "bi-dash-lg")"></i></span>
+                        <div>
+                            <div class="hd-walkin-count"><strong>@ready.Count</strong> Room@(ready.Count == 1 ? "" : "s") Available</div>
+                            <div class="hd-sub-dark">Ready for walk-in guests</div>
+                        </div>
+                    </div>
+                    <div class="hd-types">
+                        @foreach (var g in ready.GroupBy(r => r.RoomType?.type_name ?? "Other"))
+                        {
+                            <div class="hd-type"><i class="bi bi-door-closed"></i><strong>@g.Key</strong><span>(@g.Count())</span></div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header hd-card-head">
+                    <h5><i class="bi bi-door-closed"></i> Rooms <span class="badge text-bg-secondary">@total</span></h5>
+                    <div class="hd-search">
+                        <i class="bi bi-search"></i>
+                        <input type="text" id="roomSearch" class="form-control" placeholder="Search rooms..." />
+                    </div>
+                </div>
+                <div class="hd-table-scroll hs-scroll">
+                    <table class="table hd-table align-middle mb-0">
+                        <thead><tr><th>Room #</th><th>Room Type</th><th>Status</th><th>Max Guests</th><th class="text-end">Actions</th></tr></thead>
+                        <tbody>
+                            @foreach (var r in Model.Rooms)
+                            {
+                                <tr class="hs-room-row">
+                                    <td class="fw-semibold">@r.room_number</td>
+                                    <td>@r.RoomType?.type_name</td>
+                                    <td><span class="badge hs-status-@r.room_status_id">@r.RoomStatus?.status_name</span></td>
+                                    <td>@r.RoomType?.max_occupancy</td>
+                                    <td class="text-end"><a asp-action="RoomManagement" class="hd-view">View</a></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<partial name="_ViewGuestModal" model="Model.Arrivals.Concat(Model.Departures)" />
+<partial name="_CheckInModal" model="Model.CheckIn" />
+<partial name="_CheckOutModal" model="Model.CheckOut" />
+
+<script>
+    document.getElementById('roomSearch').addEventListener('input', function () {
+        const q = this.value.trim().toLowerCase();
+        document.querySelectorAll('.hs-room-row').forEach(row =>
+            row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none');
+    });
+</script>

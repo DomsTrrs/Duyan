@@ -1,9 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
-namespace Duyan.Views.Hotel_Admin
+namespace Duyan.Views.HotelManager
 {
-    public class Hotel_AdminModel : PageModel
+    public class IndexModel : PageModel
     {
         public void OnGet()
         {
