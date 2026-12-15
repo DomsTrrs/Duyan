@@ -81,11 +81,13 @@
             form.reset();
             showHotelTypes();
             var n = el('bookingMsg');
-            n.classList.remove('status-note--err');
-            n.classList.add('status-note--ok');
-            note('bookingMsg', msg || 'Reservation placed');
-            clearTimeout(noteTimer);
-            noteTimer = setTimeout(function () { note('bookingMsg', ''); }, 2000);
+            if (n) {
+                n.classList.remove('status-note--err');
+                n.classList.add('status-note--ok');
+                note('bookingMsg', msg || 'Reservation placed');
+                clearTimeout(noteTimer);
+                noteTimer = setTimeout(function () { note('bookingMsg', ''); }, 2000);
+            }
             flash('login-card--success', 2000);
             go('teaser');
         },
@@ -139,6 +141,13 @@
             })
             .catch(function () { login.submit(); }); // fall back to a normal post
     });
+
+    // ---------- scroll hint: hides once the page is scrolled ----------
+    function onScroll() {
+        body.classList.toggle('is-scrolled', window.scrollY > 40);
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
 
     // ---------- start ----------
     if (card.classList.contains('login-card--error')) {

@@ -1,6 +1,7 @@
 ﻿/* One large card. A solid white slab carries the forms; the rest of the card is glass and holds "Duyan".
    The slab slides left <-> right for staff login and sweeps across the whole card for the reservation form.
-   Only the card animates: text appears normally. */
+   Only the card animates: text appears normally.
+   Below the card, a compact centered footer ("About us") shares the same background. */
 :root {
     --ink: #f4f7fa;
     --ink-soft: rgba(244, 247, 250, .72);
@@ -14,9 +15,14 @@ html, body {
     height: 100%;
 }
 
+html {
+    scroll-behavior: smooth;
+}
+
 body {
     margin: 0;
-    overflow: hidden; /* single screen: never scrolls on desktop */
+    overflow-x: hidden;
+    overflow-y: auto; /* first screen is the login card; scroll down for the footer */
     font-family: "Manrope", system-ui, sans-serif;
     color: var(--ink);
     background: rgb(var(--night));
@@ -39,6 +45,7 @@ body {
 
 /* ---------- The one card (glass) ---------- */
 .stage {
+    position: relative; /* anchors the scroll hint */
     height: 100dvh;
     display: grid;
     place-items: center;
@@ -500,12 +507,190 @@ body[data-state="form"] .side--hero {
     }
 }
 
-/* ---------- Phones: hero on top, white form area below, no slab ---------- */
-@media (max-width: 768px) {
-    body {
-        overflow-y: auto;
+/* =========================================================
+   About us: full-width footer, content compact in the center
+   ========================================================= */
+
+/* ---------- Scroll hint ---------- */
+.scroll-hint {
+    position: absolute;
+    bottom: .6rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .15rem;
+    color: var(--ink-soft);
+    font-size: .72rem;
+    font-weight: 600;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: opacity .4s, color .3s;
+}
+
+    .scroll-hint:hover {
+        color: var(--ink);
     }
 
+    .scroll-hint svg {
+        animation: hint-bob 1.8s ease-in-out infinite;
+    }
+
+body.is-scrolled .scroll-hint {
+    opacity: 0;
+    pointer-events: none;
+}
+
+@keyframes hint-bob {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(5px);
+    }
+}
+
+/* ---------- Footer ---------- */
+.about {
+    position: relative;
+    width: 100%;
+    padding: 2rem 1.5rem 1rem;
+    background: rgba(var(--night), .78);
+    border-top: 1px solid rgba(255, 255, 255, .16);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+}
+
+/* Columns sit together in the middle, with comfortable space between them */
+.about-inner {
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 340px) minmax(0, 380px) auto;
+    gap: 1.75rem 4rem;
+    justify-content: center;
+}
+
+.eyebrow,
+.col-title {
+    display: block;
+    margin: 0 0 .6rem;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .32em;
+    text-transform: uppercase;
+    color: var(--sea);
+}
+
+.about-title {
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-weight: 600;
+    font-size: 2.4rem;
+    letter-spacing: .02em;
+    line-height: 1;
+    margin: 0 0 .35rem;
+}
+
+.about-tagline {
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-style: italic;
+    font-size: 1.1rem;
+    color: var(--ink-soft);
+    margin: 0 0 .7rem;
+}
+
+.about-text {
+    margin: 0;
+    max-width: 46ch;
+    font-size: .85rem;
+    line-height: 1.6;
+    color: var(--ink-soft);
+}
+
+/* What each hotel can manage: small tags */
+.about-tags {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+}
+
+    .about-tags li {
+        padding: .3rem .75rem;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, .18);
+        background: rgba(255, 255, 255, .06);
+        font-size: .78rem;
+        font-weight: 600;
+        line-height: 1.3;
+    }
+
+    .about-tags .tag--accent {
+        border-color: rgba(95, 196, 184, .55);
+        background: rgba(95, 196, 184, .14);
+        color: var(--sea);
+    }
+
+/* Authors */
+.authors-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+}
+
+.author {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    font-size: .85rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.avatar {
+    flex: none;
+    width: 1.9rem;
+    height: 1.9rem;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 1px solid rgba(95, 196, 184, .7);
+    background: rgba(95, 196, 184, .14);
+    font-size: .65rem;
+    font-weight: 800;
+    letter-spacing: .05em;
+    color: var(--sea);
+}
+
+/* Bottom bar: same centered width as the columns above */
+.about-bottom {
+    width: min(1000px, 100%);
+    margin: 1.5rem auto 0;
+    padding-top: .9rem;
+    border-top: 1px solid rgba(255, 255, 255, .14);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    font-size: .8rem;
+    color: var(--ink-soft);
+}
+
+    .about-bottom .link-btn {
+        font-size: .8rem;
+    }
+
+/* ---------- Phones: hero on top, white form area below, no slab ---------- */
+@media (max-width: 768px) {
     .stage {
         height: auto;
         min-height: 100dvh;
@@ -564,15 +749,45 @@ body[data-state="form"] .side--hero {
         max-width: none;
         margin-top: .75rem;
     }
+
+    .scroll-hint {
+        display: none;
+    }
+}
+
+@media (max-width: 1100px) {
+    .about-inner {
+        grid-template-columns: minmax(0, 300px) minmax(0, 340px) auto;
+        gap: 1.5rem 2.5rem;
+    }
+}
+
+@media (max-width: 992px) {
+    .about-inner {
+        width: 100%;
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+        justify-content: stretch;
+    }
 }
 
 @media (max-width: 480px) {
     .row-2 {
         grid-template-columns: 1fr;
     }
+
+    .about-bottom {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: .5rem;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
     .bg, .bg-shade, .white-slab, .side--hero, .pane, .login-card {
         transition-duration: .01ms !important;
         transition-delay: 0s !important;
@@ -580,5 +795,9 @@ body[data-state="form"] .side--hero {
 
     .login-card--error {
         animation: card-error-blink .6s ease-in-out 2; /* colour only, no shake */
+    }
+
+    .scroll-hint svg {
+        animation: none;
     }
 }

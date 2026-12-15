@@ -20,7 +20,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
 
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/login.css" asp-append-version="true" />
@@ -176,7 +176,58 @@
                 </div>
             </section>
         </div>
+
+        <a href="#about" class="scroll-hint" aria-label="Scroll down to learn about Duyan">
+            <span>About Duyan</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+        </a>
     </main>
+
+    <!-- About us: footer-sized -->
+    <footer id="about" class="about" aria-labelledby="aboutTitle">
+        <div class="about-inner">
+
+            <div class="about-brand">
+                <span class="eyebrow">About us</span>
+                <h2 id="aboutTitle" class="about-title">Duyan</h2>
+                <p class="about-tagline">Multi-Hotel Reservation and Management System</p>
+                <p class="about-text">
+                    A web-based platform that lets multiple independent hotels run their daily operations
+                    in one shared system, while each hotel's data stays separate from the others.
+                </p>
+            </div>
+
+            <div class="about-col">
+                <h3 class="col-title">Each hotel manages</h3>
+                <ul class="about-tags">
+                    <li>Hotel Information</li>
+                    <li>Staff</li>
+                    <li>Rooms</li>
+                    <li>Guests</li>
+                    <li>Reservations</li>
+                    <li>Check-ins &amp; Check-outs</li>
+                    <li>Payment Records</li>
+                    <li class="tag--accent">Data kept separate for every hotel</li>
+                </ul>
+            </div>
+
+            <div class="about-col">
+                <h3 class="col-title">Authors</h3>
+                <ul class="authors-list">
+                    <li class="author"><span class="avatar">DT</span><span>Dominic Harvey Torres</span></li>
+                    <li class="author"><span class="avatar">DM</span><span>Dean Mejala</span></li>
+                    <li class="author"><span class="avatar">JP</span><span>Jericho Gabriel Pernes</span></li>
+                    <li class="author"><span class="avatar">HJ</span><span>Harold Jarap</span></li>
+                    <li class="author"><span class="avatar">AC</span><span>Albert Cortes</span></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="about-bottom">
+            <span>&copy; @DateTime.Today.Year Duyan</span>
+            <a href="#authCard" class="link-btn">&uarr; Back to booking</a>
+        </div>
+    </footer>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
