@@ -140,6 +140,30 @@
             .catch(function () { login.submit(); }); // fall back to a normal post
     });
 
+    // ---------- about section: scroll hint + scroll reveal ----------
+    document.documentElement.classList.add('js'); // reveal styles only apply when JS runs
+
+    function onScroll() {
+        body.classList.toggle('is-scrolled', window.scrollY > 40);
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    var reveals = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
+    if (!('IntersectionObserver' in window) || reduceMotion) {
+        reveals.forEach(function (n) { n.classList.add('is-visible'); });
+    } else {
+        var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    io.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
+        reveals.forEach(function (n) { io.observe(n); });
+    }
+
     // ---------- start ----------
     if (card.classList.contains('login-card--error')) {
         setTimeout(function () { card.classList.remove('login-card--error'); }, 1500);

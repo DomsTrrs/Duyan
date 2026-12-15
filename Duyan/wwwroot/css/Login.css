@@ -1,6 +1,7 @@
 ﻿/* One large card. A solid white slab carries the forms; the rest of the card is glass and holds "Duyan".
    The slab slides left <-> right for staff login and sweeps across the whole card for the reservation form.
-   Only the card animates: text appears normally. */
+   Only the card animates: text appears normally.
+   Below the card, a scroll-down "About us" card shares the same background. */
 :root {
     --ink: #f4f7fa;
     --ink-soft: rgba(244, 247, 250, .72);
@@ -14,9 +15,14 @@ html, body {
     height: 100%;
 }
 
+html {
+    scroll-behavior: smooth;
+}
+
 body {
     margin: 0;
-    overflow: hidden; /* single screen: never scrolls on desktop */
+    overflow-x: hidden;
+    overflow-y: auto; /* first screen is the login card; scroll down for About us */
     font-family: "Manrope", system-ui, sans-serif;
     color: var(--ink);
     background: rgb(var(--night));
@@ -39,6 +45,7 @@ body {
 
 /* ---------- The one card (glass) ---------- */
 .stage {
+    position: relative; /* anchors the scroll hint */
     height: 100dvh;
     display: grid;
     place-items: center;
@@ -500,12 +507,251 @@ body[data-state="form"] .side--hero {
     }
 }
 
-/* ---------- Phones: hero on top, white form area below, no slab ---------- */
-@media (max-width: 768px) {
-    body {
-        overflow-y: auto;
+/* =========================================================
+   About us: scroll-down section
+   ========================================================= */
+
+/* ---------- Scroll hint ---------- */
+.scroll-hint {
+    position: absolute;
+    bottom: .6rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .15rem;
+    color: var(--ink-soft);
+    font-size: .72rem;
+    font-weight: 600;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: opacity .4s, color .3s;
+}
+
+    .scroll-hint:hover {
+        color: var(--ink);
     }
 
+    .scroll-hint svg {
+        animation: hint-bob 1.8s ease-in-out infinite;
+    }
+
+body.is-scrolled .scroll-hint {
+    opacity: 0;
+    pointer-events: none;
+}
+
+@keyframes hint-bob {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(5px);
+    }
+}
+
+/* ---------- About section ---------- */
+.about {
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    padding: 4rem 1rem 5rem;
+}
+
+.about-card {
+    width: min(1100px, 100%);
+    padding: clamp(2rem, 5vw, 4.5rem);
+    border-radius: 1.25rem;
+    background: linear-gradient(rgba(8, 16, 28, .55), rgba(8, 16, 28, .55)), url('/images/duyan-bg.jpg') center / cover no-repeat;
+    border: 1px solid rgba(255, 255, 255, .22);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, .35);
+}
+
+/* Header */
+.about-head {
+    text-align: center;
+}
+
+.eyebrow {
+    display: inline-block;
+    font-size: .78rem;
+    font-weight: 700;
+    letter-spacing: .38em;
+    text-transform: uppercase;
+    color: var(--sea);
+}
+
+.about-title {
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-weight: 600;
+    font-size: clamp(3.2rem, 8vw, 6rem);
+    letter-spacing: .02em;
+    line-height: 1;
+    margin: .6rem 0 .5rem;
+    text-shadow: 0 4px 24px rgba(0, 0, 0, .35);
+}
+
+.about-tagline {
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-style: italic;
+    font-size: clamp(1.15rem, 2.2vw, 1.6rem);
+    color: var(--ink-soft);
+    margin: 0;
+}
+
+.about-rule {
+    width: 84px;
+    height: 1px;
+    margin: 2rem auto 0;
+    background: linear-gradient(90deg, transparent, var(--sea), transparent);
+    transform-origin: center;
+}
+
+/* Intro copy */
+.about-intro {
+    max-width: 62ch;
+    margin: 2.25rem auto 0;
+    text-align: center;
+    font-size: 1.05rem;
+    line-height: 1.8;
+    color: var(--ink);
+}
+
+    .about-intro p {
+        margin: 0 0 1.1rem;
+    }
+
+        .about-intro p:last-child {
+            margin-bottom: 0;
+        }
+
+/* What each hotel can manage */
+.about-grid {
+    list-style: none;
+    margin: 3rem 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+}
+
+.about-item {
+    padding: 1.4rem 1.25rem;
+    border-radius: .9rem;
+    border: 1px solid rgba(255, 255, 255, .16);
+    background: rgba(255, 255, 255, .06);
+    transition: transform .35s, border-color .35s, background .35s;
+}
+
+    .about-item:hover {
+        transform: translateY(-4px);
+        border-color: rgba(95, 196, 184, .6);
+        background: rgba(255, 255, 255, .1);
+    }
+
+    .about-item .num {
+        display: block;
+        margin-bottom: .75rem;
+        font-family: "Cormorant Garamond", Georgia, serif;
+        font-size: 1.6rem;
+        font-weight: 700;
+        color: var(--sea);
+        line-height: 1;
+    }
+
+    .about-item h3 {
+        margin: 0;
+        font-size: .98rem;
+        font-weight: 600;
+        line-height: 1.4;
+    }
+
+.about-item--accent {
+    background: rgba(95, 196, 184, .14);
+    border-color: rgba(95, 196, 184, .5);
+}
+
+/* Authors */
+.about-authors {
+    margin-top: 3.25rem;
+    padding-top: 2.25rem;
+    border-top: 1px solid rgba(255, 255, 255, .16);
+    text-align: center;
+}
+
+.authors-title {
+    margin: 0 0 1.5rem;
+    font-size: .78rem;
+    font-weight: 700;
+    letter-spacing: .38em;
+    text-transform: uppercase;
+    color: var(--sea);
+}
+
+.authors-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1.25rem 2.25rem;
+}
+
+.author {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    font-weight: 600;
+}
+
+.avatar {
+    width: 2.6rem;
+    height: 2.6rem;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 1px solid rgba(95, 196, 184, .7);
+    background: rgba(95, 196, 184, .14);
+    font-size: .8rem;
+    font-weight: 800;
+    letter-spacing: .05em;
+    color: var(--sea);
+}
+
+.about-foot {
+    margin-top: 2.5rem;
+    text-align: center;
+}
+
+/* ---------- Scroll reveal (only when JS is running) ---------- */
+.js .reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity .9s cubic-bezier(.22, 1, .36, 1) var(--d, 0s), transform .9s cubic-bezier(.22, 1, .36, 1) var(--d, 0s);
+}
+
+.js .about-rule.reveal {
+    transform: scaleX(0);
+}
+
+.js .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+}
+
+/* the hover lift must still win over the reveal transform */
+.js .about-item.reveal.is-visible:hover {
+    transform: translateY(-4px);
+}
+
+/* ---------- Phones: hero on top, white form area below, no slab ---------- */
+@media (max-width: 768px) {
     .stage {
         height: auto;
         min-height: 100dvh;
@@ -564,15 +810,44 @@ body[data-state="form"] .side--hero {
         max-width: none;
         margin-top: .75rem;
     }
+
+    /* about section on phones */
+    .scroll-hint {
+        display: none;
+    }
+
+    .about {
+        padding: 1rem 1rem 3rem;
+    }
+}
+
+@media (max-width: 992px) {
+    .about-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
 }
 
 @media (max-width: 480px) {
     .row-2 {
         grid-template-columns: 1fr;
     }
+
+    .about-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .authors-list {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: flex-start;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
     .bg, .bg-shade, .white-slab, .side--hero, .pane, .login-card {
         transition-duration: .01ms !important;
         transition-delay: 0s !important;
@@ -580,5 +855,15 @@ body[data-state="form"] .side--hero {
 
     .login-card--error {
         animation: card-error-blink .6s ease-in-out 2; /* colour only, no shake */
+    }
+
+    .js .reveal {
+        transition-duration: .01ms !important;
+        transition-delay: 0s !important;
+        transform: none;
+    }
+
+    .scroll-hint svg {
+        animation: none;
     }
 }
