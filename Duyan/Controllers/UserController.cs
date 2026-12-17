@@ -54,7 +54,7 @@ namespace Duyan.Controllers
 
             return IsAdmin
                 ? RedirectToAction(adminAction, "PlatformAdmin", route)
-                : RedirectToAction("HotelManagerDashboard", "HotelManager", route); // change to your manager page
+                : RedirectToAction("Dashboard", "HotelManager", route); 
         }
 
         // Dropdown of ACTIVE hotels (placeholder -1 is hidden). A manager only gets their own.

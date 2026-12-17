@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 
+
 namespace Duyan.Controllers
 {
     public class HotelManagerController : BaseController
@@ -28,10 +29,12 @@ namespace Duyan.Controllers
             var userId = HttpContext.Session.GetInt32("UserId");
             if (userId == null) return null;
 
-            return await _context.User
+            var hotelId = await _context.User
                 .Where(u => u.User_id == userId.Value)
-                .Select(u => u.Hotel_id)
+                .Select(u => (int?)u.Hotel_id)
                 .FirstOrDefaultAsync();
+
+            return hotelId is > 0 ? hotelId : null;
         }
 
         // GET: HotelManager/Dashboard
@@ -162,6 +165,7 @@ namespace Duyan.Controllers
         // GET: HotelManager/RoomManagement
         public async Task<IActionResult> RoomManagement()
         {
+
             if (!IsManager())
                 return RedirectToAction("Login", "Account");
 
@@ -178,8 +182,14 @@ namespace Duyan.Controllers
             var payments = _context.Payment.Where(p =>
                 p.Reservation!.Room!.hotel_id == hid && p.payment_status_id == PaymentStatusIds.Paid);
 
+            var hotel = await _context.Hotel.FirstOrDefaultAsync(h => h.Hotel_id == hid);
+            if (hotel == null)
+                return NotFound();
+
             var model = new HotelManagerDashboardViewModel
             {
+                Hotel = hotel,
+
                 RoomTypes = await _context.RoomType
                     .Where(t => t.hotel_id == hid)
                     .OrderBy(t => t.type_name)
@@ -228,6 +238,12 @@ namespace Duyan.Controllers
             }).ToList();
 
             model.RevenueToday = model.WeekRevenue[mondayOffset].Amount;
+
+            ViewBag.Managers = await _context.User
+            .Include(u => u.Hotel)
+            .Where(u => u.role == "Hotel Manager")
+            .OrderBy(u => u.Last_name)
+            .ToListAsync();
 
             return View(model);
         }
