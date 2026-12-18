@@ -63,9 +63,9 @@ namespace Duyan.Controllers
                 email = model.Hotel_Email,
                 Check_in_time = model.Check_in_time,
                 Check_out_time = model.Check_out_time,
-                Policies = model.Policies,
-                Amenities = model.Amenities,
-                User_id = null,   // placeholder until a manager is assigned
+                Policies = model.Policies ?? string.Empty,
+                Amenities = model.Amenities ?? string.Empty,
+                User_id = -1,     // platform placeholder until a manager is assigned
                 Status = HotelStatus.Active,
                 created_at = DateTime.UtcNow
             };
@@ -168,8 +168,8 @@ namespace Duyan.Controllers
             dbHotel.email = hotel.Hotel_Email;
             dbHotel.Check_in_time = hotel.Check_in_time;
             dbHotel.Check_out_time = hotel.Check_out_time;
-            dbHotel.Policies = hotel.Policies;
-            dbHotel.Amenities = hotel.Amenities;
+            dbHotel.Policies = hotel.Policies ?? string.Empty;
+            dbHotel.Amenities = hotel.Amenities ?? string.Empty;
             dbHotel.User_id = hotel.User_id;
             dbHotel.Status = hotel.Status;
 

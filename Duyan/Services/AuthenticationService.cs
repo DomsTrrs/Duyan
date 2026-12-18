@@ -17,10 +17,15 @@ namespace Duyan.Services
 
         public async Task<User?> AuthenticateAsync(string username, string password)
         {
+            if (string.IsNullOrWhiteSpace(username) || string.IsNullOrEmpty(password))
+            {
+                return null;
+            }
+
             username = username.Trim().ToLower();
 
             var user = await _context.User
-                .FirstOrDefaultAsync(u => u.Username == username);
+                .FirstOrDefaultAsync(u => u.Username.ToLower() == username);
 
             if (user == null || !user.is_active)
             {
