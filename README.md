@@ -1,4 +1,4 @@
-# Duyan – AI-Powered Multi-Hotel Reservation and Management System
+# Duyan – AI-Powered Multi-Hotel Reservation and Management System (TO BE EDITED)
 
 **Duyan** is a web-based, AI-powered multi-hotel reservation and management system designed to help multiple independent hotels manage their daily operations through one shared platform.
 
