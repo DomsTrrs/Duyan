@@ -23,6 +23,7 @@ namespace Duyan.Services
 
             var reservation = await _context.Reservation
                 .Include(r => r.Room)
+                .Include(r => r.Guest)
                 .FirstOrDefaultAsync(r => r.reservation_id == vm.reservation_id
                                        && r.Room!.hotel_id == hotelId);
 
@@ -33,6 +34,7 @@ namespace Duyan.Services
             if (reservation.Room!.room_status_id != RoomStatusIds.Ready) return "The room is not ready yet.";
 
             reservation.actual_check_in = DateTime.Now;
+            reservation.Guest!.address = vm.address.Trim();
             reservation.reservation_status_id = ReservationStatusIds.CheckedIn;
             reservation.Room.room_status_id = RoomStatusIds.Occupied;
 

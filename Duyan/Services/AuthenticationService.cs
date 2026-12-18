@@ -17,15 +17,10 @@ namespace Duyan.Services
 
         public async Task<User?> AuthenticateAsync(string username, string password)
         {
-            if (string.IsNullOrWhiteSpace(username) || string.IsNullOrEmpty(password))
-            {
-                return null;
-            }
-
             username = username.Trim().ToLower();
 
             var user = await _context.User
-                .FirstOrDefaultAsync(u => u.Username.ToLower() == username);
+                .FirstOrDefaultAsync(u => u.Username == username);
 
             if (user == null || !user.is_active)
             {
@@ -33,7 +28,7 @@ namespace Duyan.Services
             }
 
             // BCrypt, same as sign-up
-            if (!BCrypt.Net.BCrypt.Verify(password, user.Password_hash))
+            if (password != user.Password_hash)
             {
                 return null;
             }

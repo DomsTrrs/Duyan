@@ -155,7 +155,7 @@ namespace Duyan.Controllers
 
             var accounts = await _context.User
                 .Include(u => u.Hotel)
-                .Where(u => u.role == "Hotel Staff" && u.Hotel_id == hid)
+                .Where(u => u.role_id == Roles.HotelStaffId && u.Hotel_id == hid)
                 .OrderBy(u => u.Last_name)
                 .ToListAsync();
 
@@ -241,7 +241,7 @@ namespace Duyan.Controllers
 
             ViewBag.Managers = await _context.User
             .Include(u => u.Hotel)
-            .Where(u => u.role == "Hotel Manager")
+            .Where(u => u.role_id == Roles.HotelManagerId)
             .OrderBy(u => u.Last_name)
             .ToListAsync();
 
@@ -262,7 +262,7 @@ namespace Duyan.Controllers
             var model = new ReservationManagementViewModel
             {
                 Reservation = await _context.Reservation
-                    .Include(r => r.Guest)
+                    .Include(r => r.Guest).ThenInclude(g => g!.GuestPreference)
                     .Include(r => r.Room).ThenInclude(rm => rm!.RoomType)
                     .Include(r => r.ReservationType)
                     .Include(r => r.ReservationStatus)

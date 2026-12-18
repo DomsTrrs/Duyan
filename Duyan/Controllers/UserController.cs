@@ -80,7 +80,7 @@ namespace Duyan.Controllers
             if (!IsAdmin)
             {
                 int hotelId = CurrentHotelId;
-                query = query.Where(u => u.Hotel_id == hotelId && u.role == HotelStaffRole);
+                query = query.Where(u => u.Hotel_id == hotelId && u.role_id == Roles.HotelStaffId);
             }
 
             return View(await query.ToListAsync());
@@ -99,6 +99,11 @@ namespace Duyan.Controllers
                 ModelState.Remove(nameof(model.Hotel_id));
                 ModelState.Remove(nameof(model.Role));
             }
+
+            var normalizedRole = Roles.Normalize(model.Role);
+            if (normalizedRole == null)
+                return BackToPage(error: "Please select a valid role.", adminAction: "HotelManagement");
+            model.Role = normalizedRole;
 
             if (!ModelState.IsValid)
             {
@@ -136,6 +141,7 @@ namespace Duyan.Controllers
                 Email = email,
                 Password_hash = BCrypt.Net.BCrypt.HashPassword(model.Password),
                 role = model.Role,
+                role_id = model.Role == PlatformAdminRole ? Roles.PlatformAdminId : model.Role == HotelManagerRole ? Roles.HotelManagerId : Roles.HotelStaffId,
                 is_active = true
             };
 
@@ -171,6 +177,11 @@ namespace Duyan.Controllers
                 ModelState.Remove(nameof(Models.User.role));
                 ModelState.Remove(nameof(Models.User.Hotel_id));
             }
+
+            var normalizedRole = Roles.Normalize(user.role);
+            if (normalizedRole == null)
+                return BackToPage(error: "Please select a valid role.", editId: user.User_id);
+            user.role = normalizedRole;
 
             await LoadActiveHotelsAsync(user.Hotel_id);
 
@@ -211,6 +222,7 @@ namespace Duyan.Controllers
             dbUser.Username = username;
             dbUser.Email = email;
             dbUser.role = user.role;
+            dbUser.role_id = user.role == PlatformAdminRole ? Roles.PlatformAdminId : user.role == HotelManagerRole ? Roles.HotelManagerId : Roles.HotelStaffId;
             dbUser.Hotel_id = user.role == PlatformAdminRole ? -1 : user.Hotel_id;
             dbUser.is_active = user.is_active;
 

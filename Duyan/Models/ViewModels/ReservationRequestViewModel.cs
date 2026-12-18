@@ -32,7 +32,10 @@ namespace Duyan.Models.ViewModels
         [Required]
         public string ContactNumber { get; set; } = string.Empty;
 
-        [Required]
-        public string Address { get; set; } = string.Empty;
+        [StringLength(1000)]
+        public string Preferences { get; set; } = string.Empty;
+
+        [StringLength(2000)]
+        public string SpecialRequests { get; set; } = string.Empty;
     }
 }

@@ -143,7 +143,7 @@ namespace Duyan.Controllers
                 bool managerOk = await _context.User.AnyAsync(u =>
                     u.User_id == hotel.User_id &&
                     u.is_active == true &&
-                    u.role == "Hotel Manager" &&
+                    u.role_id == Roles.HotelManagerId &&
                     u.Hotel_id == hotel.Hotel_id);
 
                 if (!managerOk)

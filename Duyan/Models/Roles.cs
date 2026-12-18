@@ -1,8 +1,12 @@
 ﻿namespace Duyan.Models
 {
-    // Canonical role labels stored on newly created accounts and in session.
+    // Canonical labels and keys for the Roles lookup table and session values.
     public static class Roles
     {
+        public const int PlatformAdminId = 1;
+        public const int HotelManagerId = 2;
+        public const int HotelStaffId = 3;
+
         public const string PlatformAdmin = "Platform Admin";
         public const string HotelManager = "Hotel Manager";
         public const string HotelStaff = "Hotel Staff";

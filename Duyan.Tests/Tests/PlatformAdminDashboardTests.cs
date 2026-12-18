@@ -10,7 +10,7 @@ namespace Duyan.Tests.Tests;
 public sealed class PlatformAdminDashboardTests : BaseTest
 {
     [Test, Order(1)]
-    public async Task TC_PA_01_ViewPlatformDashboard()
+  public async Task TC_PA_01_ViewPlatformDashboard()
     {
         await LoginAsAdminAsync();
         Assert.That(Page.Url, Does.Contain("/PlatformAdmin/Dashboard"));
