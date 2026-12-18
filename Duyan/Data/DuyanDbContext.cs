@@ -8,6 +8,7 @@ namespace Duyan.Data
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options) { }
 
         public DbSet<User> User { get; set; }
+        public DbSet<Role> Roles { get; set; }
         public DbSet<Hotel> Hotel { get; internal set; }
         public DbSet<RoomType> RoomType { get; set; }
         public DbSet<Room> Room { get; set; }
@@ -65,6 +66,21 @@ namespace Duyan.Data
 
             modelBuilder.Entity<Guest>()
                 .HasKey(g => g.Guest_Id);
+
+            modelBuilder.Entity<User>()
+                .HasOne(u => u.Role).WithMany(r => r.Users)
+                .HasForeignKey(u => u.role_id).OnDelete(DeleteBehavior.Restrict);
+            modelBuilder.Entity<Role>().HasIndex(r => r.role_name).IsUnique();
+            modelBuilder.Entity<Role>().HasData(
+                new Role { role_id = Duyan.Models.Roles.PlatformAdminId, role_name = Duyan.Models.Roles.PlatformAdmin },
+                new Role { role_id = Duyan.Models.Roles.HotelManagerId, role_name = Duyan.Models.Roles.HotelManager },
+                new Role { role_id = Duyan.Models.Roles.HotelStaffId, role_name = Duyan.Models.Roles.HotelStaff });
+
+            modelBuilder.Entity<GuestPreference>().HasKey(p => p.guest_id);
+            modelBuilder.Entity<GuestPreference>()
+                .HasOne(p => p.Guest).WithOne(g => g.GuestPreference)
+                .HasForeignKey<GuestPreference>(p => p.guest_id)
+                .OnDelete(DeleteBehavior.Cascade);
 
             modelBuilder.Entity<Reservation>()
                 .HasKey(r => r.reservation_id);

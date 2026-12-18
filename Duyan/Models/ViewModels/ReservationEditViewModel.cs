@@ -14,6 +14,5 @@ namespace Duyan.Models.ViewModels
         [Required] public string last_name { get; set; } = "";
         [Required, EmailAddress] public string email { get; set; } = "";
         [Required] public string contact_number { get; set; } = "";
-        [Required] public string address { get; set; } = "";
     }
 }

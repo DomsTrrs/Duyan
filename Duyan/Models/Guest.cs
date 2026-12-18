@@ -17,6 +17,9 @@
 
         public required string address { get; set; }
 
+
         public required DateTime created_at { get; set; }
+
+        public GuestPreference? GuestPreference { get; set; }
     }
 } 

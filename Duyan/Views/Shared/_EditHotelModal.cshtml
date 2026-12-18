@@ -75,7 +75,7 @@
                     <div class="col-md-6">
                         <label for="editHotelUserId-@id" class="form-label">Hotel manager</label>
                         <select id="editHotelUserId-@id" name="User_id" class="form-select">
-                            <option value="-1" selected="@(Model.User_id == -1)">No manager</option>
+                            <option value="-1" selected="@(Model.User_id == null || Model.User_id == -1)">No manager</option>
                             @foreach (var m in managers)
                             {
                                 <option value="@m.User_id" selected="@(Model.User_id == m.User_id)">

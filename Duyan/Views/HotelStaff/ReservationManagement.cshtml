@@ -107,6 +107,11 @@
                                             data-bs-toggle="modal" data-bs-target="#editReservationModal-@r.reservation_id">
                                         <i class="bi bi-pencil"></i>
                                     </button>
+                                    <button type="button" class="resv-btn" title="Guest preferences and special requests"
+                                            disabled="@(!editable)"
+                                            data-bs-toggle="modal" data-bs-target="#guestPreferences-@r.reservation_id">
+                                        <i class="bi bi-chat-square-text"></i>
+                                    </button>
                                     <button type="button" class="resv-btn resv-btn-danger" title="Cancel" disabled="@(!editable)"
                                             data-bs-toggle="modal" data-bs-target="#deleteReservationModal-@r.reservation_id">
                                         <i class="bi bi-trash"></i>
@@ -130,6 +135,7 @@
 
 <partial name="_EditReservationModal" model="Model" />
 <partial name="_DeleteReservationModal" model="Model" />
+<partial name="_GuestPreferencesModal" model="Model" />
 <partial name="_AddReservationModal" model="Model.RoomTypes" />
 
 @section Scripts {

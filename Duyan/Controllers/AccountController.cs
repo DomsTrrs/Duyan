@@ -54,7 +54,8 @@ namespace Duyan.Controllers
             }
 
             //role checker
-            if (user.role != "Platform Admin" && user.role != "Hotel Manager" && user.role != "Hotel Staff")
+            var role = Duyan.Models.Roles.Normalize(user.role);
+            if (role == null)
             {
                 ModelState.AddModelError(
                     string.Empty, "Your account role is not recognized."
@@ -67,11 +68,11 @@ namespace Duyan.Controllers
             // Store user information in Session.
             HttpContext.Session.SetInt32("UserId", user.User_id);
             HttpContext.Session.SetString("FullName", $"{user.First_name} {user.Last_name}");
-            HttpContext.Session.SetString("Role", user.role);
+            HttpContext.Session.SetString("Role", role);
             HttpContext.Session.SetString("HotelId",user.Hotel_id?.ToString() ?? string.Empty);
 
             // Redirect based on the user's role.
-            switch (user.role)
+            switch (role)
             {
                 case "Platform Admin":
                     return RedirectToAction("Dashboard", "PlatformAdmin");

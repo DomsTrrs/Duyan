@@ -19,10 +19,13 @@ namespace Duyan.Services
 
         public async Task<string?> CheckInAsync(int hotelId, CheckInViewModel vm)
         {
-            await using var tx = await _context.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+            await using var tx = _context.Database.CurrentTransaction == null
+                ? await _context.Database.BeginTransactionAsync(IsolationLevel.Serializable)
+                : null;
 
             var reservation = await _context.Reservation
                 .Include(r => r.Room)
+                .Include(r => r.Guest)
                 .FirstOrDefaultAsync(r => r.reservation_id == vm.reservation_id
                                        && r.Room!.hotel_id == hotelId);
 
@@ -33,13 +36,14 @@ namespace Duyan.Services
             if (reservation.Room!.room_status_id != RoomStatusIds.Ready) return "The room is not ready yet.";
 
             reservation.actual_check_in = DateTime.Now;
+            reservation.Guest!.address = vm.address.Trim();
             reservation.reservation_status_id = ReservationStatusIds.CheckedIn;
             reservation.Room.room_status_id = RoomStatusIds.Occupied;
 
             try
             {
                 await _context.SaveChangesAsync();
-                await tx.CommitAsync();
+                if (tx != null) await tx.CommitAsync();
                 return null;
             }
             catch (Exception ex) when (ex.GetBaseException() is MySqlConnector.MySqlException
@@ -53,7 +57,9 @@ namespace Duyan.Services
         {
             if (additionalCharges < 0) return "Additional charges cannot be negative.";
 
-            await using var tx = await _context.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+            await using var tx = _context.Database.CurrentTransaction == null
+                ? await _context.Database.BeginTransactionAsync(IsolationLevel.Serializable)
+                : null;
 
             var stay = await _context.Reservation
                 .FirstOrDefaultAsync(x => x.reservation_id == reservationId && x.reservation_status_id == ReservationStatusIds.CheckedIn);
@@ -80,7 +86,7 @@ namespace Duyan.Services
             room.room_status_id = RoomStatusIds.Cleaning;
 
             await _context.SaveChangesAsync();
-            await tx.CommitAsync();
+            if (tx != null) await tx.CommitAsync();
             return null;
         }
 
