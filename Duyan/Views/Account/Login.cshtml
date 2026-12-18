@@ -1,4 +1,4 @@
-﻿@using Duyan.Models.ViewModels
+﻿    @using Duyan.Models.ViewModels
 @model LoginViewModel
 
 @{
@@ -119,8 +119,10 @@
                             </div>
                         </div>
                         <div class="field stagger">
-                            <label for="Address" class="form-label">Address</label>
-                            <input id="Address" name="Address" type="text" class="form-control" autocomplete="street-address" required />
+                            <label for="Preferences" class="form-label">Guest preferences</label>
+                            <textarea id="Preferences" name="Preferences" class="form-control" rows="2" placeholder="Room, bedding, or accessibility preferences"></textarea>
+                            <label for="SpecialRequests" class="form-label mt-3">Special requests</label>
+                            <textarea id="SpecialRequests" name="SpecialRequests" class="form-control" rows="2" placeholder="Anything the hotel should prepare"></textarea>
                         </div>
 
                         <div id="formError" class="status-note status-note--err" role="alert"></div>

@@ -3,6 +3,7 @@ using Duyan.Models;
 using Duyan.Models.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Data;
 
 namespace Duyan.Controllers
 {
@@ -62,9 +63,9 @@ namespace Duyan.Controllers
                 email = model.Hotel_Email,
                 Check_in_time = model.Check_in_time,
                 Check_out_time = model.Check_out_time,
-                Policies = model.Policies,
-                Amenities = model.Amenities,
-                User_id = null,   // placeholder until a manager is assigned
+                Policies = model.Policies ?? string.Empty,
+                Amenities = model.Amenities ?? string.Empty,
+                User_id = null,   // no manager assigned yet
                 Status = HotelStatus.Active,
                 created_at = DateTime.UtcNow
             };
@@ -81,20 +82,23 @@ namespace Duyan.Controllers
         }
 
 
-        // GET: HotelController/Edit
-        [HttpGet]
-        public IActionResult Edit()
-        {
-            return RedirectToAction("_EditHotelModal", "PlatformAdmin");
-        }
-
         // POST: Hotel/Edit
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(EditHotelViewModel hotel)
         {
-            if (!IsPlatformAdmin())
+       
+
+            var role = HttpContext.Session.GetString("Role");
+            if ((role != "Platform Admin" && role != "Hotel Manager")
+                || (role == "Hotel Manager" && !int.TryParse(HttpContext.Session.GetString("HotelId"), out _)))
                 return RedirectToAction("Login", "Account");
+
+            var page = role == "Hotel Manager" ? "Hotel Manager" : "Platform Admin";
+
+            IActionResult Back() => role == "Platform Admin"
+            ? RedirectToAction("HotelManagement", "PlatformAdmin")
+            : RedirectToAction("RoomManagement", "HotelManager");
 
             // The form posts User_id only, not the whole User object,
             // so don't fail validation on it
@@ -103,7 +107,7 @@ namespace Duyan.Controllers
             if (!ModelState.IsValid || string.IsNullOrWhiteSpace(hotel.Hotel_name))
             {
                 TempData["Error"] = "Please fill in all required fields.";
-                return RedirectToAction("HotelManagement", "PlatformAdmin");
+                return Back();
             }
 
             // Only these statuses can be chosen in the Edit pop-up
@@ -117,7 +121,7 @@ namespace Duyan.Controllers
             if (!allowedStatuses.Contains(hotel.Status))
             {
                 TempData["Error"] = "Invalid hotel status.";
-                return RedirectToAction("HotelManagement", "PlatformAdmin");
+                return Back();
             }
 
             var hotel_name = hotel.Hotel_name.Trim();
@@ -130,7 +134,7 @@ namespace Duyan.Controllers
             if (nameTaken)
             {
                 TempData["Error"] = "Hotel name already exists.";
-                return RedirectToAction("HotelManagement", "PlatformAdmin");
+                return Back();
             }
 
             // -1 means "no manager yet"; otherwise it must be an ACTIVE Hotel Manager of THIS hotel
@@ -139,13 +143,13 @@ namespace Duyan.Controllers
                 bool managerOk = await _context.User.AnyAsync(u =>
                     u.User_id == hotel.User_id &&
                     u.is_active == true &&
-                    u.role == "Hotel Manager" &&
+                    u.role_id == Roles.HotelManagerId &&
                     u.Hotel_id == hotel.Hotel_id);
 
                 if (!managerOk)
                 {
                     TempData["Error"] = "Please select a valid, active manager for this hotel.";
-                    return RedirectToAction("HotelManagement", "PlatformAdmin");
+                    return Back();
                 }
             }
 
@@ -154,7 +158,7 @@ namespace Duyan.Controllers
             if (dbHotel == null)
             {
                 TempData["Error"] = "Hotel not found.";
-                return RedirectToAction("HotelManagement", "PlatformAdmin");
+                return Back();
             }
 
             dbHotel.Hotel_name = hotel_name;
@@ -164,9 +168,9 @@ namespace Duyan.Controllers
             dbHotel.email = hotel.Hotel_Email;
             dbHotel.Check_in_time = hotel.Check_in_time;
             dbHotel.Check_out_time = hotel.Check_out_time;
-            dbHotel.Policies = hotel.Policies;
-            dbHotel.Amenities = hotel.Amenities;
-            dbHotel.User_id = hotel.User_id;
+            dbHotel.Policies = hotel.Policies ?? string.Empty;
+            dbHotel.Amenities = hotel.Amenities ?? string.Empty;
+            dbHotel.User_id = hotel.User_id == -1 ? null : hotel.User_id;
             dbHotel.Status = hotel.Status;
 
             await _context.SaveChangesAsync();
@@ -176,7 +180,7 @@ namespace Duyan.Controllers
 
             TempData["Success"] = $"{dbHotel.Hotel_name} was updated.";
 
-            return RedirectToAction("HotelManagement", "PlatformAdmin");
+            return Back();
         }
 
         // POST: Hotel/Delete

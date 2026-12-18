@@ -48,12 +48,10 @@ namespace Duyan.Controllers
             var firstName = model.FirstName.Trim();
             var lastName = model.LastName.Trim();
             var contact = model.ContactNumber.Trim();
-            var address = model.Address.Trim();
-
-            var guest = await _context.Guest.FirstOrDefaultAsync(g =>
+            var guest = await _context.Guest.Include(g => g.GuestPreference).FirstOrDefaultAsync(g =>
                 g.hotel_id == model.HotelId && g.email == email
                 && g.first_name == firstName && g.last_name == lastName
-                && g.contact_number == contact && g.address == address);
+                && g.contact_number == contact);
 
             guest ??= new Guest
             {
@@ -62,9 +60,11 @@ namespace Duyan.Controllers
                 last_name = lastName,
                 email = email,
                 contact_number = contact,
-                address = address,
+                address = string.Empty,
                 created_at = DateTime.Now
             };
+
+            SetPreferences(guest, model);
 
             _context.Reservation.Add(new Reservation
             {
@@ -124,12 +124,10 @@ namespace Duyan.Controllers
             var firstName = model.FirstName.Trim();
             var lastName = model.LastName.Trim();
             var contact = model.ContactNumber.Trim();
-            var address = model.Address.Trim();
-
-            var guest = await _context.Guest.FirstOrDefaultAsync(g =>
+            var guest = await _context.Guest.Include(g => g.GuestPreference).FirstOrDefaultAsync(g =>
                 g.hotel_id == hotelId && g.email == email
                 && g.first_name == firstName && g.last_name == lastName
-                && g.contact_number == contact && g.address == address);
+                && g.contact_number == contact);
 
             guest ??= new Guest
             {
@@ -138,9 +136,11 @@ namespace Duyan.Controllers
                 last_name = lastName,
                 email = email,
                 contact_number = contact,
-                address = address,
+                address = string.Empty,
                 created_at = DateTime.Now
             };
+
+            SetPreferences(guest, model);
 
             _context.Reservation.Add(new Reservation
             {
@@ -157,6 +157,64 @@ namespace Duyan.Controllers
             await _context.SaveChangesAsync();
 
             TempData["Success"] = $"Walk-in reservation added. Room {room.room_number} assigned.";
+            return RedirectToAction("ReservationManagement", page);
+        }
+
+        private void SetPreferences(Guest guest, ReservationRequestViewModel model)
+        {
+            if (guest.GuestPreference == null)
+            {
+                guest.GuestPreference = new GuestPreference
+                {
+                    preference = model.Preferences?.Trim() ?? string.Empty,
+                    special_requests = model.SpecialRequests?.Trim() ?? string.Empty,
+                    created_at = DateTime.Now
+                };
+            }
+            else
+            {
+                guest.GuestPreference.preference = model.Preferences?.Trim() ?? string.Empty;
+                guest.GuestPreference.special_requests = model.SpecialRequests?.Trim() ?? string.Empty;
+            }
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateGuestPreferences(GuestPreferenceEditViewModel model)
+        {
+            var role = HttpContext.Session.GetString("Role");
+            if (!int.TryParse(HttpContext.Session.GetString("HotelId"), out var hotelId)
+                || (role != Roles.HotelManager && role != Roles.HotelStaff))
+                return RedirectToAction("Login", "Account");
+
+            var page = role == Roles.HotelStaff ? "HotelStaff" : "HotelManager";
+            if (!ModelState.IsValid)
+            {
+                TempData["Error"] = "Preferences or special requests exceed the allowed length.";
+                return RedirectToAction("ReservationManagement", page);
+            }
+            var canEditPreferences = await _context.Reservation.AnyAsync(r =>
+                r.reservation_id == model.reservation_id
+                && r.guest_id == model.guest_id
+                && r.reservation_status_id == ReservationStatusIds.Confirmed
+                && r.Guest!.hotel_id == hotelId);
+            if (!canEditPreferences)
+            {
+                TempData["Error"] = "Guest preferences are only available for confirmed reservations.";
+                return RedirectToAction("ReservationManagement", page);
+            }
+            var guest = await _context.Guest.Include(g => g.GuestPreference)
+                .FirstOrDefaultAsync(g => g.Guest_Id == model.guest_id && g.hotel_id == hotelId);
+            if (guest == null)
+            {
+                TempData["Error"] = "Guest not found.";
+                return RedirectToAction("ReservationManagement", page);
+            }
+
+            guest.GuestPreference ??= new GuestPreference { guest_id = guest.Guest_Id };
+            guest.GuestPreference.preference = model.preference.Trim();
+            guest.GuestPreference.special_requests = model.special_requests.Trim();
+            await _context.SaveChangesAsync();
+            TempData["Success"] = "Guest preferences and special requests updated.";
             return RedirectToAction("ReservationManagement", page);
         }
 
@@ -251,7 +309,6 @@ namespace Duyan.Controllers
             guest.last_name = model.last_name.Trim();
             guest.email = model.email.Trim();
             guest.contact_number = model.contact_number.Trim();
-            guest.address = model.address.Trim();
 
             await _context.SaveChangesAsync();
 

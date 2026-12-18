@@ -11,8 +11,7 @@
 <style>
     /* ---------- Dashboard Layout ---------- */
 
-    
-    /* ---------- Dashboard Layout ---------- */
+ 
 
     .duyan-panel {
         height: calc(100dvh - 100px);
@@ -354,6 +353,7 @@
     }
 </style>
 
+
 <div class="duyan-panel">
 
     @* Title + Register Hotel button *@
@@ -531,6 +531,6 @@
 
 @foreach (var h in Model.Hotels)
 {
-    <partial name="~/Views/PlatformAdmin/_EditHotelModal.cshtml" model="h" />
+    <partial name="_EditHotelModal" model="h" />
     <partial name="~/Views/PlatformAdmin/_DeleteHotelModal.cshtml" model="h" />
 }

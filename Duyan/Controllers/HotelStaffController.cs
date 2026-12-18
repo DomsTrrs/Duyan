@@ -38,7 +38,7 @@ namespace Duyan.Controllers
         }
 
         private IQueryable<Reservation> HotelReservations(int hid) => _context.Reservation
-            .Include(r => r.Guest)
+            .Include(r => r.Guest).ThenInclude(g => g!.GuestPreference)
             .Include(r => r.Room).ThenInclude(rm => rm!.RoomType)
             .Include(r => r.Room).ThenInclude(rm => rm!.RoomStatus)
             .Include(r => r.ReservationStatus)

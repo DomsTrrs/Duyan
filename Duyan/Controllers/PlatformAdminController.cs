@@ -30,7 +30,7 @@ namespace Duyan.Controllers
         {
             ViewBag.Managers = await _context.User
                 .Include(u => u.Hotel)
-                .Where(u => u.is_active == true && u.role == "Hotel Manager")
+                .Where(u => u.is_active == true && u.role_id == Roles.HotelManagerId)
                 .OrderBy(u => u.Username)
                 .ToListAsync();
         }
@@ -48,14 +48,14 @@ namespace Duyan.Controllers
                 SuspendedOrDeactivated = await _context.Hotel.CountAsync(h => h.Status == HotelStatus.Suspended ||
                 h.Status == HotelStatus.Deactivated),
 
-                HotelAdministrators = await _context.User.CountAsync(u => u.role == "Hotel Manager"),
+                HotelAdministrators = await _context.User.CountAsync(u => u.role_id == Roles.HotelManagerId),
 
-                HotelStaff = await _context.User.CountAsync(u => u.role == "Hotel Staff"),
+                HotelStaff = await _context.User.CountAsync(u => u.role_id == Roles.HotelStaffId),
 
                 Accounts = await _context.User
                     .Include(u => u.Hotel)
-                    .Where(u => u.role == "Hotel Manager" || u.role == "Hotel Staff")
-                    .OrderBy(u => u.role)
+                    .Where(u => u.role_id == Roles.HotelManagerId || u.role_id == Roles.HotelStaffId)
+                    .OrderBy(u => u.role_id)
                     .ThenBy(u => u.Last_name)
                     .ToListAsync(),
 
@@ -92,8 +92,8 @@ namespace Duyan.Controllers
                 RegisteredHotels = await _context.Hotel.Where(h => h.Hotel_id != -1).CountAsync(),
                 ActiveHotels = await _context.Hotel.Where(h => h.Hotel_id != -1).CountAsync(h => h.Status == HotelStatus.Active),
                 SuspendedOrDeactivated = await _context.Hotel.CountAsync(h => h.Status == HotelStatus.Suspended || h.Status == HotelStatus.Deactivated),
-                HotelAdministrators = await _context.User.CountAsync(u => u.role == "Hotel Manager"),
-                HotelStaff = await _context.User.CountAsync(u => u.role == "Hotel Staff"),
+                HotelAdministrators = await _context.User.CountAsync(u => u.role_id == Roles.HotelManagerId),
+                HotelStaff = await _context.User.CountAsync(u => u.role_id == Roles.HotelStaffId),
                 LatestHotels = await _context.Hotel
                     .Include(h => h.User)
                     .OrderByDescending(h => h.created_at)
@@ -112,8 +112,8 @@ namespace Duyan.Controllers
         {
             var accounts = await _context.User
                 .Include(u => u.Hotel)
-                .Where(u => u.role == "Hotel Manager" || u.role == "Hotel Staff")
-                .OrderBy(u => u.role)
+                .Where(u => u.role_id == Roles.HotelManagerId || u.role_id == Roles.HotelStaffId)
+                .OrderBy(u => u.role_id)
                 .ThenBy(u => u.Last_name)
                 .ToListAsync();
 

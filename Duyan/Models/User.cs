@@ -10,6 +10,10 @@ namespace Duyan.Models
 
         public int? Hotel_id { get; set; }
 
+        public int role_id { get; set; }
+        [ForeignKey(nameof(role_id))]
+        public Role? Role { get; set; }
+
         [ForeignKey("Hotel_id")]
         public Hotel? Hotel { get; set; }
 
@@ -23,7 +27,18 @@ namespace Duyan.Models
 
         public required string Password_hash { get; set; }
 
-        public required string role { get; set; }
+        [NotMapped]
+        public string role
+        {
+            get => role_id switch { Roles.PlatformAdminId => Roles.PlatformAdmin, Roles.HotelManagerId => Roles.HotelManager, Roles.HotelStaffId => Roles.HotelStaff, _ => string.Empty };
+            set => role_id = Roles.Normalize(value) switch
+            {
+                Roles.PlatformAdmin => Roles.PlatformAdminId,
+                Roles.HotelManager => Roles.HotelManagerId,
+                Roles.HotelStaff => Roles.HotelStaffId,
+                _ => 0
+            };
+        }
 
         public bool is_active { get; set; } = true;
 
