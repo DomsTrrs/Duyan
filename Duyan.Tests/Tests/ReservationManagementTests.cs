@@ -1,105 +1,38 @@
-using Duyan.Tests.Pages;
+using Duyan.Models;
 using Duyan.Tests.Utils;
-using Microsoft.Playwright;
 
 namespace Duyan.Tests.Tests;
 
 [TestFixture]
-[Order(6)]
 [NonParallelizable]
-public sealed class ReservationManagementTests : BaseTest
+[Category("ReservationManagement")]
+public sealed class ReservationManagementTests : HotelTestBase
 {
-    private readonly List<string> _createdGuests = new();
-
-    [SetUp]
-    public void ResetCreatedGuests() => _createdGuests.Clear();
-
-    [TearDown]
-    public async Task CancelCreatedReservations()
-    {
-        if (_createdGuests.Count == 0) return;
-        await LoginAsManagerAsync();
-        var reservations = new ReservationManagementPage(Page);
-        foreach (var guest in _createdGuests)
-            await reservations.CancelReservationAsync(guest);
-    }
-
     [Test]
-public async Task TC_GM_02_UpdateGuestInformation()
-{
-    var runId = RunId;
-    var beforeFirst = $"Before{runId}";
-    var beforeName = $"{beforeFirst} Edit";
-    var afterFirst = $"After{runId}";
-    var afterName = $"{afterFirst} Edit";
-
-    _createdGuests.Add(afterName);
-    _createdGuests.Add(beforeName);
-
-    await LoginAsManagerAsync();
-
-    var reservations = new ReservationManagementPage(Page);
-    await reservations.AddWalkInAsync(
-        beforeFirst,
-        "Edit",
-        $"guestedit{runId}@example.test",
-        TestSettings.RoomTypeId,
-        CheckIn,
-        CheckOut);
-
-    var row = Page.Locator(".resv-row")
-        .Filter(new() { HasText = beforeName });
-
-    await row.WaitForAsync(new() { State = WaitForSelectorState.Visible });
-
-    var editButton = row.Locator("button[title='Edit']");
-    var modalTarget = await editButton.GetAttributeAsync("data-bs-target");
-    Assert.That(modalTarget, Is.Not.Null, "The reservation row has no edit modal target.");
-
-    await editButton.ClickAsync();
-
-    var modal = Page.Locator(modalTarget!);
-    await modal.WaitForAsync(new() { State = WaitForSelectorState.Visible });
-    await modal.Locator("[name='first_name']").FillAsync(afterFirst);
-    await modal.Locator("[name='email']").FillAsync($"updated{runId}@example.test");
-
-    // Wait for the edit POST and the reservation list's redirected GET.
-    var editPost = Page.WaitForResponseAsync(response =>
-        response.Request.Method == "POST"
-        && response.Url.Contains("/Reservation/Edit", StringComparison.OrdinalIgnoreCase));
-
-    var refreshedList = Page.WaitForResponseAsync(response =>
-        response.Request.Method == "GET"
-        && response.Url.Contains(
-            "/HotelManager/ReservationManagement",
-            StringComparison.OrdinalIgnoreCase));
-
-    await modal.GetByRole(
-        AriaRole.Button,
-        new() { Name = "Save Changes" }).ClickAsync();
-
-    var response = await editPost;
-    Assert.That(response.Status, Is.LessThan(400), "The reservation edit request failed.");
-
-    await refreshedList;
-
-    var updatedName = Page.Locator(".resv-row .resv-name")
-        .Filter(new() { HasText = afterName });
-
-    await updatedName.WaitForAsync(new() { State = WaitForSelectorState.Visible });
-    Assert.That(await updatedName.CountAsync(), Is.EqualTo(1));
-}
+    public async Task TC_GM_02_UpdateGuestInformation()
+    {
+        await Login();
+        Redirect(await Post("/Reservation/Edit", ("reservation_id", "1"), ("room_id", "1"),
+            ("reservation_status_id", "1"), ("check_in_date", Today), ("check_out_date", Tomorrow),
+            ("first_name", "Updated"), ("last_name", "Guest"), ("email", "updated@example.test"),
+            ("contact_number", "09179990000")), "/HotelManager/ReservationManagement");
+        var guest = Read(db => db.Guest.Single(g => g.Guest_Id == 1));
+        Assert.That(guest.first_name, Is.EqualTo("Updated"));
+        Assert.That(guest.last_name, Is.EqualTo("Guest"));
+        Assert.That(guest.email, Is.EqualTo("updated@example.test"));
+        Assert.That(guest.contact_number, Is.EqualTo("09179990000"));
+    }
 
     [Test]
     public async Task TC_RES_05_CalculateReservationCost()
     {
-        await LoginAsManagerAsync();
-        var guestName = $"CostGuest{RunId}";
-        _createdGuests.Add($"{guestName} Test");
-        var reservations = new ReservationManagementPage(Page);
-        await reservations.AddWalkInAsync(guestName, "Test", $"cost{RunId}@example.test", TestSettings.RoomTypeId, CheckIn, CheckOut);
-        var row = await reservations.ReadReservationRowAsync(guestName);
-        var expected = (TestSettings.RoomRate * (CheckOut - CheckIn).Days).ToString("N2");
-        Assert.That(row, Does.Contain(expected));
+        await Login();
+        Redirect(await Post("/Reservation/CreateWalkIn", ("RoomTypeId", "1"), ("CheckIn", Future),
+            ("CheckOut", FutureOut), ("FirstName", "Test"), ("LastName", "Guest"),
+            ("Email", "guest@example.test"), ("ContactNumber", "09171234567")), "/HotelManager/ReservationManagement");
+        var booking = Read(db => db.Reservation.Single(r => r.reservation_type_id == ReservationTypeIds.WalkIn));
+        var rate = Read(db => db.RoomType.Single(t => t.room_type_id == 1).base_rate);
+        Assert.That((booking.check_out_date - booking.check_in_date).Days, Is.EqualTo(2));
+        Assert.That(booking.total_cost, Is.EqualTo(rate * 2));
     }
 }

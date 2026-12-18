@@ -356,15 +356,6 @@
 
 <div class="duyan-panel">
 
-    @if (TempData["Success"] is string successMessage)
-    {
-        <div class="alert alert-success" role="status">@successMessage</div>
-    }
-    @if (TempData["Error"] is string errorMessage)
-    {
-        <div class="alert alert-danger" role="alert">@errorMessage</div>
-    }
-
     @* Title + Register Hotel button *@
     <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
         <div>

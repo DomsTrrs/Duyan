@@ -1,25 +1,26 @@
-using Duyan.Tests.Pages;
 using Duyan.Tests.Utils;
-using Microsoft.Playwright;
 
 namespace Duyan.Tests.Tests;
 
 [TestFixture]
-[Order(3)]
 [NonParallelizable]
-public sealed class HotelInformationTests : BaseTest
+[Category("HotelInformation")]
+public sealed class HotelInformationTests : HotelTestBase
 {
     [Test]
     public async Task TC_HM_01_UpdateHotelInformation()
     {
-        await LoginAsManagerAsync();
-        await new RoomManagementPage(Page).OpenAsync();
-        await Page.GetByRole(AriaRole.Button, new() { Name = "Edit Hotel" }).ClickAsync();
-        var modal = Page.Locator("[id^='editHotelModal-']").First;
-        await modal.WaitForAsync(new() { State = WaitForSelectorState.Visible });
-        await modal.Locator("[name='Contact_number']").FillAsync("09179990000");
-        await modal.GetByRole(AriaRole.Button, new() { Name = "Save changes" }).ClickAsync();
-        await Page.WaitForLoadStateAsync(LoadState.DOMContentLoaded);
-        Assert.That(Page.Url, Does.Contain("RoomManagement"));
+        await Login();
+        var response = await Post("/Hotel/Edit", ("Hotel_id", "1"), ("Hotel_name", "Updated Suite"),
+            ("Address", "2 Test Street"), ("City", "Test City"), ("Contact_number", "09179990000"),
+            ("Hotel_Email", "updated@example.test"), ("Check_in_time", "15:00:00"),
+            ("Check_out_time", "11:00:00"), ("Status", "Active"), ("User_id", "2"));
+        Redirect(response, "/HotelManager/RoomManagement");
+        var hotel = Read(db => db.Hotel.Single());
+        Assert.That(hotel.Hotel_name, Is.EqualTo("Updated Suite"));
+        Assert.That(hotel.Address, Is.EqualTo("2 Test Street"));
+        Assert.That(hotel.Contact_number, Is.EqualTo("09179990000"));
+        Assert.That(hotel.email, Is.EqualTo("updated@example.test"));
+        Assert.That(hotel.Check_in_time, Is.EqualTo(TimeSpan.FromHours(15)));
     }
 }

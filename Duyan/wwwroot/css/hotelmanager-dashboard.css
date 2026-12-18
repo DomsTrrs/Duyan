@@ -412,6 +412,12 @@
     scrollbar-width: thin;
 }
 
+.hd-walkin-body {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
 .hd-type {
     display: flex;
     flex-direction: column;
@@ -773,6 +779,10 @@
     .hd-types {
         gap: .6rem;
         max-height: none;
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        align-content: start;
     }
 
     .hd-type {

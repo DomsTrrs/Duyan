@@ -60,7 +60,11 @@
                         </div>
                         <div class="row g-2">
                             <label class="col-6">Payment method
-                                <select name="Method" class="form-select"><option>Cash</option><option>Card</option><option>Bank Transfer</option></select>
+                                <select name="PaymentMethodId" class="form-select">
+                                    <option value="@Duyan.Models.PaymentMethodIds.Cash">Cash</option>
+                                    <option value="@Duyan.Models.PaymentMethodIds.Card">Card</option>
+                                    <option value="@Duyan.Models.PaymentMethodIds.BankTransfer">Bank Transfer</option>
+                                </select>
                             </label>
                             <label class="col-6">Amount received (₱) <input name="Received" type="number" class="form-control" min="0" step="0.01" value="0" required /></label>
                         </div>

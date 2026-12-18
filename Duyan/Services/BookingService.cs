@@ -42,7 +42,10 @@ namespace Duyan.Services
                                 && x.reservation_status_id != ReservationStatusIds.CheckedOut  
                                 && x.check_in_date < checkOut
                                 && x.check_out_date > checkIn))
-                .OrderBy(r => r.room_number)
+                // Prefer a ready room for arrivals today. Future stays can use
+                // any room that is not under maintenance and has no overlap.
+                .OrderBy(r => checkIn.Date == DateTime.Today && r.room_status_id == RoomStatusIds.Ready ? 0 : 1)
+                .ThenBy(r => r.room_number)
                 .FirstOrDefaultAsync();
         }
     }

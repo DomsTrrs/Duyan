@@ -33,9 +33,9 @@ namespace Duyan.Models.ViewModels
         public string ContactNumber { get; set; } = string.Empty;
 
         [StringLength(1000)]
-        public string Preferences { get; set; } = string.Empty;
+        public string? Preferences { get; set; }
 
         [StringLength(2000)]
-        public string SpecialRequests { get; set; } = string.Empty;
+        public string? SpecialRequests { get; set; }
     }
 }

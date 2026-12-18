@@ -1,31 +1,32 @@
-using Duyan.Tests.Pages;
 using Duyan.Tests.Utils;
-using Microsoft.Playwright;
 
 namespace Duyan.Tests.Tests;
 
 [TestFixture]
-[Order(7)]
 [NonParallelizable]
-public sealed class HotelDashboardTests : BaseTest
+[Category("HotelDashboard")]
+public sealed class HotelDashboardTests : HotelTestBase
 {
     [Test]
     public async Task TC_DASH_01_DisplayHotelDashboardStatistics()
     {
-        await LoginAsManagerAndOpenDashboardAsync();
-
-        var heading = Page.GetByRole(
-            AriaRole.Heading,
-            new() { Name = "Welcome, Manager!" });
-        await heading.WaitForAsync(new() { State = WaitForSelectorState.Visible });
-        Assert.That(await heading.IsVisibleAsync(), Is.True);
-
-        var checkIns = Page.GetByText("Check-ins", new() { Exact = false }).First;
-        await checkIns.WaitForAsync(new() { State = WaitForSelectorState.Visible });
-        Assert.That(await checkIns.IsVisibleAsync(), Is.True);
-
-        var checkOuts = Page.GetByText("Check-outs", new() { Exact = false }).First;
-        await checkOuts.WaitForAsync(new() { State = WaitForSelectorState.Visible });
-        Assert.That(await checkOuts.IsVisibleAsync(), Is.True);
+        await Login();
+        var html = await _client.GetStringAsync("/HotelManager/Dashboard");
+        Assert.That(html, Does.Contain("Welcome, Manager!").And.Contain("0 / 2 Rooms"));
+        AssertStat(html, "Occupancy Rate", "0%");
+        AssertStat(html, "Arrivals", "1");
+        AssertStat(html, "Departures", "0");
+        AssertStat(html, "Check-ins", "0");
+        AssertStat(html, "Check-outs", "0");
+        Assert.That(html, Does.Contain("₱0.00"));
+        await CheckIn();
+        html = await _client.GetStringAsync("/HotelManager/Dashboard");
+        AssertStat(html, "Occupancy Rate", "50%");
+        AssertStat(html, "Check-ins", "1");
+        await CheckOut();
+        html = await _client.GetStringAsync("/HotelManager/Dashboard");
+        AssertStat(html, "Check-outs", "1");
+        Assert.That(html, Does.Contain("₱10,000.00"));
     }
 }
+

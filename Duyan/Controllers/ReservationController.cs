@@ -166,15 +166,15 @@ namespace Duyan.Controllers
             {
                 guest.GuestPreference = new GuestPreference
                 {
-                    preference = model.Preferences.Trim(),
-                    special_requests = model.SpecialRequests.Trim(),
+                    preference = model.Preferences?.Trim() ?? string.Empty,
+                    special_requests = model.SpecialRequests?.Trim() ?? string.Empty,
                     created_at = DateTime.Now
                 };
             }
             else
             {
-                guest.GuestPreference.preference = model.Preferences.Trim();
-                guest.GuestPreference.special_requests = model.SpecialRequests.Trim();
+                guest.GuestPreference.preference = model.Preferences?.Trim() ?? string.Empty;
+                guest.GuestPreference.special_requests = model.SpecialRequests?.Trim() ?? string.Empty;
             }
         }
 
@@ -190,6 +190,16 @@ namespace Duyan.Controllers
             if (!ModelState.IsValid)
             {
                 TempData["Error"] = "Preferences or special requests exceed the allowed length.";
+                return RedirectToAction("ReservationManagement", page);
+            }
+            var canEditPreferences = await _context.Reservation.AnyAsync(r =>
+                r.reservation_id == model.reservation_id
+                && r.guest_id == model.guest_id
+                && r.reservation_status_id == ReservationStatusIds.Confirmed
+                && r.Guest!.hotel_id == hotelId);
+            if (!canEditPreferences)
+            {
+                TempData["Error"] = "Guest preferences are only available for confirmed reservations.";
                 return RedirectToAction("ReservationManagement", page);
             }
             var guest = await _context.Guest.Include(g => g.GuestPreference)

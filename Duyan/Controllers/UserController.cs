@@ -249,11 +249,11 @@ namespace Duyan.Controllers
 
             var deletedName = $"{user.First_name} {user.Last_name}";
 
-            // Hotels managed by this user go back to "no manager" (-1)
+            // The manager foreign key is nullable. Clear it before deleting the account.
             var hotels = await _context.Hotel.Where(h => h.User_id == id).ToListAsync();
             foreach (var hotel in hotels)
             {
-                hotel.User_id = -1;
+                hotel.User_id = null;
             }
 
             _context.User.Remove(user);

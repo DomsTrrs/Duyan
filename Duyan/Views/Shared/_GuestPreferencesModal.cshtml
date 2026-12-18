@@ -1,12 +1,17 @@
 @model Duyan.Models.ViewModels.ReservationManagementViewModel
 @foreach (var r in Model.Reservation)
 {
+    if (r.reservation_status_id != Duyan.Models.ReservationStatusIds.Confirmed)
+    {
+        continue;
+    }
     <div class="modal fade" id="guestPreferences-@r.reservation_id" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <form asp-controller="Reservation" asp-action="UpdateGuestPreferences" method="post">
                     @Html.AntiForgeryToken()
                     <input type="hidden" name="guest_id" value="@r.guest_id" />
+                    <input type="hidden" name="reservation_id" value="@r.reservation_id" />
                     <div class="modal-header"><h5 class="modal-title">Guest preferences and requests</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
                     <div class="modal-body">
                         <p class="text-muted">@r.Guest?.first_name @r.Guest?.last_name</p>

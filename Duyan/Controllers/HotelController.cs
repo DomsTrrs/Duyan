@@ -65,7 +65,7 @@ namespace Duyan.Controllers
                 Check_out_time = model.Check_out_time,
                 Policies = model.Policies ?? string.Empty,
                 Amenities = model.Amenities ?? string.Empty,
-                User_id = -1,     // platform placeholder until a manager is assigned
+                User_id = null,   // no manager assigned yet
                 Status = HotelStatus.Active,
                 created_at = DateTime.UtcNow
             };
@@ -90,8 +90,8 @@ namespace Duyan.Controllers
        
 
             var role = HttpContext.Session.GetString("Role");
-            if (!int.TryParse(HttpContext.Session.GetString("HotelId"), out int hotelId)
-                || (role != "Platform Admin" && role != "Hotel Manager"))
+            if ((role != "Platform Admin" && role != "Hotel Manager")
+                || (role == "Hotel Manager" && !int.TryParse(HttpContext.Session.GetString("HotelId"), out _)))
                 return RedirectToAction("Login", "Account");
 
             var page = role == "Hotel Manager" ? "Hotel Manager" : "Platform Admin";
@@ -170,7 +170,7 @@ namespace Duyan.Controllers
             dbHotel.Check_out_time = hotel.Check_out_time;
             dbHotel.Policies = hotel.Policies ?? string.Empty;
             dbHotel.Amenities = hotel.Amenities ?? string.Empty;
-            dbHotel.User_id = hotel.User_id;
+            dbHotel.User_id = hotel.User_id == -1 ? null : hotel.User_id;
             dbHotel.Status = hotel.Status;
 
             await _context.SaveChangesAsync();
